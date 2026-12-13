@@ -7,7 +7,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://control-de-rifas.pages.dev",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
@@ -52,6 +52,12 @@ Deno.serve(async (req: Request) => {
     const { data: ownedRaffles, error: raffleReadError } = await adminClient
       .from("raffles").select("id").eq("owner_id", userId);
     if (raffleReadError) return response({ error: "No se pudieron consultar las rifas de la cuenta." }, 500);
+
+    // Remove personal profile and audit records explicitly: these tables have no FK cascade.
+    const { error: profileDeleteError } = await adminClient.from("profiles").delete().eq("id", userId);
+    if (profileDeleteError) return response({ error: "No se pudo eliminar el perfil. La cuenta sigue activa." }, 500);
+    const { error: auditDeleteError } = await adminClient.from("audit_logs").delete().or(`actor_id.eq.${userId},owner_id.eq.${userId}`);
+    if (auditDeleteError) return response({ error: "No se pudieron eliminar los registros de auditoría asociados. La cuenta sigue activa." }, 500);
 
     const raffleIds = (ownedRaffles || []).map((r: { id: string }) => r.id);
     if (raffleIds.length) {
