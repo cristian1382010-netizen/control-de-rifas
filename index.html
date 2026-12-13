@@ -376,6 +376,9 @@ window.addEventListener("controlrifas:authenticated", refreshAccountTools);
 supabaseClient?.auth?.onAuthStateChange?.((_event, session) => {
   if (!session) { accountTools.hidden = true; adminUsersPanel.hidden = true; }
 });
+// Also initialize visibility when the page loads with an existing session.
+// The authenticated event may have fired before these listeners were registered.
+refreshAccountTools();
 adminUsersBtn.addEventListener("click", async () => {
   adminUsersPanel.hidden = false;
   adminUsersStatus.textContent = "Consultando usuarios…";
