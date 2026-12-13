@@ -53,23 +53,55 @@ Deno.serve(async (req: Request) => {
       .from("raffles").select("id").eq("owner_id", userId);
     if (raffleReadError) return response({ error: "No se pudieron consultar las rifas de la cuenta." }, 500);
 
-    // Remove personal profile and audit records explicitly: these tables have no FK cascade.
+    // Preserve audit history and schedule its deletion 30 days from account deletion.
+    // Keep the original deadline on retries rather than extending the retention period.
+    const purgeAfter = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { error: auditRetentionError } = await adminClient
+      .from("audit_logs")
+      .update({ purge_after: purgeAfter })
+      .or(`actor_id.eq.${userId},owner_id.eq.${userId}`)
+      .is("purge_after", null);
+    if (auditRetentionError) {
+      return response({ error: "No se pudo programar la conservación temporal de la auditoría. La cuenta sigue activa." }, 500);
+    }
+
+    // Detach this user from sessions where they were the assigned administrator.
+    // Sessions owned by the user are removed automatically by ON DELETE CASCADE.
+    const { error: supportAdminError } = await adminClient
+      .from("support_sessions")
+      .update({ admin_id: null })
+      .eq("admin_id", userId);
+    if (supportAdminError) {
+      await adminClient.from("audit_logs").update({ purge_after: null }).or(`actor_id.eq.${userId},owner_id.eq.${userId}`).eq("purge_after", purgeAfter);
+      return response({ error: "No se pudieron liberar las sesiones de soporte asignadas. La cuenta sigue activa." }, 500);
+    }
+
     const { error: profileDeleteError } = await adminClient.from("profiles").delete().eq("id", userId);
-    if (profileDeleteError) return response({ error: "No se pudo eliminar el perfil. La cuenta sigue activa." }, 500);
-    const { error: auditDeleteError } = await adminClient.from("audit_logs").delete().or(`actor_id.eq.${userId},owner_id.eq.${userId}`);
-    if (auditDeleteError) return response({ error: "No se pudieron eliminar los registros de auditoría asociados. La cuenta sigue activa." }, 500);
+    if (profileDeleteError) {
+      await adminClient.from("audit_logs").update({ purge_after: null }).or(`actor_id.eq.${userId},owner_id.eq.${userId}`).eq("purge_after", purgeAfter);
+      return response({ error: "No se pudo eliminar el perfil. La cuenta sigue activa." }, 500);
+    }
 
     const raffleIds = (ownedRaffles || []).map((r: { id: string }) => r.id);
     if (raffleIds.length) {
       const { error: ticketDeleteError } = await adminClient.from("tickets").delete().in("raffle_id", raffleIds);
-      if (ticketDeleteError) return response({ error: "No se pudieron eliminar las boletas asociadas. La cuenta sigue activa." }, 500);
+      if (ticketDeleteError) {
+        await adminClient.from("audit_logs").update({ purge_after: null }).or(`actor_id.eq.${userId},owner_id.eq.${userId}`).eq("purge_after", purgeAfter);
+        return response({ error: "No se pudieron eliminar las boletas asociadas. La cuenta sigue activa." }, 500);
+      }
       const { error: raffleDeleteError } = await adminClient.from("raffles").delete().eq("owner_id", userId);
-      if (raffleDeleteError) return response({ error: "No se pudieron eliminar las rifas. La cuenta sigue activa." }, 500);
+      if (raffleDeleteError) {
+        await adminClient.from("audit_logs").update({ purge_after: null }).or(`actor_id.eq.${userId},owner_id.eq.${userId}`).eq("purge_after", purgeAfter);
+        return response({ error: "No se pudieron eliminar las rifas. La cuenta sigue activa." }, 500);
+      }
     }
 
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId);
-    if (deleteError) return response({ error: "No se pudo eliminar la cuenta: " + deleteError.message }, 500);
-    return response({ success: true, message: "Cuenta y datos asociados eliminados." });
+    if (deleteError) {
+      await adminClient.from("audit_logs").update({ purge_after: null }).or(`actor_id.eq.${userId},owner_id.eq.${userId}`).eq("purge_after", purgeAfter);
+      return response({ error: "No se pudo eliminar la cuenta: " + deleteError.message }, 500);
+    }
+    return response({ success: true, message: "Cuenta y datos asociados eliminados. Los registros de auditoría se conservarán durante 30 días." });
   }
 
   if (body.action === "list_users") {
