@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a56">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Control de Rifas">
+<meta name="description" content="Controla tus rifas, boletas, compradores y pagos en un solo lugar.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title id="pageTitle">Control de Rifas</title>
+<style>
+:root{
+  --navy:#102a56;
+  --blue:#1769aa;
+  --green:#168454;
+  --amber:#885a0b;
+  --purple:#5c43a5;
+  --red:#a52c38;
+  --muted:#68778d;
+  --bg:#f3f6fb;
+  --ink:#17263c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#0b1d40,#155da0);color:#fff;padding:18px 16px;border-radius:0 0 22px 22px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+h1{font-size:22px;margin:0 0 4px}
+header p{margin:0;color:#dbeafe;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+.metric,section{background:#fff;border-radius:15px;padding:14px;box-shadow:0 4px 14px rgba(23,54,93,.06)}
+.metric small{display:block;color:var(--muted);font-size:12px}
+.metric strong{font-size:20px;display:block;margin-top:2px}
+section{margin:14px 0}
+h2{font-size:17px;margin:0 0 10px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.section-head h2{margin:0}
+.prizes-list{margin:8px 0 0;padding-left:18px;font-size:13px}
+.prizes-list li{margin:3px 0}
+.grid-section{border:2px solid #c7daf0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%}
+.num{
+  display:flex;align-items:center;justify-content:center;min-width:0;width:100%;
+  border:1px solid #cbd5e1;background:#f8fafc;color:var(--ink);border-radius:10px;
+  min-height:46px;font-weight:700;font-size:15px;cursor:pointer;
+}
+.num.selected{box-shadow:0 0 0 3px #1769aa;border-color:var(--blue);font-weight:800}
+.num.reservada{background:#fff2d6;border-color:#f0cf8d;color:var(--amber)}
+.num.pendiente{background:#e9e3ff;border-color:#c9b9ff;color:var(--purple)}
+.num.pagada{background:#dff5e9;border-color:#9dd9b8;color:var(--green)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.multi-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#eef5fc;border:1px solid #cfe0f5;border-radius:11px;padding:9px 11px;margin-bottom:10px;font-size:13px}
+.multi-toggle{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--navy);cursor:pointer}
+.multi-toggle input{width:auto;min-height:auto;margin:0;cursor:pointer}
+.selected-box{margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #dce5f1;border-radius:11px}
+.selected-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.sel-tag{display:inline-flex;align-items:center;gap:5px;background:#e1effc;color:#0d3b66;border:1px solid #a9cef2;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer}
+.sel-tag.active-tag{background:#1769aa;color:#fff;border-color:#1769aa}
+label{display:block;font-size:12px;font-weight:600;margin:10px 0 5px;color:#526176}
+input,select,textarea{width:100%;min-height:44px;border:1px solid #d5deea;border-radius:10px;padding:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:86px;resize:vertical;font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button.action{border:0;border-radius:11px;padding:12px;font-weight:700;min-height:44px;flex:1;background:var(--navy);color:#fff;cursor:pointer}
+button.secondary{background:#eaf1f8;color:#17365d}
+button.danger{background:#fff0f0;color:var(--red)}
+button.whatsapp{background:var(--green);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:6px 0 0}
+.toast{
+  margin-top:10px;padding:10px 12px;border-radius:10px;background:#edf6f0;
+  color:#126b43;font-size:13px;font-weight:600;display:none;
+}
+.toast.warn{background:#fff4e5;color:var(--amber)}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap}
+.searchrow input{flex:1;min-width:150px}
+.searchrow select{flex:0 0 auto;width:auto;min-width:130px}
+#records,#buyersList{display:grid;gap:8px;margin-top:10px}
+.record,.buyer-card{border:1px solid #e0e7f0;border-radius:11px;padding:11px;background:#fff}
+.record{display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer}
+.buyer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.buyer-nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.chip{border:1px solid #dbe3ef;background:#f8fafc;color:var(--ink);border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer}
+.chip.pagada{background:#dff5e9;border-color:#9dd9b8;color:var(--green)}
+.chip.reservada{background:#fff2d6;border-color:#f0cf8d;color:var(--amber)}
+.chip.pendiente{background:#e9e3ff;border-color:#c9b9ff;color:var(--purple)}
+.pill{font-size:11px;font-weight:700;background:#edf2f7;color:#334155;padding:5px 8px;border-radius:20px;white-space:nowrap}
+.pill.pagada{background:#dff5e9;color:#126b43}
+.pill.reservada{background:#fff2d6;color:var(--amber)}
+.pill.pendiente{background:#e9e3ff;color:var(--purple)}
+.buyer-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.mini-btn{border:0;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;background:#eaf1f8;color:#17365d}
+.mini-btn.wa{background:var(--green);color:#fff}
+.message{background:#f3f6fb;border:1px dashed #cbd5e1;border-radius:12px;padding:13px;white-space:pre-wrap;font-size:14px;line-height:1.5;min-height:80px}
+.backup-box{background:#f8fafc;border:1px solid #dce5f1;border-radius:11px;padding:10px;font-size:12px;font-family:monospace;word-break:break-all;max-height:110px;overflow-y:auto;margin-top:8px}
+.config-body{margin-top:10px}
+.config-body.hidden{display:none}
+footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px}
+@media(min-width:560px){
+  .metrics{grid-template-columns:repeat(4,1fr)}
+  .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+}
+
+#loginScreen{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at top right,#2369ad 0,#102a56 45%,#09172f 100%)}
+.login-card{width:min(100%,430px);background:#fff;border-radius:24px;padding:26px;box-shadow:0 20px 60px #06152c66}
+.brand-mark{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#1769aa,#102a56);display:grid;place-items:center;color:#fff;font-size:28px;font-weight:900;margin-bottom:16px}
+.login-card h1{font-size:25px;color:#102a56;margin:0 0 6px}.login-card p{color:#68778d;font-size:14px;margin:0 0 18px}
+.login-card label{margin-top:12px}.login-card button{width:100%;border:0;border-radius:12px;min-height:46px;padding:12px;font-weight:750;margin-top:10px;cursor:pointer;background:#102a56;color:#fff}
+.login-card button.alt{background:#eef4fb;color:#17365d;border:1px solid #d9e5f2}.login-card button:disabled{opacity:.5}
+#authMessage{display:none;margin-top:12px;padding:11px;border-radius:10px;background:#fff4e5;color:#85570b;font-size:13px;white-space:pre-wrap}
+#authMessage.ok{background:#edf8f1;color:#126b43}#authMessage.error{background:#fff0f0;color:#a52c38}
+#appShell[hidden],#loginScreen[hidden]{display:none!important}
+.account-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:#dbeafe}
+.account-strip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 10px;font-weight:700}
+
+</style>
+</head>
+<body>
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="brand-mark">CR</div>
+    <h1>Control de Rifas</h1>
+    <p>Ingresa a tu cuenta para administrar tus rifas y boletas de forma privada.</p>
+    <form id="authForm">
+      <label for="authEmail">Correo electrónico</label>
+      <input id="authEmail" type="email" autocomplete="email" required placeholder="tucorreo@ejemplo.com">
+      <label for="authPassword">Contraseña</label>
+      <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres">
+      <button type="submit" id="loginBtn">Iniciar sesión</button>
+      <button type="button" class="alt" id="signupBtn">Crear cuenta</button>
+      <button type="button" class="alt" id="resetPasswordBtn">Olvidé mi contraseña</button>
+    </form>
+    <div style="display:flex;gap:8px"><button type="button" class="alt" id="googleBtn">Continuar con Google</button><button type="button" class="alt" id="facebookBtn">Facebook</button></div>
+    <div id="authMessage" role="status" aria-live="polite"></div>
+    <p style="font-size:11px;margin:16px 0 0">Tus datos se asocian a tu cuenta. No compartas tu contraseña ni códigos de acceso.</p>
+  </div>
+</div>
+<div id="appShell" hidden>
+<header>
+  <div class="wrap">
+    <h1 id="appTitle">Control de Rifas</h1>
+    <p id="appSubtitle">Tus rifas, tus números, tu control.</p>
+    <div class="account-strip"><span id="accountEmail"></span><span id="cloudStatus" aria-live="polite">Conectando…</span><button type="button" id="logoutBtn">Cerrar sesión</button></div>
+    <p style="font-size:11px;color:#dbeafe;margin:8px 0 0">Tus cambios se sincronizan con tu cuenta cuando hay conexión. Usa siempre el respaldo manual como copia adicional.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="metrics">
+    <div class="metric"><small>Vendidas / reservadas</small><strong id="countAssigned">0</strong></div>
+    <div class="metric"><small>Pagadas</small><strong id="countPaid">0</strong></div>
+    <div class="metric"><small>Dinero recibido</small><strong id="money">$0</strong></div>
+    <div class="metric"><small>Disponibles</small><strong id="countFree">100</strong></div>
+  </div>
+
+  <section class="grid-section" id="gridSection">
+    <h2 id="gridTitle">1. Cuadrícula de números (00 al 99)</h2>
+    <ul class="prizes-list" id="prizesDisplay"></ul>
+    <div class="multi-bar">
+      <label class="multi-toggle" for="multiMode">
+        <input type="checkbox" id="multiMode" checked>
+        Seleccionar varios números en la cuadrícula
+      </label>
+      <button type="button" class="mini-btn" id="clearSelectionBtn">Dejar solo uno</button>
+    </div>
+    <div class="legend">🟢 Pagada · 🟡 Reservada · 🟣 Pendiente · ⚪ Disponible</div>
+    <div class="grid" id="numbers"></div>
+    <div class="selected-box">
+      <p class="hint" id="selectionSummary" style="margin-top:0">Marcados: <b>00</b> (1 boleta · $10.000)</p>
+      <div class="selected-chips" id="selectedChips"></div>
+      <p class="hint">Toca varios números en la cuadrícula para marcarlos o desmarcarlos. Toca una etiqueta <b>#XX</b> abajo para enfocar ese número.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Asignar o editar boleta <span id="chosen">00</span></h2>
+    <div class="formgrid">
+      <div class="full">
+        <label for="buyer">Nombre del comprador</label>
+        <input id="buyer" list="buyersDatalist" placeholder="Nombre y apellido">
+        <datalist id="buyersDatalist"></datalist>
+      </div>
+      <div>
+        <label for="phone">Celular / WhatsApp</label>
+        <input id="phone" inputmode="tel" placeholder="3001234567">
+      </div>
+      <div>
+        <label for="status">Estado</label>
+        <select id="status">
+          <option value="Reservada">Reservada</option>
+          <option value="Pendiente">Pendiente de pago</option>
+          <option value="Pagada">Pagada</option>
+        </select>
+      </div>
+      <div>
+        <label for="notes">Observaciones</label>
+        <input id="notes" placeholder="Ej. pagó por Nequi">
+      </div>
+      <div>
+        <label for="reminder">Recordatorio de pago</label>
+        <input id="reminder" placeholder="Ej. Cobrar viernes en la tarde o Nequi 300...">
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="action" id="save">Guardar número(s) marcado(s)</button>
+      <button type="button" class="action danger" id="release" disabled>Liberar boleta (Manual)</button>
+    </div>
+    <div class="toast" id="statusToast" role="status" aria-live="polite"></div>
+    <p class="hint">Ninguna boleta se borra sola. La única forma de quitar un comprador es pulsando <b>Liberar boleta (Manual)</b> y confirmando.</p>
+  </section>
+
+  <section>
+    <h2>3. Control por comprador (<span id="buyersCount">0</span>)</h2>
+    <div class="searchrow">
+      <input id="buyerSearch" placeholder="Buscar comprador, celular o número">
+      <select id="buyerPayFilter" aria-label="Filtrar compradores por pago">
+        <option value="Todos">Todos los compradores</option>
+        <option value="Pendientes">Con saldo pendiente</option>
+        <option value="ConRecordatorio">Con recordatorio</option>
+      </select>
+      <button type="button" class="action secondary" id="copyBuyersList" style="flex:0 0 auto">Copiar lista compradores</button>
+    </div>
+    <div class="selected-box" id="batchPendingBox" style="margin-top:10px">
+      <p class="hint" id="pendingBatchSummary" style="margin-top:0"><b>Recordatorio masivo de pago:</b> revisando compradores pendientes...</p>
+      <div class="actions" style="margin-top:8px">
+        <button type="button" class="action secondary" id="copyAllPendingBtn">Copiar todos los recordatorios</button>
+        <button type="button" class="action whatsapp" id="nextPendingWaBtn">Abrir siguiente pendiente en WhatsApp</button>
+      </div>
+      <div id="pendingQueueList" style="display:grid;gap:6px;margin-top:8px"></div>
+    </div>
+    <div id="buyersList"></div>
+  </section>
+
+  <section>
+    <h2>4. Lista por número</h2>
+    <div class="searchrow">
+      <input id="search" placeholder="Buscar por nombre, número o nota">
+      <select id="filterStatus" aria-label="Filtrar por estado">
+        <option value="Todos">Todos</option>
+        <option value="Pagada">Pagada</option>
+        <option value="Reservada">Reservada</option>
+        <option value="Pendiente">Pendiente</option>
+      </select>
+    </div>
+    <div id="records"></div>
+  </section>
+
+  <section>
+    <h2>5. Mensaje para el comprador</h2>
+    <div class="message" id="buyerMessage">Selecciona una boleta registrada para generar el mensaje.</div>
+    <div class="actions">
+      <button type="button" class="action secondary" id="buildReminderMsgBtn">Mensaje recordatorio de pago</button>
+      <button type="button" class="action secondary" id="copyMessage" disabled>Copiar mensaje</button>
+      <button type="button" class="action whatsapp" id="sendWhatsApp" disabled>Enviar por WhatsApp</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Respaldo y recuperación manual</h2>
+    <p class="hint">Puedes guardar un respaldo manual y restaurarlo cuando lo necesites. El respaldo no está cifrado: consérvalo en un lugar privado.</p>
+    <div class="actions">
+      <button type="button" class="action whatsapp" id="sendBackupWa">Enviar respaldo a mi WhatsApp</button>
+      <button type="button" class="action secondary" id="copyBackupCode">Copiar texto respaldo</button>
+    </div>
+    <div class="backup-box" id="backupDisplay">Sin datos aún</div>
+    <label for="restoreInput">¿Tienes un texto de respaldo? Pégalo aquí para restaurar:</label>
+    <textarea id="restoreInput" placeholder="Pega aquí el respaldo (empieza por RIFA_V2:...)"></textarea>
+    <div class="actions">
+      <button type="button" class="action" id="restoreBtn">Restaurar boletas desde texto</button>
+    </div>
+  </section>
+
+  <section id="configSection">
+    <div class="section-head">
+      <h2>7. Menú de configuración</h2>
+      <button type="button" class="mini-btn" id="toggleConfigBtn" aria-expanded="true">Ocultar</button>
+    </div>
+    <p class="hint">Edita título, cantidad de números, valor, fecha del sorteo, lotería y premios sin borrar tus boletas guardadas.</p>
+    <div class="config-body" id="configBody">
+      <div class="formgrid">
+        <div class="full">
+          <label for="cfgTitle">Título principal</label>
+          <input id="cfgTitle" placeholder="Ej. Control de boletas (App)">
+        </div>
+        <div>
+          <label for="cfgTotalNumbers">Cantidad de números (ej. 100 o 1000)</label>
+          <input id="cfgTotalNumbers" type="number" min="10" max="5000" step="1">
+        </div>
+        <div>
+          <label for="cfgPrice">Valor por boleta ($)</label>
+          <input id="cfgPrice" type="number" min="0" step="500">
+        </div>
+        <div>
+          <label for="cfgDrawDate">Fecha del sorteo</label>
+          <input id="cfgDrawDate" placeholder="Ej. 26 de diciembre">
+        </div>
+        <div>
+          <label for="cfgPaymentDeadline">Fecha límite de pago</label>
+          <input id="cfgPaymentDeadline" placeholder="Ej. 25 de diciembre">
+        </div>
+        <div>
+          <label for="cfgLottery">Lotería o referencia</label>
+          <input id="cfgLottery" placeholder="Ej. Lotería de Boyacá">
+        </div>
+        <div class="full">
+          <label for="cfgPrizes">Premios (uno por línea)</label>
+          <textarea id="cfgPrizes" placeholder="Premio: $200.000"></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="action" id="saveConfigBtn">Guardar configuración</button>
+        <button type="button" class="action secondary" id="resetConfigBtn">Restaurar iniciales</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Control de Rifas · Datos privados por cuenta · Respaldo manual disponible.</footer>
+</main>
+</div><!-- appShell -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Configuración pública de Supabase. La clave anon/publishable es apta para frontend si RLS está bien configurado. Nunca pegar aquí service_role. */
+const SUPABASE_URL = "https://gelaibxhxwghlzrbjleh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_BKbiu7ozv4STtGs4ohcQwQ_gHSVcRsM";
+let supabaseClient = null;
+let authUser = null;
+let authReadyResolve;
+window.__authReady = new Promise(resolve => authReadyResolve = resolve);
+const authMsg = (msg, kind="") => { const el=document.getElementById("authMessage"); el.textContent=msg; el.className=kind; el.style.display="block"; };
+const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","resetPasswordBtn"].forEach(id=>{const b=document.getElementById(id); if(b)b.disabled=v;}); };
+function showAuthenticated(session){ authUser=session.user; document.getElementById("loginScreen").hidden=true; document.getElementById("appShell").hidden=false; document.getElementById("accountEmail").textContent=authUser.email || "Cuenta conectada"; window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:authUser.id,email:authUser.email}})); }
+function showUnauthenticated(){ authUser=null; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
+(async function initAuth(){
+  if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
+  try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
+    const {data:{session},error}=await supabaseClient.auth.getSession(); if(error) throw error;
+    if(session) showAuthenticated(session); else showUnauthenticated();
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{ if(session) showAuthenticated(session); else showUnauthenticated(); });
+    authReadyResolve();
+  } catch(e){authMsg("No se pudo iniciar la conexión: "+(e.message||"Error desconocido"),"error");showUnauthenticated();authReadyResolve();}
+})();
+document.getElementById("authForm").addEventListener("submit",async e=>{e.preventDefault(); if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error"); setAuthBusy(true); try{const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById("authEmail").value.trim(),password:document.getElementById("authPassword").value}); if(error)throw error; authMsg("Sesión iniciada.","ok");}catch(err){authMsg(err.message||"No se pudo iniciar sesión.","error");}finally{setAuthBusy(false);}});
+document.getElementById("signupBtn").addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");setAuthBusy(true);try{const {data,error}=await supabaseClient.auth.signUp({email:document.getElementById("authEmail").value.trim(),password:document.getElementById("authPassword").value,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;authMsg(data.session?"Cuenta creada. Ya puedes continuar.":"Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.","ok");}catch(err){authMsg(err.message||"No se pudo crear la cuenta.","error");}finally{setAuthBusy(false);}});
+for(const [id,provider] of [["googleBtn","google"],["facebookBtn","facebook"]])document.getElementById(id).addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");try{const {error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(err){authMsg(err.message||"No se pudo iniciar con ese proveedor.","error");}});
+document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");const email=document.getElementById("authEmail").value.trim();if(!email)return authMsg("Escribe primero tu correo electrónico.","error");try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authMsg("Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.","ok");}catch(err){authMsg(err.message||"No se pudo enviar el correo.","error");}});
+document.getElementById("logoutBtn").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();});
+</script>
+<script>
+/* La lógica de rifas se inicia cuando Supabase confirma una sesión.
+   Esto permite que el usuario entre después de abrir la pantalla de acceso. */
+let raffleAppStartedFor = null;
+window.addEventListener("controlrifas:authenticated", event => {
+  const userId = event.detail && event.detail.userId;
+  if (!userId) return;
+  if (raffleAppStartedFor && raffleAppStartedFor !== userId) {
+    location.reload();
+    return;
+  }
+  if (raffleAppStartedFor === userId) return;
+  raffleAppStartedFor = userId;
+  initRaffleApp(userId).catch(error => {
+    console.error("No se pudo iniciar Control de Rifas:", error);
+    const toast = document.getElementById("toast");
+    if (toast) { toast.textContent = "No se pudo cargar la información local."; toast.style.display = "block"; }
+  });
+});
+async function initRaffleApp(USER_SCOPE) {
+  const KEY = 'control_rifa_boletas_v2_' + USER_SCOPE;
+  const OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE;
+  const CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE;
+  const DB_NAME = 'RifaSeguraDB';
+  const STORE_NAME = 'estado';
+  const VALID_STATUSES = new Set(['Reservada', 'Pendiente', 'Pagada']);
+
+  const DEFAULT_CONFIG = {
+    title: 'Control de Rifas',
+    totalNumbers: 100,
+    price: 10000,
+    drawDate: '26 de diciembre',
+    paymentDeadline: '25 de diciembre',
+    lottery: 'Lotería de Boyacá',
+    prizes: ['Premio: $200.000']
+  };
+
+  let config = { ...DEFAULT_CONFIG };
+  let data = {};
+  let selectedList = ['00'];
+  let activeNum = '00';
+  let draftMessage = null;
+  let cloudRaffleId = null;
+  let cloudReady = false;
+  let cloudRemoteNumbers = new Set();
+  let cloudSaveTimer = null;
+  let cloudSaveChain = Promise.resolve();
+  let cloudSaveError = '';
+
+  const $ = id => document.getElementById(id);
+  function setCloudStatus(message, state='') {
+    const el = $('cloudStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = state === 'error' ? '#fecaca' : state === 'ok' ? '#bbf7d0' : '#dbeafe';
+  }
+  const DB_STATUS = { 'Reservada':'reserved', 'Pendiente':'pending', 'Pagada':'paid' };
+  const UI_STATUS = { reserved:'Reservada', pending:'Pendiente', paid:'Pagada' };
+  const money = n => Number(n || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+  const statusClass = s => s === 'Pagada' ? 'pagada' : s === 'Reservada' ? 'reservada' : s === 'Pendiente' ? 'pendiente' : '';
+
+  function getPrice() {
+    return Math.max(0, Number(config.price ?? DEFAULT_CONFIG.price));
+  }
+
+  function getTotalNumbers() {
+    return Math.min(5000, Math.max(1, parseInt(config.totalNumbers, 10) || DEFAULT_CONFIG.totalNumbers));
+  }
+
+  function padWidth() {
+    const maxIdx = Math.max(0, getTotalNumbers() - 1);
+    return Math.max(2, String(maxIdx).length);
+  }
+
+  function formatNum(i) {
+    return String(i).padStart(padWidth(), '0');
+  }
+
+  function getPrizesSummary() {
+    return (config.prizes && config.prizes.length) ? config.prizes.join(' · ') : 'Premio: $200.000';
+  }
+
+  function applyConfigToUI() {
+    const total = getTotalNumbers();
+    const firstN = formatNum(0);
+    const lastN = formatNum(total - 1);
+    const mainPrize = (config.prizes && config.prizes[0]) ? config.prizes[0] : 'Premio $200.000';
+
+    if ($('pageTitle')) $('pageTitle').textContent = config.title + ' — App';
+    if ($('appTitle')) $('appTitle').textContent = config.title;
+    if ($('appSubtitle')) {
+      $('appSubtitle').textContent =
+        'Rifa · Boleta ' + money(getPrice()) + ' · ' + mainPrize + ' · Sorteo ' + (config.drawDate || 'por definir');
+    }
+    if ($('gridTitle')) {
+      $('gridTitle').textContent = '1. Cuadrícula de números (' + firstN + ' al ' + lastN + ')';
+    }
+    if ($('prizesDisplay')) {
+      $('prizesDisplay').innerHTML = '';
+      for (const p of (config.prizes || [])) {
+        const li = document.createElement('li');
+        li.textContent = p;
+        $('prizesDisplay').appendChild(li);
+      }
+    }
+    if ($('cfgTitle')) $('cfgTitle').value = config.title;
+    if ($('cfgTotalNumbers')) $('cfgTotalNumbers').value = String(total);
+    if ($('cfgPrice')) $('cfgPrice').value = String(getPrice());
+    if ($('cfgDrawDate')) $('cfgDrawDate').value = config.drawDate;
+    if ($('cfgPaymentDeadline')) $('cfgPaymentDeadline').value = config.paymentDeadline || '25 de diciembre';
+    if ($('cfgLottery')) $('cfgLottery').value = config.lottery;
+    if ($('cfgPrizes')) $('cfgPrizes').value = (config.prizes || []).join('\n');
+  }
+
+  function loadConfig() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        config = {
+          title: String(raw.title || DEFAULT_CONFIG.title).trim() || DEFAULT_CONFIG.title,
+          totalNumbers: Math.min(5000, Math.max(10, parseInt(raw.totalNumbers, 10) || DEFAULT_CONFIG.totalNumbers)),
+          price: Math.max(0, Number(raw.price ?? DEFAULT_CONFIG.price)),
+          drawDate: String(raw.drawDate ?? DEFAULT_CONFIG.drawDate).trim(),
+          paymentDeadline: String(raw.paymentDeadline ?? DEFAULT_CONFIG.paymentDeadline).trim() || DEFAULT_CONFIG.paymentDeadline,
+          lottery: String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
+          prizes: Array.isArray(raw.prizes) && raw.prizes.length
+            ? raw.prizes.map(x => String(x).trim()).filter(Boolean)
+            : [...DEFAULT_CONFIG.prizes]
+        };
+      }
+    } catch (e) {}
+    selectedList = [formatNum(0)];
+    activeNum = formatNum(0);
+    applyConfigToUI();
+  }
+
+  function renderNumbers() {
+    try {
+      const grid = $('numbers');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const selSet = new Set(selectedList);
+      const total = getTotalNumbers();
+      for (let i = 0; i < total; i++) {
+        const n = formatNum(i);
+        const d = data[n] || {};
+        const s = d.status || 'Disponible';
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'num ' + statusClass(s) + (selSet.has(n) ? ' selected' : '');
+        b.textContent = n;
+        if (d.name) b.title = n + ' - ' + d.name + ' (' + s + ')';
+        b.addEventListener('click', () => onNumberTap(n));
+        grid.appendChild(b);
+      }
+    } catch (e) {}
+  }
+
+  loadConfig();
+  renderNumbers();
+
+  if ($('toggleConfigBtn') && $('configBody')) {
+    $('toggleConfigBtn').addEventListener('click', () => {
+      const isHidden = $('configBody').classList.toggle('hidden');
+      $('toggleConfigBtn').textContent = isHidden ? 'Mostrar' : 'Ocultar';
+      $('toggleConfigBtn').setAttribute('aria-expanded', String(!isHidden));
+    });
+  }
+
+
+  function showToast(text, isWarn) {
+    const el = $('statusToast');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('warn', Boolean(isWarn));
+    el.style.display = 'block';
+  }
+
+  function sanitizeMap(raw) {
+    const clean = {};
+    if (!raw || typeof raw !== 'object') return clean;
+    for (const [k, v] of Object.entries(raw)) {
+      if (/^\d{2,4}$/.test(k) && v && typeof v === 'object' && VALID_STATUSES.has(v.status) && String(v.name || '').trim()) {
+        clean[k] = {
+          name: String(v.name).trim(),
+          phone: String(v.phone || '').trim(),
+          status: v.status,
+          notes: String(v.notes || '').trim(),
+          reminder: String(v.reminder || '').trim(),
+          updated: String(v.updated || '')
+        };
+      }
+    }
+    return clean;
+  }
+
+  function encodeBackup(obj) {
+    try {
+      const json = JSON.stringify(obj);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return 'RIFA_V2:' + b64;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function decodeBackup(str) {
+    try {
+      const cleanStr = String(str || '').trim();
+      const idx = cleanStr.indexOf('RIFA_V2:');
+      if (idx === -1) return null;
+      const b64 = cleanStr.slice(idx + 8).split(/\s/)[0];
+      const json = decodeURIComponent(escape(atob(b64)));
+      return sanitizeMap(JSON.parse(json));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveToIndexedDB(obj) {
+    try {
+      if (!window.indexedDB) return;
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = e => {
+        const db = e.target.result;
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(obj, KEY);
+      };
+    } catch (e) {}
+  }
+
+  function loadFromIndexedDB() {
+    return new Promise(resolve => {
+      try {
+        if (!window.indexedDB) return resolve({});
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = e => {
+          const db = e.target.result;
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const getReq = tx.objectStore(STORE_NAME).get(KEY);
+          getReq.onsuccess = () => resolve(sanitizeMap(getReq.result));
+          getReq.onerror = () => resolve({});
+        };
+        req.onerror = () => resolve({});
+      } catch (e) {
+        resolve({});
+      }
+    });
+  }
+
+  async function loadCloudStorage() {
+    const client = window.controlRifasSupabase;
+    if (!client || !USER_SCOPE) throw new Error('No hay una sesión de Supabase activa.');
+
+    let { data: raffle, error } = await client.from('raffles')
+      .select('id,title,config,created_at')
+      .eq('owner_id', USER_SCOPE)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+
+    if (!raffle) {
+      const created = await client.from('raffles')
+        .insert({ owner_id: USER_SCOPE, title: config.title, config })
+        .select('id,title,config')
+        .single();
+      if (created.error) throw created.error;
+      raffle = created.data;
+    }
+    cloudRaffleId = raffle.id;
+
+    if (raffle.config && typeof raffle.config === 'object') {
+      const raw = raffle.config;
+      config = {
+        title: String(raw.title || raffle.title || DEFAULT_CONFIG.title).trim() || DEFAULT_CONFIG.title,
+        totalNumbers: Math.min(5000, Math.max(10, parseInt(raw.totalNumbers, 10) || DEFAULT_CONFIG.totalNumbers)),
+        price: Math.max(0, Number(raw.price ?? DEFAULT_CONFIG.price)),
+        drawDate: String(raw.drawDate ?? DEFAULT_CONFIG.drawDate).trim(),
+        paymentDeadline: String(raw.paymentDeadline ?? DEFAULT_CONFIG.paymentDeadline).trim() || DEFAULT_CONFIG.paymentDeadline,
+        lottery: String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
+        prizes: Array.isArray(raw.prizes) && raw.prizes.length ? raw.prizes.map(x => String(x).trim()).filter(Boolean) : [...DEFAULT_CONFIG.prizes]
+      };
+    }
+
+    const result = await client.from('tickets')
+      .select('number,status,buyer_name,phone,notes,reminder,updated_at')
+      .eq('raffle_id', cloudRaffleId)
+      .order('number', { ascending: true });
+    if (result.error) throw result.error;
+
+    const cloudData = {};
+    cloudRemoteNumbers = new Set();
+    for (const row of (result.data || [])) {
+      const num = formatNum(Number(row.number));
+      cloudRemoteNumbers.add(Number(row.number));
+      if (!UI_STATUS[row.status] || !row.buyer_name) continue;
+      cloudData[num] = {
+        name: String(row.buyer_name),
+        phone: String(row.phone || ''),
+        status: UI_STATUS[row.status],
+        notes: String(row.notes || ''),
+        reminder: String(row.reminder || ''),
+        updated: row.updated_at || ''
+      };
+    }
+    data = sanitizeMap(cloudData);
+    cloudReady = true;
+    setCloudStatus('☁️ Sincronizado', 'ok');
+    try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch(e) {}
+    applyConfigToUI();
+  }
+
+  async function saveCloudSnapshot() {
+    if (!cloudReady || !cloudRaffleId) return;
+    const client = window.controlRifasSupabase;
+    const now = new Date().toISOString();
+    const configToSave = JSON.parse(JSON.stringify(config));
+    const updateRaffle = await client.from('raffles')
+      .update({ title: configToSave.title, config: configToSave, updated_at: now })
+      .eq('id', cloudRaffleId)
+      .eq('owner_id', USER_SCOPE);
+    if (updateRaffle.error) throw updateRaffle.error;
+
+    const rows = Object.entries(data).filter(([n, d]) => VALID_STATUSES.has(d.status) && String(d.name || '').trim()).map(([n, d]) => ({
+      raffle_id: cloudRaffleId,
+      number: Number.parseInt(n, 10),
+      status: DB_STATUS[d.status],
+      buyer_name: String(d.name).trim(),
+      phone: String(d.phone || '').trim() || null,
+      notes: String(d.notes || '').trim() || null,
+      reminder: String(d.reminder || '').trim() || null,
+      updated_at: now
+    }));
+    const currentNumbers = new Set(rows.map(r => r.number));
+    const removed = [...cloudRemoteNumbers].filter(n => !currentNumbers.has(n));
+    for (let i=0; i<removed.length; i+=100) {
+      const del = await client.from('tickets').delete().eq('raffle_id', cloudRaffleId).in('number', removed.slice(i,i+100));
+      if (del.error) throw del.error;
+    }
+    for (let i=0; i<rows.length; i+=200) {
+      const up = await client.from('tickets').upsert(rows.slice(i,i+200), { onConflict:'raffle_id,number' });
+      if (up.error) throw up.error;
+    }
+    cloudRemoteNumbers = currentNumbers;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(configToSave)); } catch(e) {}
+    cloudSaveError = '';
+    setCloudStatus('☁️ Sincronizado', 'ok');
+  }
+
+  function queueCloudSave() {
+    if (!cloudReady) {
+      setCloudStatus('Sin conexión a la nube', 'error');
+      return;
+    }
+    clearTimeout(cloudSaveTimer);
+    setCloudStatus('Guardando…');
+    cloudSaveTimer = setTimeout(() => {
+      cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot).catch(err => {
+        cloudSaveError = err.message || 'Error de sincronización';
+        setCloudStatus('Error al sincronizar', 'error');
+        console.error('Error guardando en Supabase:', err);
+        showToast('No se pudo sincronizar con la nube. Conserva tu respaldo manual. ' + cloudSaveError, true);
+      });
+    }, 650);
+  }
+
+  async function initStorage() {
+    try {
+      await loadCloudStorage();
+    } catch (err) {
+      cloudReady = false;
+      setCloudStatus('⚠️ Sin sincronizar', 'error');
+      console.error('No se pudo cargar desde Supabase:', err);
+      // Solo se usa la caché separada por UUID; nunca se mezclan datos entre cuentas.
+      try { data = sanitizeMap(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { data = {}; }
+      try {
+        const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+        if (raw && typeof raw === 'object') config = { ...DEFAULT_CONFIG, ...raw };
+      } catch(e) {}
+      applyConfigToUI();
+      showToast('No fue posible conectar con la nube. Los cambios no se sincronizarán hasta recuperar la conexión.', true);
+    }
+    render();
+    chooseSingle(formatNum(0));
+  }
+
+  function persist(reselect = true) {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    try { localStorage.setItem(OLD_KEY, JSON.stringify(data)); } catch (e) {}
+    saveToIndexedDB(data);
+    render();
+    if (!reselect) syncSelectionUI(false);
+    queueCloudSave();
+  }
+
+  function normalizePhone(rawPhone) {
+    let phone = String(rawPhone || '').replace(/\D/g, '');
+    if (phone.length === 10) phone = '57' + phone;
+    return /^57\d{10}$/.test(phone) ? phone : '';
+  }
+
+  function openWhatsAppUrl(phone, msg) {
+    const normalized = normalizePhone(phone);
+    if (!normalized || !msg) return false;
+    window.open('https://wa.me/' + normalized + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+    return true;
+  }
+
+  function groupBuyers() {
+    const map = new Map();
+    const sortedEntries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
+
+    for (const [num, d] of sortedEntries) {
+      if (!VALID_STATUSES.has(d.status)) continue;
+      const cleanName = String(d.name || '').trim();
+      const key = cleanName.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, { name: cleanName, phone: d.phone || '', tickets: [], paidCount: 0, pendingCount: 0, reminders: [] });
+      }
+      const group = map.get(key);
+      if (!group.phone && d.phone) group.phone = d.phone;
+      if (d.reminder && !group.reminders.includes(d.reminder)) group.reminders.push(d.reminder);
+      group.tickets.push({ num, status: d.status, notes: d.notes || '', reminder: d.reminder || '' });
+      if (d.status === 'Pagada') group.paidCount++;
+      else if (d.status === 'Pendiente') group.pendingCount++;
+    }
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  }
+
+  function renderBuyersDatalist(buyers) {
+    const dl = $('buyersDatalist');
+    if (!dl) return;
+    dl.textContent = '';
+    for (const b of buyers) {
+      const opt = document.createElement('option');
+      opt.value = b.name;
+      dl.appendChild(opt);
+    }
+  }
+
+  $('buyer').addEventListener('change', () => {
+    const typed = $('buyer').value.trim().toLowerCase();
+    if (!typed || $('phone').value.trim()) return;
+    const match = groupBuyers().find(b => b.name.toLowerCase() === typed && b.phone);
+    if (match) $('phone').value = match.phone;
+  });
+
+  function buildBuyerSummaryMessage(buyer) {
+    const nums = buyer.tickets.map(t => '#' + t.num + ' (' + t.status + ')').join(', ');
+    const total = buyer.tickets.length * getPrice();
+    const paidAmount = buyer.paidCount * getPrice();
+    const balance = total - paidAmount;
+
+    const balanceLine = balance === 0
+      ? 'Estado: Todas tus boletas están pagadas. ¡Muchas gracias!'
+      : 'Pagado: ' + money(paidAmount) + ' · Saldo pendiente: ' + money(balance);
+
+    return '¡Hola, ' + buyer.name + '! 😊 Este es el resumen de tus boletas en nuestra rifa:\n\n'
+      + '🎟️ Cantidad: ' + buyer.tickets.length + (buyer.tickets.length === 1 ? ' boleta' : ' boletas') + '\n'
+      + '🔢 Números: ' + nums + '\n'
+      + '💰 Valor total: ' + money(total) + '\n'
+      + '🏆 ' + getPrizesSummary() + '\n'
+      + '📅 Sorteo: ' + (config.drawDate || 'por definir') + (config.lottery ? ' (' + config.lottery + ')' : '') + '\n\n'
+      + balanceLine
+      + (buyer.reminders && buyer.reminders.length ? ('\n⏰ Recordatorio: ' + buyer.reminders.join(' · ')) : '')
+      + '\n\n¡Mucha suerte!';
+  }
+
+  function renderBuyers(buyers) {
+    const container = $('buyersList');
+    $('buyersCount').textContent = String(buyers.length);
+    container.textContent = '';
+
+    if (!buyers.length) {
+      container.innerHTML = '<p class="hint">Aún no hay compradores registrados.</p>';
+      renderPendingBatch(buyers);
+      return;
+    }
+
+    const q = $('buyerSearch').value.toLowerCase().trim();
+    const payFilter = $('buyerPayFilter') ? $('buyerPayFilter').value : 'Todos';
+    const filtered = buyers.filter(b => {
+      const total = b.tickets.length * getPrice();
+      const paid = b.paidCount * getPrice();
+      const pending = total - paid;
+      if (payFilter === 'Pendientes' && pending <= 0) return false;
+      if (payFilter === 'ConRecordatorio' && !(b.reminders && b.reminders.length)) return false;
+      if (!q) return true;
+      const numsText = b.tickets.map(t => t.num + ' ' + t.status + ' ' + (t.reminder || '')).join(' ');
+      return (b.name + ' ' + b.phone + ' ' + (b.reminders || []).join(' ') + ' ' + numsText).toLowerCase().includes(q);
+    });
+
+    if (!filtered.length) {
+      container.innerHTML = '<p class="hint">No hay compradores que coincidan con la búsqueda.</p>';
+      renderPendingBatch(buyers);
+      return;
+    }
+
+    for (const b of filtered) {
+      const card = document.createElement('div');
+      card.className = 'buyer-card';
+
+      const top = document.createElement('div');
+      top.className = 'buyer-top';
+
+      const info = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = b.name;
+
+      const total = b.tickets.length * getPrice();
+      const paid = b.paidCount * getPrice();
+      const pending = total - paid;
+
+      const sub = document.createElement('small');
+      sub.textContent = (b.phone || 'Sin celular')
+        + ' · ' + b.tickets.length + (b.tickets.length === 1 ? ' boleta' : ' boletas')
+        + ' · Pagado: ' + money(paid)
+        + (pending > 0 ? (' · Debe: ' + money(pending)) : '');
+
+      info.append(title, sub);
+      if (b.reminders && b.reminders.length) {
+        const remEl = document.createElement('small');
+        remEl.style.display = 'block';
+        remEl.style.color = '#885a0b';
+        remEl.style.fontWeight = '600';
+        remEl.style.marginTop = '3px';
+        remEl.textContent = '⏰ ' + b.reminders.join(' · ');
+        info.appendChild(remEl);
+      }
+
+      const badge = document.createElement('span');
+      badge.className = 'pill ' + (pending === 0 ? 'pagada' : b.pendingCount > 0 ? 'pendiente' : 'reservada');
+      badge.textContent = pending === 0 ? 'Al día' : ('Debe ' + money(pending));
+
+      top.append(info, badge);
+
+      const chips = document.createElement('div');
+      chips.className = 'buyer-nums';
+      for (const t of b.tickets) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip ' + statusClass(t.status);
+        chip.textContent = '#' + t.num + ' · ' + t.status;
+        chip.addEventListener('click', () => {
+          chooseSingle(t.num);
+          $('gridSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        chips.appendChild(chip);
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'buyer-actions';
+
+      const msgBtn = document.createElement('button');
+      msgBtn.type = 'button';
+      msgBtn.className = 'mini-btn';
+      msgBtn.textContent = 'Ver resumen';
+      msgBtn.addEventListener('click', () => {
+        draftMessage = { text: buildBuyerSummaryMessage(b), phone: b.phone || '' };
+        buildBuyerMessage();
+        $('buyerMessage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      const waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.className = 'mini-btn wa';
+      waBtn.textContent = 'Resumen WhatsApp';
+      waBtn.addEventListener('click', () => {
+        const summary = buildBuyerSummaryMessage(b);
+        draftMessage = { text: summary, phone: b.phone || '' };
+        buildBuyerMessage();
+        if (!openWhatsAppUrl(b.phone, summary)) {
+          showToast('Este comprador no tiene celular válido de 10 dígitos.', true);
+        }
+      });
+
+      actions.append(msgBtn, waBtn);
+      card.append(top, chips, actions);
+      container.appendChild(card);
+    }
+    renderPendingBatch(buyers);
+  }
+
+  function renderSelectionSummary() {
+    const labelText = selectedList.length ? selectedList.join(', ') : 'Ninguno';
+    $('chosen').textContent = selectedList.length > 1 ? ('(' + selectedList.length + ') ' + selectedList.join(', ')) : (selectedList[0] || '--');
+    $('selectionSummary').innerHTML = 'Marcados en cuadrícula: <b>' + labelText + '</b> (' + selectedList.length + (selectedList.length === 1 ? ' boleta · ' : ' boletas · ') + money(selectedList.length * getPrice()) + ')';
+
+    const chipsWrap = $('selectedChips');
+    chipsWrap.innerHTML = '';
+    for (const n of selectedList) {
+      const tag = document.createElement('button');
+      tag.type = 'button';
+      tag.className = 'sel-tag' + (n === activeNum ? ' active-tag' : '');
+      const owner = data[n] && data[n].name ? ' · ' + data[n].name : '';
+      tag.textContent = '#' + n + owner;
+      tag.addEventListener('click', () => {
+        activeNum = n;
+        const d = data[n] || {};
+        if (d.name) {
+          $('buyer').value = d.name;
+          $('phone').value = d.phone || '';
+          $('status').value = d.status || 'Reservada';
+          $('notes').value = d.notes || '';
+          $('reminder').value = d.reminder || '';
+        }
+        syncSelectionUI(false);
+      });
+      chipsWrap.appendChild(tag);
+    }
+  }
+
+  function syncSelectionUI(loadFormFromActive = true) {
+    renderSelectionSummary();
+    if (loadFormFromActive && activeNum) {
+      const d = data[activeNum] || {};
+      if (!$('buyer').value.trim() || selectedList.length === 1) {
+        $('buyer').value = d.name || '';
+        $('phone').value = d.phone || '';
+        $('status').value = d.status || 'Reservada';
+        $('notes').value = d.notes || '';
+        $('reminder').value = d.reminder || '';
+      }
+    }
+    $('release').disabled = !(selectedList.length === 1 && VALID_STATUSES.has(data[activeNum] && data[activeNum].status));
+    renderNumbers();
+    buildBuyerMessage();
+  }
+
+  function onNumberTap(n) {
+    draftMessage = null;
+    const isMulti = $('multiMode').checked;
+    if (!isMulti) {
+      chooseSingle(n);
+      return;
+    }
+
+    const idx = selectedList.indexOf(n);
+    if (idx !== -1) {
+      if (selectedList.length > 1) {
+        selectedList.splice(idx, 1);
+        activeNum = selectedList[selectedList.length - 1];
+      }
+    } else {
+      selectedList.push(n);
+      selectedList.sort();
+      activeNum = n;
+    }
+
+    const d = data[n] || {};
+    if (d.name && !$('buyer').value.trim()) {
+      $('buyer').value = d.name;
+      if (!$('phone').value.trim() && d.phone) $('phone').value = d.phone;
+      if (d.status) $('status').value = d.status;
+      if (!$('notes').value.trim() && d.notes) $('notes').value = d.notes;
+      if (!$('reminder').value.trim() && d.reminder) $('reminder').value = d.reminder;
+    }
+    syncSelectionUI(false);
+  }
+
+  function chooseSingle(n) {
+    draftMessage = null;
+    activeNum = n;
+    selectedList = [n];
+    const d = data[n] || {};
+    $('buyer').value = d.name || '';
+    $('phone').value = d.phone || '';
+    $('status').value = d.status || 'Reservada';
+    $('notes').value = d.notes || '';
+    $('reminder').value = d.reminder || '';
+    syncSelectionUI(false);
+  }
+
+  $('clearSelectionBtn').addEventListener('click', () => {
+    chooseSingle(activeNum || formatNum(0));
+  });
+
+  function render() {
+    renderNumbers();
+    renderSelectionSummary();
+    try {
+      const totalCapacity = getTotalNumbers();
+      const vals = Object.values(data);
+      const assigned = vals.filter(x => VALID_STATUSES.has(x.status)).length;
+      const paid = vals.filter(x => x.status === 'Pagada').length;
+
+      $('countAssigned').textContent = String(assigned);
+      $('countPaid').textContent = String(paid);
+      $('money').textContent = money(paid * getPrice());
+      $('countFree').textContent = String(Math.max(0, totalCapacity - assigned));
+
+      const buyers = groupBuyers();
+      renderBuyersDatalist(buyers);
+      renderBuyers(buyers);
+      $('release').disabled = !(selectedList.length === 1 && VALID_STATUSES.has(data[activeNum] && data[activeNum].status));
+      renderRecords();
+
+      const code = encodeBackup(data);
+      $('backupDisplay').textContent = assigned > 0 ? code : 'Sin boletas registradas aún.';
+    } catch (e) {}
+  }
+
+  $('save').addEventListener('click', () => {
+    const targets = selectedList.slice().sort();
+    if (!targets.length) {
+      showToast('Selecciona al menos un número en la cuadrícula.', true);
+      return;
+    }
+
+    const name = $('buyer').value.trim();
+    const status = $('status').value;
+    const phone = $('phone').value.trim();
+    const notes = $('notes').value.trim();
+    const reminder = $('reminder').value.trim();
+
+    if (!name) {
+      showToast('Escribe el nombre del comprador antes de guardar.', true);
+      $('buyer').focus();
+      return;
+    }
+
+    const today = new Date().toLocaleDateString('es-CO');
+    for (const num of targets) {
+      data[num] = { name, phone, status, notes, reminder, updated: today };
+    }
+
+    selectedList = targets;
+    activeNum = selectedList[selectedList.length - 1];
+    draftMessage = null;
+
+    persist(true);
+    buildBuyerMessage();
+    showToast('✅ Guardadas ' + targets.length + (targets.length === 1 ? ' boleta (' : ' boletas (') + targets.join(', ') + ') para ' + name + '.');
+  });
+
+  $('release').addEventListener('click', () => {
+    if (selectedList.length !== 1) return;
+    const num = selectedList[0];
+    const prev = data[num];
+    if (!prev || !VALID_STATUSES.has(prev.status)) return;
+
+    const ok = confirm('¿Seguro que deseas LIBERAR manualmente la boleta #' + num + ' de ' + prev.name + '?');
+    if (!ok) return;
+
+    draftMessage = {
+      text: '¡Hola, ' + prev.name + '! Te confirmamos que la boleta #' + num + ' de la rifa (sorteo ' + (config.drawDate || 'por definir') + ') ha sido liberada manualmente.',
+      phone: prev.phone || ''
+    };
+
+    delete data[num];
+    $('buyer').value = '';
+    $('phone').value = '';
+    $('status').value = 'Reservada';
+    $('notes').value = '';
+    $('reminder').value = '';
+
+    persist(true);
+    buildBuyerMessage();
+    showToast('Boleta #' + num + ' liberada manualmente.');
+  });
+
+  function renderRecords() {
+    const container = $('records');
+    const allEntries = Object.entries(data).sort((a, b) => a[0].localeCompare(b[0]));
+    container.textContent = '';
+
+    if (!allEntries.length) {
+      container.innerHTML = '<p class="hint">Todavía no hay boletas registradas.</p>';
+      return;
+    }
+
+    const q = $('search').value.toLowerCase().trim();
+    const statusFilter = $('filterStatus').value;
+
+    const items = allEntries.filter(([n, d]) => {
+      const matchesStatus = statusFilter === 'Todos' || d.status === statusFilter;
+      const hay = (n + ' ' + (d.name || '') + ' ' + (d.phone || '') + ' ' + (d.notes || '') + ' ' + (d.reminder || '')).toLowerCase();
+      return matchesStatus && (!q || hay.includes(q));
+    });
+
+    for (const [n, d] of items) {
+      const div = document.createElement('div');
+      div.className = 'record';
+      div.innerHTML = '<div><strong>#' + n + ' · ' + d.name + '</strong><small>' + (d.phone || 'Sin teléfono') + (d.notes ? ' · ' + d.notes : '') + (d.reminder ? ' · ⏰ ' + d.reminder : '') + '</small></div>'
+        + '<span class="pill ' + statusClass(d.status) + '">' + d.status + '</span>';
+      div.addEventListener('click', () => {
+        chooseSingle(n);
+        $('gridSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      container.appendChild(div);
+    }
+  }
+
+  $('buyerSearch').addEventListener('input', () => renderBuyers(groupBuyers()));
+  if ($('buyerPayFilter')) $('buyerPayFilter').addEventListener('change', () => renderBuyers(groupBuyers()));
+  $('search').addEventListener('input', renderRecords);
+  $('filterStatus').addEventListener('change', renderRecords);
+
+  function copyText(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+    } else {
+      fallbackCopy(txt, okMsg);
+    }
+  }
+
+  function fallbackCopy(txt, okMsg) {
+    const area = document.createElement('textarea');
+    area.value = txt;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    showToast(okMsg);
+  }
+
+  $('copyBuyersList').addEventListener('click', () => {
+    const buyers = groupBuyers();
+    if (!buyers.length) {
+      showToast('No hay compradores registrados para copiar.', true);
+      return;
+    }
+    const text = '📋 LISTA DE COMPRADORES RIFA\n\n' + buyers.map(b => {
+      const nums = b.tickets.map(t => '#' + t.num + ' (' + t.status + ')').join(', ');
+      return '• ' + b.name + (b.phone ? ' (' + b.phone + ')' : '') + ': ' + nums;
+    }).join('\n');
+    copyText(text, '📋 Lista de compradores copiada al portapapeles.');
+  });
+
+  $('copyBackupCode').addEventListener('click', () => {
+    const code = encodeBackup(data);
+    if (!Object.keys(data).length) {
+      showToast('No hay boletas registradas para respaldar.', true);
+      return;
+    }
+    copyText(code, '🔒 Código de respaldo copiado. Pégalo en tus notas o WhatsApp.');
+  });
+
+  $('sendBackupWa').addEventListener('click', () => {
+    const buyers = groupBuyers();
+    if (!buyers.length) {
+      showToast('Registra al menos una boleta antes de enviar respaldo.', true);
+      return;
+    }
+    const summary = buyers.map(b => '• ' + b.name + ': ' + b.tickets.map(t => t.num + '(' + t.status[0] + ')').join(', ')).join('\n');
+    const fullText = '🔒 RESPALDO RIFA (' + Object.keys(data).length + ' boletas)\n\n' + summary + '\n\nCódigo de restauración:\n' + encodeBackup(data);
+    window.open('https://wa.me/?text=' + encodeURIComponent(fullText), '_blank', 'noopener,noreferrer');
+  });
+
+  $('restoreBtn').addEventListener('click', () => {
+    const raw = $('restoreInput').value.trim();
+    const restored = decodeBackup(raw);
+    if (!restored || !Object.keys(restored).length) {
+      showToast('El texto pegado no es un código de respaldo válido (debe empezar por RIFA_V2:).', true);
+      return;
+    }
+    data = { ...data, ...restored };
+    $('restoreInput').value = '';
+    persist(true);
+    showToast('✅ ¡Restauradas ' + Object.keys(restored).length + ' boletas correctamente!');
+  });
+
+  function buildBuyerMessage() {
+    if (draftMessage && draftMessage.text) {
+      $('buyerMessage').textContent = draftMessage.text;
+      $('copyMessage').disabled = false;
+      $('sendWhatsApp').disabled = false;
+      return draftMessage.text;
+    }
+
+    const assignedNums = selectedList.filter(n => data[n] && VALID_STATUSES.has(data[n].status));
+    if (!assignedNums.length) {
+      $('buyerMessage').textContent = 'Selecciona una boleta registrada para generar el mensaje.';
+      $('copyMessage').disabled = true;
+      $('sendWhatsApp').disabled = true;
+      return '';
+    }
+
+    const first = data[assignedNums[0]];
+    const numsFormatted = assignedNums.map(n => '#' + n + ' (' + data[n].status + ')').join(', ');
+    const total = assignedNums.length * getPrice();
+    const state = assignedNums.length === 1
+      ? (first.status === 'Pagada'
+          ? 'Tu pago quedó registrado. ¡Muchas gracias!'
+          : first.status === 'Pendiente'
+            ? 'Tu número quedó registrado y está pendiente de pago.'
+            : 'Tu número quedó reservado.')
+      : 'Tus números quedaron registrados con el comprador ' + first.name + '.';
+
+    const msg = '¡Hola, ' + first.name + '! 😊 Gracias por participar en nuestra rifa.\n\n'
+      + '🎟️ ' + (assignedNums.length === 1 ? 'Tu número: ' : 'Tus números: ') + numsFormatted + '\n'
+      + '💰 Valor total: ' + money(total) + '\n'
+      + '🏆 ' + getPrizesSummary() + '\n'
+      + '📅 Sorteo: ' + (config.drawDate || 'por definir') + '\n'
+      + (config.lottery ? '🍀 Resultado con ' + config.lottery + '.\n\n' : '\n')
+      + state + '\n\n¡Mucha suerte!';
+
+    $('buyerMessage').textContent = msg;
+    $('copyMessage').disabled = false;
+    $('sendWhatsApp').disabled = false;
+    return msg;
+  }
+
+  function buildBuyerReminderText(buyer, extraNote) {
+    const total = buyer.tickets.length * getPrice();
+    const paid = buyer.paidCount * getPrice();
+    const balance = Math.max(0, total - paid);
+    const pendingNums = buyer.tickets.filter(t => t.status !== 'Pagada').map(t => '#' + t.num + ' (' + t.status + ')').join(', ');
+    const deadline = config.paymentDeadline || '25 de diciembre';
+    const remNote = (extraNote || '').trim() || (buyer.reminders && buyer.reminders[0]) || '';
+
+    return '¡Hola, ' + buyer.name + '! 😊 Te recordamos amablemente sobre tus boletas de la rifa:\n\n'
+      + '🔢 Boletas por pagar: ' + (pendingNums || buyer.tickets.map(t => '#' + t.num).join(', ')) + '\n'
+      + '💰 Saldo pendiente: ' + money(balance) + '\n'
+      + '⏳ Fecha límite de pago: ' + deadline + '\n'
+      + '📅 Sorteo: ' + (config.drawDate || 'por definir') + (config.lottery ? ' (' + config.lottery + ')' : '') + '\n'
+      + (remNote ? ('⏰ Nota: ' + remNote + '\n') : '')
+      + '\nPor favor realiza tu pago antes del ' + deadline + ' para mantener tus números activos. ¡Gracias!';
+  }
+
+  let notifiedKeys = new Set();
+
+  function getPendingBuyers(buyers) {
+    return buyers.filter(b => (b.tickets.length * getPrice()) > (b.paidCount * getPrice()));
+  }
+
+  function renderPendingBatch(buyers) {
+    const summaryEl = $('pendingBatchSummary');
+    const queueEl = $('pendingQueueList');
+    const copyAllBtn = $('copyAllPendingBtn');
+    const nextWaBtn = $('nextPendingWaBtn');
+    if (!summaryEl || !queueEl) return;
+
+    const pendingBuyers = getPendingBuyers(buyers);
+    const deadline = config.paymentDeadline || '25 de diciembre';
+    const totalDebt = pendingBuyers.reduce((acc, b) => acc + Math.max(0, (b.tickets.length * getPrice()) - (b.paidCount * getPrice())), 0);
+
+    summaryEl.innerHTML = '<b>Recordatorio masivo de pago:</b> ' + pendingBuyers.length
+      + (pendingBuyers.length === 1 ? ' comprador pendiente' : ' compradores pendientes')
+      + ' · Total por cobrar: <b>' + money(totalDebt) + '</b> · Límite: <b>' + deadline + '</b>';
+
+    if (copyAllBtn) copyAllBtn.disabled = pendingBuyers.length === 0;
+    if (nextWaBtn) nextWaBtn.disabled = pendingBuyers.length === 0;
+
+    queueEl.innerHTML = '';
+    if (!pendingBuyers.length) {
+      queueEl.innerHTML = '<p class="hint" style="margin:0">No hay compradores con saldo pendiente.</p>';
+      return;
+    }
+
+    for (const b of pendingBuyers) {
+      const key = b.name.toLowerCase();
+      const debt = Math.max(0, (b.tickets.length * getPrice()) - (b.paidCount * getPrice()));
+      const done = notifiedKeys.has(key);
+
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #dce5f1;border-radius:9px;padding:7px 9px;font-size:12px;';
+
+      const left = document.createElement('div');
+      left.innerHTML = '<strong>' + b.name + '</strong> · Debe ' + money(debt) + (done ? ' · <span style="color:#168454;font-weight:700">Enviado/copiado</span>' : '');
+
+      const right = document.createElement('div');
+      right.style.cssText = 'display:flex;gap:6px;align-items:center;';
+
+      const copyOne = document.createElement('button');
+      copyOne.type = 'button';
+      copyOne.className = 'mini-btn';
+      copyOne.textContent = 'Copiar';
+      copyOne.addEventListener('click', () => {
+        const msg = buildBuyerReminderText(b, '');
+        draftMessage = { text: msg, phone: b.phone || '' };
+        buildBuyerMessage();
+        notifiedKeys.add(key);
+        renderPendingBatch(buyers);
+        copyText(msg, 'Recordatorio copiado para ' + b.name + ' (límite ' + deadline + ').');
+      });
+
+      const waOne = document.createElement('button');
+      waOne.type = 'button';
+      waOne.className = 'mini-btn wa';
+      waOne.textContent = 'WhatsApp';
+      waOne.addEventListener('click', () => {
+        const msg = buildBuyerReminderText(b, '');
+        draftMessage = { text: msg, phone: b.phone || '' };
+        buildBuyerMessage();
+        notifiedKeys.add(key);
+        renderPendingBatch(buyers);
+        if (!openWhatsAppUrl(b.phone, msg)) {
+          showToast(b.name + ' no tiene celular válido de 10 dígitos; mensaje preparado arriba.', true);
+        }
+      });
+
+      right.append(copyOne, waOne);
+      row.append(left, right);
+      queueEl.appendChild(row);
+    }
+  }
+
+  if ($('copyAllPendingBtn')) {
+    $('copyAllPendingBtn').addEventListener('click', () => {
+      const pendingBuyers = getPendingBuyers(groupBuyers());
+      if (!pendingBuyers.length) {
+        showToast('No hay compradores pendientes para copiar.', true);
+        return;
+      }
+      const combined = pendingBuyers.map((b, i) => '--- RECORDATORIO ' + (i + 1) + ' ---\n' + buildBuyerReminderText(b, '')).join('\n\n');
+      for (const b of pendingBuyers) notifiedKeys.add(b.name.toLowerCase());
+      renderPendingBatch(groupBuyers());
+      copyText(combined, 'Copiados ' + pendingBuyers.length + ' recordatorios con fecha límite ' + (config.paymentDeadline || '25 de diciembre') + '.');
+    });
+  }
+
+  if ($('nextPendingWaBtn')) {
+    $('nextPendingWaBtn').addEventListener('click', () => {
+      const allBuyers = groupBuyers();
+      const pendingBuyers = getPendingBuyers(allBuyers);
+      if (!pendingBuyers.length) {
+        showToast('No hay compradores pendientes.', true);
+        return;
+      }
+      const nextBuyer = pendingBuyers.find(b => !notifiedKeys.has(b.name.toLowerCase())) || pendingBuyers[0];
+      const msg = buildBuyerReminderText(nextBuyer, '');
+      draftMessage = { text: msg, phone: nextBuyer.phone || '' };
+      buildBuyerMessage();
+      notifiedKeys.add(nextBuyer.name.toLowerCase());
+      renderPendingBatch(allBuyers);
+      if (!openWhatsAppUrl(nextBuyer.phone, msg)) {
+        showToast('Mensaje listo para ' + nextBuyer.name + ' (sin celular válido de 10 dígitos).', true);
+      }
+    });
+  }
+
+  if ($('buildReminderMsgBtn')) {
+    $('buildReminderMsgBtn').addEventListener('click', () => {
+      const buyers = groupBuyers();
+      const selNum = selectedList[0];
+      const d = selNum && data[selNum] ? data[selNum] : null;
+      let targetBuyer = null;
+
+      if (d && d.name) {
+        targetBuyer = buyers.find(b => b.name.toLowerCase() === d.name.trim().toLowerCase());
+      }
+      if (!targetBuyer) {
+        targetBuyer = buyers.find(b => (b.tickets.length * getPrice()) > (b.paidCount * getPrice()));
+      }
+      if (!targetBuyer) {
+        showToast('No hay compradores con saldo pendiente para generar recordatorio.', true);
+        return;
+      }
+
+      const remText = buildBuyerReminderText(targetBuyer, $('reminder').value.trim());
+      draftMessage = { text: remText, phone: targetBuyer.phone || '' };
+      buildBuyerMessage();
+      showToast('Recordatorio listo para ' + targetBuyer.name + ' (límite ' + (config.paymentDeadline || '25 de diciembre') + ').');
+    });
+  }
+
+  $('copyMessage').addEventListener('click', () => {
+    const msg = buildBuyerMessage();
+    if (msg) copyText(msg, 'Mensaje copiado al portapapeles.');
+  });
+
+  $('sendWhatsApp').addEventListener('click', () => {
+    const firstAssigned = selectedList.find(n => data[n] && VALID_STATUSES.has(data[n].status));
+    const rawPhone = draftMessage ? draftMessage.phone : (firstAssigned && data[firstAssigned].phone || '');
+    const msg = buildBuyerMessage();
+    if (!msg) return;
+    if (!openWhatsAppUrl(rawPhone, msg)) {
+      showToast('Ingresa un celular válido de 10 dígitos para abrir WhatsApp.', true);
+      $('phone').focus();
+    }
+  });
+
+  if ($('saveConfigBtn')) {
+    $('saveConfigBtn').addEventListener('click', () => {
+      const title = $('cfgTitle').value.trim() || DEFAULT_CONFIG.title;
+      const totalNumbers = Math.min(5000, Math.max(10, parseInt($('cfgTotalNumbers').value, 10) || 100));
+      const price = Math.max(0, Number($('cfgPrice').value) || 0);
+      const drawDate = $('cfgDrawDate').value.trim() || DEFAULT_CONFIG.drawDate;
+      const paymentDeadline = ($('cfgPaymentDeadline') ? $('cfgPaymentDeadline').value.trim() : '') || DEFAULT_CONFIG.paymentDeadline;
+      const lottery = $('cfgLottery').value.trim() || DEFAULT_CONFIG.lottery;
+      const prizesLines = $('cfgPrizes').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      config = {
+        title,
+        totalNumbers,
+        price,
+        drawDate,
+        paymentDeadline,
+        lottery,
+        prizes: prizesLines.length ? prizesLines : [...DEFAULT_CONFIG.prizes]
+      };
+      try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+      selectedList = [formatNum(0)];
+      activeNum = formatNum(0);
+      applyConfigToUI();
+      persist(false);
+      showToast('✅ Configuración guardada sin perder tus boletas.');
+    });
+  }
+
+  if ($('resetConfigBtn')) {
+    $('resetConfigBtn').addEventListener('click', () => {
+      config = { ...DEFAULT_CONFIG, prizes: [...DEFAULT_CONFIG.prizes] };
+      try { localStorage.removeItem(CFG_KEY); } catch (e) {}
+      selectedList = [formatNum(0)];
+      activeNum = formatNum(0);
+      applyConfigToUI();
+      persist(false);
+      showToast('Configuración restaurada a valores iniciales.');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', renderNumbers);
+  await initStorage();
+}
+</script>
+<script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+</body>
+</html>

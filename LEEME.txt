@@ -1,0 +1,19 @@
+CONTROL DE RIFAS — VERSIÓN 2 (PRUEBA DE SINCRONIZACIÓN)
+
+Contenido:
+- index.html: aplicación con autenticación Supabase y sincronización de una rifa por cuenta.
+- manifest.webmanifest, icon.svg, sw.js: archivos PWA iniciales.
+- MIGRACION_SUPABASE.sql: agrega el campo reminder que usa la app original.
+
+PASO OBLIGATORIO ANTES DE PROBAR:
+1. Abre Supabase > proyecto Control-de-Rifas > Editor SQL > Nuevo.
+2. Abre MIGRACION_SUPABASE.sql, copia todo el contenido y pégalo en el Editor SQL.
+3. Ejecuta el SQL. Debe terminar sin errores.
+4. Después de publicar el contenido de esta carpeta en HTTPS, configura la URL pública en Supabase > Authentication > URL Configuration (Site URL y Redirect URLs).
+
+IMPORTANTE:
+- La app utiliza la clave publishable pública en el HTML. No pongas aquí una clave secret ni service_role.
+- El archivo original no se modifica.
+- Esta versión sincroniza la rifa principal de cada cuenta y sus boletas. La administración de varias rifas por cuenta, eliminación segura de cuentas, soporte administrativo temporal y afiches IA todavía no están implementados.
+- No se ha hecho una prueba real contra la cuenta Supabase ni una auditoría de seguridad. Primero ejecutar la migración y luego probar con cuentas de prueba.
+- No importes datos locales automáticamente. Usa la función de respaldo/restauración de forma controlada cuando se implemente y pruebe la migración de datos.
