@@ -149,7 +149,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
       <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
       <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
     </div>
-    <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px">
+    <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
       <h2 style="margin-top:0">Usuarios registrados</h2>
       <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
       <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
@@ -343,8 +343,8 @@ let authReadyResolve;
 window.__authReady = new Promise(resolve => authReadyResolve = resolve);
 const authMsg = (msg, kind="") => { const el=document.getElementById("authMessage"); el.textContent=msg; el.className=kind; el.style.display="block"; };
 const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","resetPasswordBtn"].forEach(id=>{const b=document.getElementById(id); if(b)b.disabled=v;}); };
-function showAuthenticated(session){ authUser=session.user; document.getElementById("loginScreen").hidden=true; document.getElementById("appShell").hidden=false; document.getElementById("accountEmail").textContent=authUser.email || "Cuenta conectada"; window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:authUser.id,email:authUser.email}})); }
-function showUnauthenticated(){ authUser=null; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
+function showAuthenticated(session){ authUser=session.user; document.getElementById("loginScreen").hidden=true; document.getElementById("appShell").hidden=false; document.getElementById("accountEmail").textContent=authUser.email || "Cuenta conectada"; refreshAccountTools(); window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:authUser.id,email:authUser.email}})); }
+function showUnauthenticated(){ authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
 (async function initAuth(){
   if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
   try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
@@ -372,10 +372,7 @@ function refreshAccountTools(){
   // This only controls visibility. The Edge Function independently authorizes every admin request.
   adminUsersBtn.hidden = !isSignedIn || (authUser.email || "").toLowerCase() !== ADMIN_EMAIL;
 }
-window.addEventListener("controlrifas:authenticated", refreshAccountTools);
-supabaseClient?.auth?.onAuthStateChange?.((_event, session) => {
-  if (!session) { accountTools.hidden = true; adminUsersPanel.hidden = true; }
-});
+// La visibilidad se actualiza directamente en showAuthenticated/showUnauthenticated para evitar desincronización entre eventos.
 // Also initialize visibility when the page loads with an existing session.
 // The authenticated event may have fired before these listeners were registered.
 refreshAccountTools();
