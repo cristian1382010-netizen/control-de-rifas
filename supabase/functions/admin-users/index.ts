@@ -25,8 +25,8 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const adminEmail = (Deno.env.get("ADMIN_EMAIL") || "").trim().toLowerCase();
-  if (!url || !serviceKey || !adminEmail) {
-    return response({ error: "Falta configurar ADMIN_EMAIL o las variables de Supabase." }, 500);
+  if (!url || !serviceKey) {
+    return response({ error: "Faltan las variables internas de Supabase." }, 500);
   }
 
   const authHeader = req.headers.get("Authorization") || "";
@@ -67,6 +67,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (body.action === "list_users") {
+    if (!adminEmail) return response({ error: "Falta configurar ADMIN_EMAIL para habilitar la administración." }, 500);
     if (user.email.toLowerCase() !== adminEmail) {
       return response({ error: "No tienes permisos de administrador." }, 403);
     }
