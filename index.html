@@ -144,6 +144,17 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <h1 id="appTitle">Control de Rifas</h1>
     <p id="appSubtitle">Tus rifas, tus números, tu control.</p>
     <div class="account-strip"><span id="accountEmail"></span><span id="cloudStatus" aria-live="polite">Conectando…</span><button type="button" id="logoutBtn">Cerrar sesión</button></div>
+  <section id="accountTools" hidden style="margin:14px 0;padding:14px;background:#ffffff12;border:1px solid #ffffff33;border-radius:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
+      <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
+    </div>
+    <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px">
+      <h2 style="margin-top:0">Usuarios registrados</h2>
+      <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
+    </div>
+  </section>
     <p style="font-size:11px;color:#dbeafe;margin:8px 0 0">Tus cambios se sincronizan con tu cuenta cuando hay conexión. Usa siempre el respaldo manual como copia adicional.</p>
   </div>
 </header>
@@ -348,6 +359,66 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{if(!supa
 for(const [id,provider] of [["googleBtn","google"],["facebookBtn","facebook"]])document.getElementById(id).addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");try{const {error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(err){authMsg(err.message||"No se pudo iniciar con ese proveedor.","error");}});
 document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");const email=document.getElementById("authEmail").value.trim();if(!email)return authMsg("Escribe primero tu correo electrónico.","error");try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authMsg("Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.","ok");}catch(err){authMsg(err.message||"No se pudo enviar el correo.","error");}});
 document.getElementById("logoutBtn").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();});
+const ADMIN_EMAIL = "cristian1382010@gmail.com";
+const accountTools = document.getElementById("accountTools");
+const adminUsersBtn = document.getElementById("adminUsersBtn");
+const adminUsersPanel = document.getElementById("adminUsersPanel");
+const adminUsersStatus = document.getElementById("adminUsersStatus");
+const adminUsersRows = document.getElementById("adminUsersRows");
+const deleteMyAccountBtn = document.getElementById("deleteMyAccountBtn");
+function refreshAccountTools(){
+  const isSignedIn = Boolean(authUser);
+  accountTools.hidden = !isSignedIn;
+  // This only controls visibility. The Edge Function independently authorizes every admin request.
+  adminUsersBtn.hidden = !isSignedIn || (authUser.email || "").toLowerCase() !== ADMIN_EMAIL;
+}
+window.addEventListener("controlrifas:authenticated", refreshAccountTools);
+supabaseClient?.auth?.onAuthStateChange?.((_event, session) => {
+  if (!session) { accountTools.hidden = true; adminUsersPanel.hidden = true; }
+});
+// Also initialize visibility when the page loads with an existing session.
+// The authenticated event may have fired before these listeners were registered.
+refreshAccountTools();
+adminUsersBtn.addEventListener("click", async () => {
+  adminUsersPanel.hidden = false;
+  adminUsersStatus.textContent = "Consultando usuarios…";
+  adminUsersRows.replaceChildren();
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("admin-users", { body: { action: "list_users" } });
+    if (error) throw error;
+    if (!data || !Array.isArray(data.users)) throw new Error(data?.error || "Respuesta no válida del servidor.");
+    adminUsersStatus.textContent = "Usuarios registrados: " + data.total;
+    for (const user of data.users) {
+      const tr = document.createElement("tr");
+      for (const value of [user.email || "(sin correo)", user.created_at ? new Date(user.created_at).toLocaleString("es-CO") : "—", user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString("es-CO") : "Nunca"]) {
+        const td = document.createElement("td"); td.textContent = value; td.style.padding = "7px"; td.style.borderTop = "1px solid #e5e7eb"; tr.appendChild(td);
+      }
+      adminUsersRows.appendChild(tr);
+    }
+  } catch (err) {
+    adminUsersStatus.textContent = err.message || "No se pudo consultar la lista.";
+  }
+});
+deleteMyAccountBtn.addEventListener("click", async () => {
+  if (!supabaseClient || !authUser) return;
+  const confirmed = window.confirm("Esta acción es irreversible. Se eliminarán tu cuenta y las rifas y boletas guardadas en la nube. ¿Tienes un respaldo y deseas continuar?");
+  if (!confirmed) return;
+  const secondConfirm = window.prompt('Para confirmar, escribe ELIMINAR');
+  if (secondConfirm !== "ELIMINAR") return;
+  deleteMyAccountBtn.disabled = true;
+  deleteMyAccountBtn.textContent = "Eliminando cuenta…";
+  try {
+    const { data, error } = await supabaseClient.functions.invoke("admin-users", { body: { action: "delete_my_account" } });
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || "No se pudo eliminar la cuenta.");
+    await supabaseClient.auth.signOut();
+    alert("Tu cuenta y los datos asociados fueron eliminados.");
+  } catch (err) {
+    alert(err.message || "No se pudo eliminar la cuenta. La sesión sigue activa.");
+    deleteMyAccountBtn.disabled = false;
+    deleteMyAccountBtn.textContent = "Eliminar mi cuenta";
+  }
+});
 </script>
 <script>
 /* La lógica de rifas se inicia cuando Supabase confirma una sesión.
