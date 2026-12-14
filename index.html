@@ -156,7 +156,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 </header>
 
 <main class="wrap" id="appMain">
-  <section id="summarySection" class="menu-view" hidden>
+  <section id="summarySection">
     <h2>Resumen de la rifa</h2>
     <div class="metrics">
     <div class="metric"><small>Vendidas / reservadas</small><strong id="countAssigned">0</strong></div>
@@ -1619,7 +1619,7 @@ async function initRaffleApp(USER_SCOPE) {
 (() => {
   const menu = document.getElementById("appMenuSelect");
   if (!menu) return;
-  const views = ["summarySection","buyersSection","recordsSection","backupSection","configSection","accountMenuSection"];
+  const views = ["buyersSection","recordsSection","backupSection","configSection","accountMenuSection"];
   menu.addEventListener("change", () => {
     const targetId = menu.value;
     if (!targetId) return;
