@@ -48,16 +48,6 @@ export async function onRequestPost({ request, env }) {
   const user = await authResponse.json();
   if (!user || typeof user.id !== "string") return json({ error: "No se pudo validar tu cuenta." }, 401);
 
-  async function releaseQuota() {
-    try {
-      await fetch(SUPABASE_URL + "/rest/v1/rpc/release_poster_generation", {
-        method: "POST",
-        headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + token, "Content-Type": "application/json" },
-        body: "{}"
-      });
-    } catch {}
-  }
-
   const quotaResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/consume_poster_generation", {
     method: "POST",
     headers: {
@@ -88,12 +78,10 @@ export async function onRequestPost({ request, env }) {
   try {
     const generated = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
     if (!generated || typeof generated.image !== "string" || generated.image.length < 1000) {
-      await releaseQuota();
       return json({ error: "El generador no devolvió una imagen válida. Inténtalo nuevamente." }, 502);
     }
     return json({ dataURI: "data:image/jpeg;charset=utf-8;base64," + generated.image, remaining: quota.remaining });
   } catch (error) {
-    await releaseQuota();
     const message = String(error && error.message || error || "");
     if (message.includes("3036") || /daily free allocation|10,000 neurons/i.test(message)) {
       return json({ error: "Cloudflare agotó su cuota gratuita diaria de IA. La app seguirá funcionando; vuelve a intentarlo después del reinicio diario." }, 429);
