@@ -1395,12 +1395,17 @@ async function initRaffleApp(USER_SCOPE) {
       showToast('Primero revisa la copia en la nube.', true);
       return;
     }
+    if (!cloudReady || !cloudRaffleId) {
+      showToast('Espera a que termine la sincronización antes de restaurar.', true);
+      return;
+    }
     if (!window.confirm('Se agregarán únicamente las boletas que falten. Las boletas existentes y la configuración no se reemplazarán. ¿Deseas continuar?')) return;
     restoreCloudBackupBtn.disabled = true;
     reviewCloudBackupBtn.disabled = true;
     cloudRestoreStatus.textContent = 'Restaurando boletas faltantes…';
     try {
       clearTimeout(cloudSaveTimer);
+      cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot);
       await cloudSaveChain;
       const { data: result, error } = await supabaseClient.functions.invoke('restore-backup', {
         method: 'POST',
