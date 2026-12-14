@@ -689,6 +689,9 @@ async function initRaffleApp(USER_SCOPE) {
     const localAtStart = sanitizeMap(data);
     const configAtStart = JSON.stringify(config);
 
+    // Mostrar en qué etapa está la consulta para identificar demoras de red o de Supabase.
+    setCloudStatus('☁️ Conectando con la nube…');
+    const raffleQueryStartedAt = Date.now();
     let { data: raffle, error } = await client.from('raffles')
       .select('id,title,config,created_at')
       .eq('owner_id', USER_SCOPE)
@@ -696,6 +699,7 @@ async function initRaffleApp(USER_SCOPE) {
       .limit(1)
       .maybeSingle();
     if (error) throw error;
+    console.info('[Control de Rifas] Consulta de rifa:', Date.now() - raffleQueryStartedAt, 'ms');
 
     if (!raffle) {
       const created = await client.from('raffles')
@@ -721,11 +725,14 @@ async function initRaffleApp(USER_SCOPE) {
       };
     }
 
+    setCloudStatus('☁️ Descargando boletas…');
+    const ticketsQueryStartedAt = Date.now();
     const result = await client.from('tickets')
       .select('number,status,buyer_name,phone,notes,reminder,updated_at')
       .eq('raffle_id', cloudRaffleId)
       .order('number', { ascending: true });
     if (result.error) throw result.error;
+    console.info('[Control de Rifas] Consulta de boletas:', Date.now() - ticketsQueryStartedAt, 'ms; registros:', (result.data || []).length);
 
     const cloudData = {};
     cloudRemoteNumbers = new Set();
