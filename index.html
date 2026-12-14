@@ -344,6 +344,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_BKbiu7ozv4STtGs4ohcQwQ_gHSVcRsM";
 let supabaseClient = null;
 let authUser = null;
 let authReadyResolve;
+const authInitStartedAt = performance.now();
 window.__authReady = new Promise(resolve => authReadyResolve = resolve);
 const authMsg = (msg, kind="") => { const el=document.getElementById("authMessage"); el.textContent=msg; el.className=kind; el.style.display="block"; };
 const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","resetPasswordBtn"].forEach(id=>{const b=document.getElementById(id); if(b)b.disabled=v;}); };
@@ -352,9 +353,12 @@ function showUnauthenticated(){ authUser=null; refreshAccountTools(); adminUsers
 (async function initAuth(){
   if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
   try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
+    const sessionCheckStartedAt = performance.now();
     const {data:{session},error}=await supabaseClient.auth.getSession(); if(error) throw error;
+    console.info('[Control de Rifas] Comprobación de sesión:', Math.round(performance.now() - sessionCheckStartedAt), 'ms');
     if(session) showAuthenticated(session); else showUnauthenticated();
     supabaseClient.auth.onAuthStateChange((_event,session)=>{ if(session) showAuthenticated(session); else showUnauthenticated(); });
+    console.info('[Control de Rifas] Inicialización de autenticación:', Math.round(performance.now() - authInitStartedAt), 'ms');
     authReadyResolve();
   } catch(e){authMsg("No se pudo iniciar la conexión: "+(e.message||"Error desconocido"),"error");showUnauthenticated();authReadyResolve();}
 })();
@@ -434,7 +438,11 @@ window.addEventListener("controlrifas:authenticated", event => {
   }
   if (raffleAppStartedFor === userId) return;
   raffleAppStartedFor = userId;
-  initRaffleApp(userId).catch(error => {
+  const appInitStartedAt = performance.now();
+  console.info('[Control de Rifas] Inicio de aplicación: comienza');
+  initRaffleApp(userId).then(() => {
+    console.info('[Control de Rifas] Inicio de aplicación:', Math.round(performance.now() - appInitStartedAt), 'ms');
+  }).catch(error => {
     console.error("No se pudo iniciar Control de Rifas:", error);
     const toast = document.getElementById("toast");
     if (toast) { toast.textContent = "No se pudo cargar la información local."; toast.style.display = "block"; }
@@ -683,6 +691,7 @@ async function initRaffleApp(USER_SCOPE) {
   }
 
   async function loadCloudStorage() {
+    const cloudInitStartedAt = performance.now();
     const client = window.controlRifasSupabase;
     if (!client || !USER_SCOPE) throw new Error('No hay una sesión de Supabase activa.');
     cloudLoading = true;
@@ -767,6 +776,7 @@ async function initRaffleApp(USER_SCOPE) {
     cloudRemoteConfig = JSON.stringify(remoteConfig);
     cloudReady = true;
     cloudLoading = false;
+    console.info('[Control de Rifas] Sincronización completa:', Math.round(performance.now() - cloudInitStartedAt), 'ms');
     setCloudStatus('☁️ Sincronizado', 'ok');
     try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch(e) {}
     applyConfigToUI();
