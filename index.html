@@ -538,7 +538,7 @@ async function initRaffleApp(USER_SCOPE) {
       $('gridTitle').textContent = '1. Cuadrícula de números (' + firstN + ' al ' + lastN + ')';
     }
     if ($('prizesDisplay')) {
-      $('prizesDisplay').innerHTML = '';
+      $('prizesDisplay').textContent = '';
       for (const p of (config.prizes || [])) {
         const li = document.createElement('li');
         li.textContent = p;
@@ -580,7 +580,7 @@ async function initRaffleApp(USER_SCOPE) {
     try {
       const grid = $('numbers');
       if (!grid) return;
-      grid.innerHTML = '';
+      grid.textContent = '';
       const selSet = new Set(selectedList);
       const total = getTotalNumbers();
       for (let i = 0; i < total; i++) {
@@ -952,27 +952,6 @@ async function initRaffleApp(USER_SCOPE) {
     if (match) $('phone').value = match.phone;
   });
 
-  function buildBuyerSummaryMessage(buyer) {
-    const nums = buyer.tickets.map(t => '#' + t.num + ' (' + t.status + ')').join(', ');
-    const total = buyer.tickets.length * getPrice();
-    const paidAmount = buyer.paidCount * getPrice();
-    const balance = total - paidAmount;
-
-    const balanceLine = balance === 0
-      ? 'Estado: Todas tus boletas están pagadas. ¡Muchas gracias!'
-      : 'Pagado: ' + money(paidAmount) + ' · Saldo pendiente: ' + money(balance);
-
-    return '¡Hola, ' + buyer.name + '! 😊 Este es el resumen de tus boletas en nuestra rifa:\n\n'
-      + '🎟️ Cantidad: ' + buyer.tickets.length + (buyer.tickets.length === 1 ? ' boleta' : ' boletas') + '\n'
-      + '🔢 Números: ' + nums + '\n'
-      + '💰 Valor total: ' + money(total) + '\n'
-      + '🏆 ' + getPrizesSummary() + '\n'
-      + '📅 Sorteo: ' + (config.drawDate || 'por definir') + (config.lottery ? ' (' + config.lottery + ')' : '') + '\n\n'
-      + balanceLine
-      + (buyer.reminders && buyer.reminders.length ? ('\n⏰ Recordatorio: ' + buyer.reminders.join(' · ')) : '')
-      + '\n\n¡Mucha suerte!';
-  }
-
   function renderBuyers(buyers) {
     const container = $('buyersList');
     $('buyersCount').textContent = String(buyers.length);
@@ -1078,16 +1057,27 @@ async function initRaffleApp(USER_SCOPE) {
 
     if (payFilter === 'Todos' || payFilter === 'Pagados') renderGroup('Compradores que ya pagaron', paidBuyers, false);
     if (payFilter === 'Todos' || payFilter === 'Pendientes') renderGroup('Compradores pendientes de pago', pendingBuyers, true);
-    if (!buyers.length) container.innerHTML = '<p class="hint">Aún no hay compradores registrados.</p>';
+    if (!buyers.length) {
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = 'Aún no hay compradores registrados.';
+      container.appendChild(empty);
+    }
   }
 
   function renderSelectionSummary() {
     const labelText = selectedList.length ? selectedList.join(', ') : 'Ninguno';
     $('chosen').textContent = selectedList.length > 1 ? ('(' + selectedList.length + ') ' + selectedList.join(', ')) : (selectedList[0] || '--');
-    $('selectionSummary').innerHTML = 'Marcados en cuadrícula: <b>' + labelText + '</b> (' + selectedList.length + (selectedList.length === 1 ? ' boleta · ' : ' boletas · ') + money(selectedList.length * getPrice()) + ')';
+    const summary = $('selectionSummary');
+    summary.textContent = '';
+    summary.appendChild(document.createTextNode('Marcados en cuadrícula: '));
+    const selectedStrong = document.createElement('b');
+    selectedStrong.textContent = labelText;
+    summary.appendChild(selectedStrong);
+    summary.appendChild(document.createTextNode(' (' + selectedList.length + (selectedList.length === 1 ? ' boleta · ' : ' boletas · ') + money(selectedList.length * getPrice()) + ')'));
 
     const chipsWrap = $('selectedChips');
-    chipsWrap.innerHTML = '';
+    chipsWrap.textContent = '';
     for (const n of selectedList) {
       const tag = document.createElement('button');
       tag.type = 'button';
@@ -1265,7 +1255,10 @@ async function initRaffleApp(USER_SCOPE) {
     container.textContent = '';
 
     if (!allEntries.length) {
-      container.innerHTML = '<p class="hint">Todavía no hay boletas registradas.</p>';
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = 'Todavía no hay boletas registradas.';
+      container.appendChild(empty);
       return;
     }
 
@@ -1281,8 +1274,16 @@ async function initRaffleApp(USER_SCOPE) {
     for (const [n, d] of items) {
       const div = document.createElement('div');
       div.className = 'record';
-      div.innerHTML = '<div><strong>#' + n + ' · ' + d.name + '</strong><small>' + (d.phone || 'Sin teléfono') + (d.notes ? ' · ' + d.notes : '') + (d.reminder ? ' · ⏰ ' + d.reminder : '') + '</small></div>'
-        + '<span class="pill ' + statusClass(d.status) + '">' + d.status + '</span>';
+      const details = document.createElement('div');
+      const heading = document.createElement('strong');
+      heading.textContent = '#' + n + ' · ' + d.name;
+      const small = document.createElement('small');
+      small.textContent = (d.phone || 'Sin teléfono') + (d.notes ? ' · ' + d.notes : '') + (d.reminder ? ' · ⏰ ' + d.reminder : '');
+      details.append(heading, small);
+      const status = document.createElement('span');
+      status.className = 'pill ' + statusClass(d.status);
+      status.textContent = d.status;
+      div.append(details, status);
       div.addEventListener('click', () => {
         chooseSingle(n);
         $('gridSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1313,19 +1314,6 @@ async function initRaffleApp(USER_SCOPE) {
     area.remove();
     showToast(okMsg);
   }
-
-  if ($('copyBuyersList')) $('copyBuyersList').addEventListener('click', () => {
-    const buyers = groupBuyers();
-    if (!buyers.length) {
-      showToast('No hay compradores registrados para copiar.', true);
-      return;
-    }
-    const text = '📋 LISTA DE COMPRADORES RIFA\n\n' + buyers.map(b => {
-      const nums = b.tickets.map(t => '#' + t.num + ' (' + t.status + ')').join(', ');
-      return '• ' + b.name + (b.phone ? ' (' + b.phone + ')' : '') + ': ' + nums;
-    }).join('\n');
-    copyText(text, '📋 Lista de compradores copiada al portapapeles.');
-  });
 
   $('copyBackupCode').addEventListener('click', () => {
     const code = encodeBackup(data);
@@ -1416,118 +1404,6 @@ async function initRaffleApp(USER_SCOPE) {
       + '📅 Sorteo: ' + (config.drawDate || 'por definir') + (config.lottery ? ' (' + config.lottery + ')' : '') + '\n'
       + (remNote ? ('⏰ Nota: ' + remNote + '\n') : '')
       + '\nPor favor realiza tu pago antes del ' + deadline + ' para mantener tus números activos. ¡Gracias!';
-  }
-
-  let notifiedKeys = new Set();
-
-  function getPendingBuyers(buyers) {
-    return buyers.filter(b => (b.tickets.length * getPrice()) > (b.paidCount * getPrice()));
-  }
-
-  function renderPendingBatch(buyers) {
-    const summaryEl = $('pendingBatchSummary');
-    const queueEl = $('pendingQueueList');
-    const copyAllBtn = $('copyAllPendingBtn');
-    const nextWaBtn = $('nextPendingWaBtn');
-    if (!summaryEl || !queueEl) return;
-
-    const pendingBuyers = getPendingBuyers(buyers);
-    const deadline = config.paymentDeadline || '25 de diciembre';
-    const totalDebt = pendingBuyers.reduce((acc, b) => acc + Math.max(0, (b.tickets.length * getPrice()) - (b.paidCount * getPrice())), 0);
-
-    summaryEl.innerHTML = '<b>Recordatorio masivo de pago:</b> ' + pendingBuyers.length
-      + (pendingBuyers.length === 1 ? ' comprador pendiente' : ' compradores pendientes')
-      + ' · Total por cobrar: <b>' + money(totalDebt) + '</b> · Límite: <b>' + deadline + '</b>';
-
-    if (copyAllBtn) copyAllBtn.disabled = pendingBuyers.length === 0;
-    if (nextWaBtn) nextWaBtn.disabled = pendingBuyers.length === 0;
-
-    queueEl.innerHTML = '';
-    if (!pendingBuyers.length) {
-      queueEl.innerHTML = '<p class="hint" style="margin:0">No hay compradores con saldo pendiente.</p>';
-      return;
-    }
-
-    for (const b of pendingBuyers) {
-      const key = b.name.toLowerCase();
-      const debt = Math.max(0, (b.tickets.length * getPrice()) - (b.paidCount * getPrice()));
-      const done = notifiedKeys.has(key);
-
-      const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid #dce5f1;border-radius:9px;padding:7px 9px;font-size:12px;';
-
-      const left = document.createElement('div');
-      left.innerHTML = '<strong>' + b.name + '</strong> · Debe ' + money(debt) + (done ? ' · <span style="color:#168454;font-weight:700">Enviado/copiado</span>' : '');
-
-      const right = document.createElement('div');
-      right.style.cssText = 'display:flex;gap:6px;align-items:center;';
-
-      const copyOne = document.createElement('button');
-      copyOne.type = 'button';
-      copyOne.className = 'mini-btn';
-      copyOne.textContent = 'Copiar';
-      copyOne.addEventListener('click', () => {
-        const msg = buildBuyerReminderText(b, '');
-        draftMessage = { text: msg, phone: b.phone || '' };
-        buildBuyerMessage();
-        notifiedKeys.add(key);
-        renderPendingBatch(buyers);
-        copyText(msg, 'Recordatorio copiado para ' + b.name + ' (límite ' + deadline + ').');
-      });
-
-      const waOne = document.createElement('button');
-      waOne.type = 'button';
-      waOne.className = 'mini-btn wa';
-      waOne.textContent = 'WhatsApp';
-      waOne.addEventListener('click', () => {
-        const msg = buildBuyerReminderText(b, '');
-        draftMessage = { text: msg, phone: b.phone || '' };
-        buildBuyerMessage();
-        notifiedKeys.add(key);
-        renderPendingBatch(buyers);
-        if (!openWhatsAppUrl(b.phone, msg)) {
-          showToast(b.name + ' no tiene celular válido de 10 dígitos; mensaje preparado arriba.', true);
-        }
-      });
-
-      right.append(copyOne, waOne);
-      row.append(left, right);
-      queueEl.appendChild(row);
-    }
-  }
-
-  if ($('copyAllPendingBtn')) {
-    $('copyAllPendingBtn').addEventListener('click', () => {
-      const pendingBuyers = getPendingBuyers(groupBuyers());
-      if (!pendingBuyers.length) {
-        showToast('No hay compradores pendientes para copiar.', true);
-        return;
-      }
-      const combined = pendingBuyers.map((b, i) => '--- RECORDATORIO ' + (i + 1) + ' ---\n' + buildBuyerReminderText(b, '')).join('\n\n');
-      for (const b of pendingBuyers) notifiedKeys.add(b.name.toLowerCase());
-      renderPendingBatch(groupBuyers());
-      copyText(combined, 'Copiados ' + pendingBuyers.length + ' recordatorios con fecha límite ' + (config.paymentDeadline || '25 de diciembre') + '.');
-    });
-  }
-
-  if ($('nextPendingWaBtn')) {
-    $('nextPendingWaBtn').addEventListener('click', () => {
-      const allBuyers = groupBuyers();
-      const pendingBuyers = getPendingBuyers(allBuyers);
-      if (!pendingBuyers.length) {
-        showToast('No hay compradores pendientes.', true);
-        return;
-      }
-      const nextBuyer = pendingBuyers.find(b => !notifiedKeys.has(b.name.toLowerCase())) || pendingBuyers[0];
-      const msg = buildBuyerReminderText(nextBuyer, '');
-      draftMessage = { text: msg, phone: nextBuyer.phone || '' };
-      buildBuyerMessage();
-      notifiedKeys.add(nextBuyer.name.toLowerCase());
-      renderPendingBatch(allBuyers);
-      if (!openWhatsAppUrl(nextBuyer.phone, msg)) {
-        showToast('Mensaje listo para ' + nextBuyer.name + ' (sin celular válido de 10 dígitos).', true);
-      }
-    });
   }
 
   if ($('buildReminderMsgBtn')) {

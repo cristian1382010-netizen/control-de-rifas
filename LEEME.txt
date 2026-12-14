@@ -1,19 +1,47 @@
-CONTROL DE RIFAS — VERSIÓN 2 (PRUEBA DE SINCRONIZACIÓN)
+CONTROL DE RIFAS
 
-Contenido:
-- index.html: aplicación con autenticación Supabase y sincronización de una rifa por cuenta.
-- manifest.webmanifest, icon.svg, sw.js: archivos PWA iniciales.
-- MIGRACION_SUPABASE.sql: agrega el campo reminder que usa la app original.
+Aplicación web instalable (PWA) para administrar una rifa por cuenta.
 
-PASO OBLIGATORIO ANTES DE PROBAR:
-1. Abre Supabase > proyecto Control-de-Rifas > Editor SQL > Nuevo.
-2. Abre MIGRACION_SUPABASE.sql, copia todo el contenido y pégalo en el Editor SQL.
-3. Ejecuta el SQL. Debe terminar sin errores.
-4. Después de publicar el contenido de esta carpeta en HTTPS, configura la URL pública en Supabase > Authentication > URL Configuration (Site URL y Redirect URLs).
+FUNCIONES ACTUALES
+- Registro e inicio de sesión con Supabase.
+- Una rifa principal por usuario.
+- Configuración de título, cantidad de números, precio, fechas, lotería y premios.
+- Cuadrícula de boletas con estados Disponible, Reservada, Pendiente y Pagada.
+- Indicadores de asignadas, pagadas, dinero recibido y disponibles.
+- Consulta y búsqueda de compradores y registros.
+- Mensajes de confirmación y recordatorio para copiar o abrir en WhatsApp.
+- Respaldo manual mediante código y restauración.
+- Copia local por cuenta y sincronización con Supabase.
+- Instalación como aplicación desde un navegador compatible.
 
-IMPORTANTE:
-- La app utiliza la clave publishable pública en el HTML. No pongas aquí una clave secret ni service_role.
-- El archivo original no se modifica.
-- Esta versión sincroniza la rifa principal de cada cuenta y sus boletas. La administración de varias rifas por cuenta, eliminación segura de cuentas, soporte administrativo temporal y afiches IA todavía no están implementados.
-- No se ha hecho una prueba real contra la cuenta Supabase ni una auditoría de seguridad. Primero ejecutar la migración y luego probar con cuentas de prueba.
-- No importes datos locales automáticamente. Usa la función de respaldo/restauración de forma controlada cuando se implemente y pruebe la migración de datos.
+ARCHIVOS
+- index.html: aplicación.
+- manifest.webmanifest e icon.svg: identidad e instalación PWA.
+- sw.js: caché del shell y modo sin conexión.
+- MIGRACION_SUPABASE.sql: agrega la columna reminder a tickets si todavía no existe.
+- supabase/functions/admin-users: funciones administrativas invocadas por la aplicación.
+
+CONFIGURACIÓN Y PUBLICACIÓN
+1. Publica la rama principal (main) en Cloudflare Pages.
+2. Configura en Supabase Authentication > URL Configuration la URL pública del sitio y sus Redirect URLs.
+3. La aplicación utiliza una clave publishable pública en el navegador. Nunca pongas una clave secret o service_role en index.html.
+4. Mantén activas las políticas RLS de Supabase para que cada usuario solo pueda consultar y modificar sus propios datos.
+5. La función Edge admin-users debe estar desplegada y configurada en Supabase para que funcionen las operaciones administrativas y la eliminación de cuenta.
+
+BASE DE DATOS
+La migración MIGRACION_SUPABASE.sql añade la columna reminder de forma idempotente (ADD COLUMN IF NOT EXISTS). Si ya ejecutaste la migración y la columna existe, no necesitas volver a ejecutarla. No borra ni importa boletas.
+
+RESPALDOS
+La sincronización en la nube no sustituye un respaldo independiente. Antes de restaurar un código, conserva una copia del estado actual. La restauración combina los registros del respaldo con los existentes y puede reemplazar datos del mismo número.
+
+ALCANCE ACTUAL
+La aplicación administra una rifa principal por cuenta. La administración de varias rifas por usuario y la creación de afiches con IA no forman parte de esta versión.
+
+SEGURIDAD Y PRIVACIDAD
+- No compartas claves secretas ni service_role.
+- RLS debe permanecer habilitado y con políticas por propietario.
+- Los nombres, teléfonos y notas se muestran como texto; no se interpretan como HTML.
+- La eliminación de una cuenta es irreversible y elimina los datos asociados en la nube. Utilízala solo después de guardar un respaldo.
+
+PRUEBAS
+Antes de usar una publicación nueva, verifica inicio de sesión, carga de la rifa, estados de boletas, sincronización, indicadores y restauración con un respaldo de prueba. No pruebes la eliminación de cuenta con una cuenta que contenga datos que quieras conservar.
