@@ -340,7 +340,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
   <div class="poster-overlay" id="posterOverlay" role="dialog" aria-modal="true" aria-labelledby="posterDialogTitle"><div class="poster-dialog">
   <div class="poster-dialog-head"><div><h2 id="posterDialogTitle">Creador de afiches</h2><p class="hint">Usa los datos de esta rifa. No muestra datos personales de compradores.</p></div><button type="button" class="mini-btn" id="closePosterBtn">✕ Cerrar</button></div>
   <div class="poster-dialog-grid"><div class="poster-controls">
-  <label>Elige un diseño</label><p class="hint">30 estilos iniciales con composiciones y decoraciones diferentes. La galería podrá ampliarse.</p><div id="posterGallery" class="poster-gallery" aria-label="Galería de estilos de afiche"></div><p class="hint" id="posterSelectedName">Diseño seleccionado: Azul eléctrico</p>
+  <label>Elige el color de tu afiche</label><p class="hint">El negro y dorado conserva el afiche original. Puedes escoger otra paleta en la galería; la estructura y distribución se mantienen.</p><div id="posterGallery" class="poster-gallery" aria-label="Galería de estilos de afiche"></div><p class="hint" id="posterSelectedName">Diseño seleccionado: Azul eléctrico</p>
   <h3 style="margin:14px 0 4px">Personaliza los textos</h3><p class="hint">Puedes cambiar cada texto sin modificar la configuración original de tu rifa. La vista previa se actualiza mientras escribes.</p>
   <label for="posterTitle">Título principal</label><input id="posterTitle" maxlength="42" placeholder="Ej. GRAN RIFA">
   <label for="posterPrize">Texto del premio</label><input id="posterPrize" maxlength="90" placeholder="Ej. Premio: $200.000">
@@ -1509,7 +1509,7 @@ async function initRaffleApp(USER_SCOPE) {
     {id:'galaxia',name:'Galaxia estelar',category:'Futurista',colors:['#090b2b','#3730a3','#f0abfc'],layout:'reference',motif:'stars'},
     {id:'champagne',name:'Champagne exclusivo',category:'Elegante',colors:['#292524','#78716c','#f5e6c8'],layout:'reference',motif:'sparkles'}
   ];
-  let selectedPosterStyle='azul';
+  let selectedPosterStyle='dorado-referencia';
   function posterTemplate(){return posterTemplates.find(v=>v.id===selectedPosterStyle)||posterTemplates[0];}
   function renderPosterGallery(){
     const gallery=$('posterGallery');if(!gallery)return;
@@ -1520,7 +1520,7 @@ async function initRaffleApp(USER_SCOPE) {
     const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,referenceGold=t.layout==='reference',imageTemplate=!!posterImageObject,cw=99,ch=76,g=2,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=imageTemplate?795:780,ph=Math.max(190,pays.length*38+145),h=imageTemplate?1942:Math.min(32000,y0+gh+ph+300);
     posterCanvas.width=1080;posterCanvas.height=h;posterRects.length=0;
     const gold=['#fff4c2','#f6d879','#bd8730','#fff0a6'],metal=t.motif==='crown'||t.id==='dorado'||t.id==='champagne'||t.layout==='luxury'||t.layout==='frame';
-    if(imageTemplate){ctx.save();ctx.filter='none';ctx.drawImage(posterImageObject,0,0,1080,h);ctx.restore();}else{const bg=ctx.createLinearGradient(0,0,1080,h);bg.addColorStop(0,c1);bg.addColorStop(.38,c2);bg.addColorStop(1,c1);ctx.fillStyle=bg;ctx.fillRect(0,0,1080,h);}
+    if(imageTemplate){const recolor=t.id!=='dorado-referencia';const idx=Math.max(0,posterTemplates.findIndex(v=>v.id===t.id));ctx.save();ctx.filter=recolor?'hue-rotate('+(idx*37%360)+'deg) saturate(1.12)':'none';ctx.drawImage(posterImageObject,0,0,1080,h);ctx.restore();}else{const bg=ctx.createLinearGradient(0,0,1080,h);bg.addColorStop(0,c1);bg.addColorStop(.38,c2);bg.addColorStop(1,c1);ctx.fillStyle=bg;ctx.fillRect(0,0,1080,h);}
     ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
     // Marco ornamental doble y esquinas decoradas.
     ctx.save();ctx.strokeStyle=c3;ctx.lineWidth=metal?8:4;ctx.strokeRect(22,22,1036,Math.min(h-44,620));ctx.lineWidth=2;ctx.strokeRect(40,40,1000,Math.min(h-80,584));
