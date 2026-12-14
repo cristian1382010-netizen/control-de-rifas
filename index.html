@@ -154,7 +154,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="appMain">
   <section id="summarySection" class="menu-view" hidden>
     <h2>Resumen de la rifa</h2>
     <div class="metrics">
@@ -805,23 +805,35 @@ async function initRaffleApp(USER_SCOPE) {
   }
 
   async function initStorage() {
+    const appMain = $('appMain');
+    if (appMain) appMain.inert = true;
+
+    // Primero muestra la última copia local de ESTA cuenta (la clave incluye su UUID).
+    // Así los compradores y estados aparecen sin esperar la respuesta de Supabase.
+    try { data = sanitizeMap(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { data = {}; }
     try {
+      const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (raw && typeof raw === 'object') config = { ...DEFAULT_CONFIG, ...raw };
+    } catch(e) {}
+    applyConfigToUI();
+    render();
+    chooseSingle(formatNum(0));
+    setCloudStatus('☁️ Sincronizando…');
+
+    try {
+      // Supabase sigue siendo la fuente definitiva y actualiza la copia local al terminar.
       await loadCloudStorage();
     } catch (err) {
       cloudReady = false;
       setCloudStatus('⚠️ Sin sincronizar', 'error');
       console.error('No se pudo cargar desde Supabase:', err);
-      // Solo se usa la caché separada por UUID; nunca se mezclan datos entre cuentas.
-      try { data = sanitizeMap(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { data = {}; }
-      try {
-        const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
-        if (raw && typeof raw === 'object') config = { ...DEFAULT_CONFIG, ...raw };
-      } catch(e) {}
-      applyConfigToUI();
-      showToast('No fue posible conectar con la nube. Los cambios no se sincronizarán hasta recuperar la conexión.', true);
+      // Conserva la caché ya mostrada; nunca mezcla datos entre cuentas.
+      showToast('No fue posible actualizar desde la nube. Se muestran los últimos datos guardados en este dispositivo.', true);
+    } finally {
+      render();
+      chooseSingle(formatNum(0));
+      if (appMain) appMain.inert = false;
     }
-    render();
-    chooseSingle(formatNum(0));
   }
 
   function persist(reselect = true) {
