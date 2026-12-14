@@ -1250,7 +1250,7 @@ async function initRaffleApp(USER_SCOPE) {
     showToast(okMsg);
   }
 
-  $('copyBuyersList').addEventListener('click', () => {
+  if ($('copyBuyersList')) $('copyBuyersList').addEventListener('click', () => {
     const buyers = groupBuyers();
     if (!buyers.length) {
       showToast('No hay compradores registrados para copiar.', true);
