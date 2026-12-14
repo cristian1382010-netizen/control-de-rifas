@@ -263,6 +263,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <h2>6. Respaldo y recuperación manual</h2>
     <p class="hint">Puedes guardar un respaldo manual y restaurarlo cuando lo necesites. El respaldo no está cifrado: consérvalo en un lugar privado.</p>
     <div class="actions">
+      <button type="button" class="action" id="createCloudBackupBtn">Crear copia de seguridad ahora</button>
       <button type="button" class="action whatsapp" id="sendBackupWa">Enviar respaldo a mi WhatsApp</button>
       <button type="button" class="action secondary" id="copyBackupCode">Copiar texto respaldo</button>
     </div>
@@ -1314,6 +1315,39 @@ async function initRaffleApp(USER_SCOPE) {
     area.remove();
     showToast(okMsg);
   }
+
+  const cloudBackupBtn = $('createCloudBackupBtn');
+  if (cloudBackupBtn) cloudBackupBtn.addEventListener('click', async () => {
+    if (!supabaseClient || !authUser || !USER_SCOPE) {
+      showToast('Inicia sesión para crear una copia de seguridad en la nube.', true);
+      return;
+    }
+    if (!cloudReady || !cloudRaffleId) {
+      showToast('Espera a que la sincronización termine antes de crear la copia.', true);
+      return;
+    }
+    const originalText = cloudBackupBtn.textContent;
+    cloudBackupBtn.disabled = true;
+    cloudBackupBtn.textContent = 'Creando copia…';
+    try {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot);
+      await cloudSaveChain;
+      const { data: result, error } = await supabaseClient.functions.invoke('manual-backup', {
+        method: 'POST',
+        body: {}
+      });
+      if (error) throw error;
+      if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo confirmar la copia.');
+      showToast('✅ Copia de seguridad guardada en la nube. ' + (result.ticket_count ?? 0) + ' boletas respaldadas.');
+    } catch (err) {
+      console.error('Error creando respaldo manual:', err);
+      showToast('No se pudo crear la copia de seguridad. La copia anterior se conserva. ' + (err.message || ''), true);
+    } finally {
+      cloudBackupBtn.disabled = false;
+      cloudBackupBtn.textContent = originalText;
+    }
+  });
 
   $('copyBackupCode').addEventListener('click', () => {
     const code = encodeBackup(data);
