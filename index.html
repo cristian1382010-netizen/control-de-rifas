@@ -1477,37 +1477,37 @@ async function initRaffleApp(USER_SCOPE) {
   function posterTextValue(key,fallback){return String(posterTextOverrides[key]??fallback);}
   function savePosterText(){for(const [key,id] of [['title','posterTitle'],['prize','posterPrize'],['price','posterPrice'],['drawInfo','posterDrawInfo'],['subtitle','posterSubtitle']])posterTextOverrides[key]=$(id).value;try{localStorage.setItem(posterTextKey,JSON.stringify(posterTextOverrides));}catch(e){}drawPoster();}
   const posterTemplates=[
-    {id:'azul',name:'Azul eléctrico y plata',category:'Lujo',colors:['#071b43','#145da0','#72dcff'],layout:'luxury',motif:'crown'},
-    {id:'dorado',name:'Negro y oro imperial',category:'Lujo',colors:['#090909','#3b2b12','#f2c65d'],layout:'frame',motif:'stars'},
-    {id:'dorado-referencia',name:'Gran Rifa · Negro y dorado (corona)',category:'Diseño especial',colors:['#050505','#17100a','#f7bd22'],layout:'frame',motif:'crown'},
-    {id:'vivo',name:'Fiesta de colores',category:'Fiesta',colors:['#4c1d95','#db2777','#facc15'],layout:'playful',motif:'confetti'},
-    {id:'neon',name:'Neón futurista',category:'Tecnología',colors:['#090b25','#312e81','#22f5e5'],layout:'neon',motif:'circuits'},
-    {id:'rojo',name:'Rojo pasión',category:'Impacto',colors:['#450a0a','#b91c1c','#fca5a5'],layout:'diagonal',motif:'slashes'},
-    {id:'esmeralda',name:'Verde esmeralda',category:'Lujo',colors:['#022c22','#047857','#a7f3d0'],layout:'luxury',motif:'diamonds'},
-    {id:'rosa',name:'Rosa glam',category:'Elegante',colors:['#500724','#be185d','#fbcfe8'],layout:'playful',motif:'hearts'},
-    {id:'morado',name:'Violeta galáctico',category:'Futurista',colors:['#1e1045','#6d28d9','#c4b5fd'],layout:'neon',motif:'stars'},
-    {id:'casino',name:'Casino royal',category:'Casino',colors:['#101010','#7f1d1d','#f5d77a'],layout:'casino',motif:'cards'},
-    {id:'futbol',name:'Fútbol campeón',category:'Deportes',colors:['#052e16','#15803d','#bef264'],layout:'sport',motif:'ball'},
-    {id:'azul-marino',name:'Marino elegante',category:'Clásico',colors:['#071426','#1e3a5f','#dbeafe'],layout:'minimal',motif:'waves'},
-    {id:'naranja',name:'Explosión naranja',category:'Impacto',colors:['#431407','#c2410c','#fed7aa'],layout:'diagonal',motif:'burst'},
-    {id:'cielo',name:'Cielo celeste',category:'Fresco',colors:['#082f49','#0284c7','#bae6fd'],layout:'split',motif:'clouds'},
-    {id:'tropical',name:'Tropical',category:'Naturaleza',colors:['#064e3b','#0f766e','#bef264'],layout:'playful',motif:'leaves'},
-    {id:'plata',name:'Plata cromada',category:'Metálico',colors:['#202b38','#64748b','#f8fafc'],layout:'frame',motif:'chrome'},
-    {id:'cobre',name:'Cobre premium',category:'Metálico',colors:['#2b1710','#9a3412','#fdba74'],layout:'luxury',motif:'diamonds'},
-    {id:'gaming',name:'Gaming RGB',category:'Videojuegos',colors:['#111827','#7e22ce','#4ade80'],layout:'neon',motif:'circuits'},
-    {id:'urbano',name:'Urbano graffiti',category:'Urbano',colors:['#18181b','#52525b','#facc15'],layout:'diagonal',motif:'slashes'},
-    {id:'romantico',name:'Romántico floral',category:'Romántico',colors:['#4a044e','#a21caf','#f5d0fe'],layout:'playful',motif:'flowers'},
-    {id:'infantil',name:'Dulce diversión',category:'Infantil',colors:['#164e63','#0891b2','#fef08a'],layout:'playful',motif:'confetti'},
-    {id:'religioso',name:'Luz y esperanza',category:'Especial',colors:['#292044','#7656a8','#f6e7b5'],layout:'frame',motif:'rays'},
-    {id:'navidad',name:'Navidad brillante',category:'Temporada',colors:['#052e16','#b91c1c','#fef3c7'],layout:'playful',motif:'stars'},
-    {id:'halloween',name:'Noche misteriosa',category:'Temporada',colors:['#1c1028','#7c2d12','#f97316'],layout:'neon',motif:'moon'},
-    {id:'verano',name:'Verano vibrante',category:'Temporada',colors:['#164e63','#0e7490','#fef08a'],layout:'split',motif:'sun'},
-    {id:'dinero',name:'Lluvia de premios',category:'Premios',colors:['#052e16','#166534','#86efac'],layout:'casino',motif:'money'},
-    {id:'blanco',name:'Blanco minimalista',category:'Minimalista',colors:['#e2e8f0','#ffffff','#2563eb'],layout:'minimal',motif:'lines'},
-    {id:'fuego',name:'Fuego y energía',category:'Impacto',colors:['#290b08','#9a3412','#fbbf24'],layout:'burst',motif:'flames'},
-    {id:'turquesa',name:'Turquesa moderno',category:'Moderno',colors:['#042f2e','#0f766e','#5eead4'],layout:'split',motif:'waves'},
-    {id:'galaxia',name:'Galaxia estelar',category:'Futurista',colors:['#090b2b','#3730a3','#f0abfc'],layout:'neon',motif:'stars'},
-    {id:'champagne',name:'Champagne exclusivo',category:'Elegante',colors:['#292524','#78716c','#f5e6c8'],layout:'luxury',motif:'sparkles'}
+    {id:'azul',name:'Azul eléctrico y plata',category:'Lujo',colors:['#071b43','#145da0','#72dcff'],layout:'reference',motif:'crown'},
+    {id:'dorado',name:'Negro y oro imperial',category:'Lujo',colors:['#090909','#3b2b12','#f2c65d'],layout:'reference',motif:'stars'},
+    {id:'dorado-referencia',name:'Gran Rifa · Negro y dorado (corona)',category:'Diseño especial',colors:['#050505','#17100a','#f7bd22'],layout:'reference',motif:'crown'},
+    {id:'vivo',name:'Fiesta de colores',category:'Fiesta',colors:['#4c1d95','#db2777','#facc15'],layout:'reference',motif:'confetti'},
+    {id:'neon',name:'Neón futurista',category:'Tecnología',colors:['#090b25','#312e81','#22f5e5'],layout:'reference',motif:'circuits'},
+    {id:'rojo',name:'Rojo pasión',category:'Impacto',colors:['#450a0a','#b91c1c','#fca5a5'],layout:'reference',motif:'slashes'},
+    {id:'esmeralda',name:'Verde esmeralda',category:'Lujo',colors:['#022c22','#047857','#a7f3d0'],layout:'reference',motif:'diamonds'},
+    {id:'rosa',name:'Rosa glam',category:'Elegante',colors:['#500724','#be185d','#fbcfe8'],layout:'reference',motif:'hearts'},
+    {id:'morado',name:'Violeta galáctico',category:'Futurista',colors:['#1e1045','#6d28d9','#c4b5fd'],layout:'reference',motif:'stars'},
+    {id:'casino',name:'Casino royal',category:'Casino',colors:['#101010','#7f1d1d','#f5d77a'],layout:'reference',motif:'cards'},
+    {id:'futbol',name:'Fútbol campeón',category:'Deportes',colors:['#052e16','#15803d','#bef264'],layout:'reference',motif:'ball'},
+    {id:'azul-marino',name:'Marino elegante',category:'Clásico',colors:['#071426','#1e3a5f','#dbeafe'],layout:'reference',motif:'waves'},
+    {id:'naranja',name:'Explosión naranja',category:'Impacto',colors:['#431407','#c2410c','#fed7aa'],layout:'reference',motif:'burst'},
+    {id:'cielo',name:'Cielo celeste',category:'Fresco',colors:['#082f49','#0284c7','#bae6fd'],layout:'reference',motif:'clouds'},
+    {id:'tropical',name:'Tropical',category:'Naturaleza',colors:['#064e3b','#0f766e','#bef264'],layout:'reference',motif:'leaves'},
+    {id:'plata',name:'Plata cromada',category:'Metálico',colors:['#202b38','#64748b','#f8fafc'],layout:'reference',motif:'chrome'},
+    {id:'cobre',name:'Cobre premium',category:'Metálico',colors:['#2b1710','#9a3412','#fdba74'],layout:'reference',motif:'diamonds'},
+    {id:'gaming',name:'Gaming RGB',category:'Videojuegos',colors:['#111827','#7e22ce','#4ade80'],layout:'reference',motif:'circuits'},
+    {id:'urbano',name:'Urbano graffiti',category:'Urbano',colors:['#18181b','#52525b','#facc15'],layout:'reference',motif:'slashes'},
+    {id:'romantico',name:'Romántico floral',category:'Romántico',colors:['#4a044e','#a21caf','#f5d0fe'],layout:'reference',motif:'flowers'},
+    {id:'infantil',name:'Dulce diversión',category:'Infantil',colors:['#164e63','#0891b2','#fef08a'],layout:'reference',motif:'confetti'},
+    {id:'religioso',name:'Luz y esperanza',category:'Especial',colors:['#292044','#7656a8','#f6e7b5'],layout:'reference',motif:'rays'},
+    {id:'navidad',name:'Navidad brillante',category:'Temporada',colors:['#052e16','#b91c1c','#fef3c7'],layout:'reference',motif:'stars'},
+    {id:'halloween',name:'Noche misteriosa',category:'Temporada',colors:['#1c1028','#7c2d12','#f97316'],layout:'reference',motif:'moon'},
+    {id:'verano',name:'Verano vibrante',category:'Temporada',colors:['#164e63','#0e7490','#fef08a'],layout:'reference',motif:'sun'},
+    {id:'dinero',name:'Lluvia de premios',category:'Premios',colors:['#052e16','#166534','#86efac'],layout:'reference',motif:'money'},
+    {id:'blanco',name:'Blanco minimalista',category:'Minimalista',colors:['#e2e8f0','#ffffff','#2563eb'],layout:'reference',motif:'lines'},
+    {id:'fuego',name:'Fuego y energía',category:'Impacto',colors:['#290b08','#9a3412','#fbbf24'],layout:'reference',motif:'flames'},
+    {id:'turquesa',name:'Turquesa moderno',category:'Moderno',colors:['#042f2e','#0f766e','#5eead4'],layout:'reference',motif:'waves'},
+    {id:'galaxia',name:'Galaxia estelar',category:'Futurista',colors:['#090b2b','#3730a3','#f0abfc'],layout:'reference',motif:'stars'},
+    {id:'champagne',name:'Champagne exclusivo',category:'Elegante',colors:['#292524','#78716c','#f5e6c8'],layout:'reference',motif:'sparkles'}
   ];
   let selectedPosterStyle='azul';
   function posterTemplate(){return posterTemplates.find(v=>v.id===selectedPosterStyle)||posterTemplates[0];}
@@ -1517,7 +1517,7 @@ async function initRaffleApp(USER_SCOPE) {
     const chosen=posterTemplate();$('posterSelectedName').textContent='Diseño seleccionado: '+chosen.name+' · '+chosen.category;
   }
   function drawPoster(){
-    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,referenceGold=t.id==='dorado-referencia',cw=referenceGold?100:94,ch=referenceGold?76:54,g=referenceGold?2:8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=referenceGold?(posterImageObject?1030:780):(posterImageObject?850:650),ph=Math.max(190,pays.length*38+145),h=Math.min(32000,y0+gh+ph+(referenceGold?300:115));
+    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,referenceGold=t.layout==='reference',cw=referenceGold?100:94,ch=referenceGold?76:54,g=referenceGold?2:8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=referenceGold?(posterImageObject?1030:780):(posterImageObject?850:650),ph=Math.max(190,pays.length*38+145),h=Math.min(32000,y0+gh+ph+(referenceGold?300:115));
     posterCanvas.width=1080;posterCanvas.height=h;posterRects.length=0;
     const gold=['#fff4c2','#f6d879','#bd8730','#fff0a6'],metal=t.motif==='crown'||t.id==='dorado'||t.id==='champagne'||t.layout==='luxury'||t.layout==='frame';
     const bg=ctx.createLinearGradient(0,0,1080,h);bg.addColorStop(0,c1);bg.addColorStop(.38,c2);bg.addColorStop(1,c1);ctx.fillStyle=bg;ctx.fillRect(0,0,1080,h);
