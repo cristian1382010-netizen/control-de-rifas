@@ -448,6 +448,14 @@ window.addEventListener("controlrifas:authenticated", event => {
     if (toast) { toast.textContent = "No se pudo cargar la información local."; toast.style.display = "block"; }
   });
 });
+
+// Recupera la sesión si la autenticación terminó antes de registrar este listener.
+// El guard raffleAppStartedFor evita iniciar dos veces si el evento llega justo después.
+if (authUser) {
+  window.dispatchEvent(new CustomEvent("controlrifas:authenticated", {
+    detail: { userId: authUser.id, email: authUser.email }
+  }));
+}
 async function initRaffleApp(USER_SCOPE) {
   const KEY = 'control_rifa_boletas_v2_' + USER_SCOPE;
   const OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE;
