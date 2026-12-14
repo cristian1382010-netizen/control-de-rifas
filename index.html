@@ -538,7 +538,7 @@ async function initRaffleApp(USER_SCOPE) {
       $('gridTitle').textContent = '1. Cuadrícula de números (' + firstN + ' al ' + lastN + ')';
     }
     if ($('prizesDisplay')) {
-      $('prizesDisplay').innerHTML = '';
+      $('prizesDisplay').textContent = '';
       for (const p of (config.prizes || [])) {
         const li = document.createElement('li');
         li.textContent = p;
@@ -580,7 +580,7 @@ async function initRaffleApp(USER_SCOPE) {
     try {
       const grid = $('numbers');
       if (!grid) return;
-      grid.innerHTML = '';
+      grid.textContent = '';
       const selSet = new Set(selectedList);
       const total = getTotalNumbers();
       for (let i = 0; i < total; i++) {
@@ -1077,7 +1077,7 @@ async function initRaffleApp(USER_SCOPE) {
     summary.appendChild(document.createTextNode(' (' + selectedList.length + (selectedList.length === 1 ? ' boleta · ' : ' boletas · ') + money(selectedList.length * getPrice()) + ')'));
 
     const chipsWrap = $('selectedChips');
-    chipsWrap.innerHTML = '';
+    chipsWrap.textContent = '';
     for (const n of selectedList) {
       const tag = document.createElement('button');
       tag.type = 'button';
@@ -1255,7 +1255,10 @@ async function initRaffleApp(USER_SCOPE) {
     container.textContent = '';
 
     if (!allEntries.length) {
-      container.innerHTML = '<p class="hint">Todavía no hay boletas registradas.</p>';
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = 'Todavía no hay boletas registradas.';
+      container.appendChild(empty);
       return;
     }
 
