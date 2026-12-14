@@ -102,6 +102,9 @@ Deno.serve(async (req: Request) => {
     const existingNumbers = await fetchAll((from, to) =>
       admin.from("tickets").select("number").eq("raffle_id", targetRaffleId).range(from, to)
     );
+    if (!sameBackupRaffle && existingNumbers.length > 0) {
+      return json({ success: false, message: "La rifa actual ya tiene boletas y no coincide con la rifa de la copia. No se modificó ningún dato." }, 409);
+    }
     const existingSet = new Set(existingNumbers.map((row: { number: number }) => Number(row.number)));
 
     const validTickets = backupTickets.filter((ticket: Record<string, unknown>) =>
