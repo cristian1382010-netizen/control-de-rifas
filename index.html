@@ -51,9 +51,10 @@ h2{font-size:17px;margin:0 0 10px}
 .num.pendiente{background:#e9e3ff;border-color:#c9b9ff;color:var(--purple)}
 .num.pagada{background:#dff5e9;border-color:#9dd9b8;color:var(--green)}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
-.multi-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:#eef5fc;border:1px solid #cfe0f5;border-radius:11px;padding:9px 11px;margin-bottom:10px;font-size:13px}
-.multi-toggle{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--navy);cursor:pointer}
-.multi-toggle input{width:auto;min-height:auto;margin:0;cursor:pointer}
+.multi-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start;background:transparent;border:0;border-radius:0;padding:0;margin:0 0 7px;font-size:12px}
+.multi-toggle{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.multi-toggle input{width:15px;height:15px;min-height:0;margin:0;cursor:pointer}
+.multi-bar .mini-btn{min-height:28px;padding:4px 9px;font-size:11px;border-radius:7px}
 .selected-box{margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid #dce5f1;border-radius:11px}
 .selected-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sel-tag{display:inline-flex;align-items:center;gap:5px;background:#e1effc;color:#0d3b66;border:1px solid #a9cef2;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer}
@@ -170,8 +171,8 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <ul class="prizes-list" id="prizesDisplay"></ul>
     <div class="multi-bar">
       <label class="multi-toggle" for="multiMode">
-        <input type="checkbox" id="multiMode" checked>
-        Seleccionar varios números en la cuadrícula
+        <input type="checkbox" id="multiMode">
+        Selección múltiple
       </label>
       <button type="button" class="mini-btn" id="clearSelectionBtn">Dejar solo uno</button>
     </div>
