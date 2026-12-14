@@ -227,18 +227,9 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
       <input id="buyerSearch" placeholder="Buscar comprador, celular o número">
       <select id="buyerPayFilter" aria-label="Filtrar compradores por pago">
         <option value="Todos">Todos los compradores</option>
-        <option value="Pendientes">Con saldo pendiente</option>
-        <option value="ConRecordatorio">Con recordatorio</option>
+        <option value="Pagados">Ya pagaron</option>
+        <option value="Pendientes">Pendientes de pago</option>
       </select>
-      <button type="button" class="action secondary" id="copyBuyersList" style="flex:0 0 auto">Copiar lista compradores</button>
-    </div>
-    <div class="selected-box" id="batchPendingBox" style="margin-top:10px">
-      <p class="hint" id="pendingBatchSummary" style="margin-top:0"><b>Recordatorio masivo de pago:</b> revisando compradores pendientes...</p>
-      <div class="actions" style="margin-top:8px">
-        <button type="button" class="action secondary" id="copyAllPendingBtn">Copiar todos los recordatorios</button>
-        <button type="button" class="action whatsapp" id="nextPendingWaBtn">Abrir siguiente pendiente en WhatsApp</button>
-      </div>
-      <div id="pendingQueueList" style="display:grid;gap:6px;margin-top:8px"></div>
     </div>
     <div id="buyersList"></div>
   </section>
@@ -923,114 +914,107 @@ async function initRaffleApp(USER_SCOPE) {
     $('buyersCount').textContent = String(buyers.length);
     container.textContent = '';
 
-    if (!buyers.length) {
-      container.innerHTML = '<p class="hint">Aún no hay compradores registrados.</p>';
-      renderPendingBatch(buyers);
-      return;
-    }
-
     const q = $('buyerSearch').value.toLowerCase().trim();
     const payFilter = $('buyerPayFilter') ? $('buyerPayFilter').value : 'Todos';
-    const filtered = buyers.filter(b => {
-      const total = b.tickets.length * getPrice();
-      const paid = b.paidCount * getPrice();
-      const pending = total - paid;
-      if (payFilter === 'Pendientes' && pending <= 0) return false;
-      if (payFilter === 'ConRecordatorio' && !(b.reminders && b.reminders.length)) return false;
-      if (!q) return true;
+    const matchesSearch = b => {
       const numsText = b.tickets.map(t => t.num + ' ' + t.status + ' ' + (t.reminder || '')).join(' ');
-      return (b.name + ' ' + b.phone + ' ' + (b.reminders || []).join(' ') + ' ' + numsText).toLowerCase().includes(q);
-    });
+      return !q || (b.name + ' ' + b.phone + ' ' + (b.reminders || []).join(' ') + ' ' + numsText).toLowerCase().includes(q);
+    };
+    const paidBuyers = buyers.filter(b => b.tickets.length * getPrice() <= b.paidCount * getPrice()).filter(matchesSearch);
+    const pendingBuyers = buyers.filter(b => b.tickets.length * getPrice() > b.paidCount * getPrice()).filter(matchesSearch);
 
-    if (!filtered.length) {
-      container.innerHTML = '<p class="hint">No hay compradores que coincidan con la búsqueda.</p>';
-      renderPendingBatch(buyers);
-      return;
-    }
-
-    for (const b of filtered) {
-      const card = document.createElement('div');
-      card.className = 'buyer-card';
-
-      const top = document.createElement('div');
-      top.className = 'buyer-top';
-
-      const info = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = b.name;
-
-      const total = b.tickets.length * getPrice();
-      const paid = b.paidCount * getPrice();
-      const pending = total - paid;
-
-      const sub = document.createElement('small');
-      sub.textContent = (b.phone || 'Sin celular')
-        + ' · ' + b.tickets.length + (b.tickets.length === 1 ? ' boleta' : ' boletas')
-        + ' · Pagado: ' + money(paid)
-        + (pending > 0 ? (' · Debe: ' + money(pending)) : '');
-
-      info.append(title, sub);
-      if (b.reminders && b.reminders.length) {
-        const remEl = document.createElement('small');
-        remEl.style.display = 'block';
-        remEl.style.color = '#885a0b';
-        remEl.style.fontWeight = '600';
-        remEl.style.marginTop = '3px';
-        remEl.textContent = '⏰ ' + b.reminders.join(' · ');
-        info.appendChild(remEl);
+    function renderGroup(title, list, isPending) {
+      const heading = document.createElement('h3');
+      heading.textContent = title + ' (' + list.length + ')';
+      heading.style.margin = '16px 0 8px';
+      container.appendChild(heading);
+      if (!list.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = isPending ? 'No hay compradores con saldo pendiente.' : 'Todavía no hay compradores completamente pagados.';
+        container.appendChild(empty);
+        return;
       }
 
-      const badge = document.createElement('span');
-      badge.className = 'pill ' + (pending === 0 ? 'pagada' : b.pendingCount > 0 ? 'pendiente' : 'reservada');
-      badge.textContent = pending === 0 ? 'Al día' : ('Debe ' + money(pending));
-
-      top.append(info, badge);
-
-      const chips = document.createElement('div');
-      chips.className = 'buyer-nums';
-      for (const t of b.tickets) {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'chip ' + statusClass(t.status);
-        chip.textContent = '#' + t.num + ' · ' + t.status;
-        chip.addEventListener('click', () => {
-          chooseSingle(t.num);
-          $('gridSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        chips.appendChild(chip);
-      }
-
-      const actions = document.createElement('div');
-      actions.className = 'buyer-actions';
-
-      const msgBtn = document.createElement('button');
-      msgBtn.type = 'button';
-      msgBtn.className = 'mini-btn';
-      msgBtn.textContent = 'Ver resumen';
-      msgBtn.addEventListener('click', () => {
-        draftMessage = { text: buildBuyerSummaryMessage(b), phone: b.phone || '' };
-        buildBuyerMessage();
-        $('buyerMessage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-
-      const waBtn = document.createElement('button');
-      waBtn.type = 'button';
-      waBtn.className = 'mini-btn wa';
-      waBtn.textContent = 'Resumen WhatsApp';
-      waBtn.addEventListener('click', () => {
-        const summary = buildBuyerSummaryMessage(b);
-        draftMessage = { text: summary, phone: b.phone || '' };
-        buildBuyerMessage();
-        if (!openWhatsAppUrl(b.phone, summary)) {
-          showToast('Este comprador no tiene celular válido de 10 dígitos.', true);
+      for (const b of list) {
+        const card = document.createElement('div');
+        card.className = 'buyer-card';
+        const top = document.createElement('div');
+        top.className = 'buyer-top';
+        const info = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = b.name;
+        const total = b.tickets.length * getPrice();
+        const paid = b.paidCount * getPrice();
+        const debt = Math.max(0, total - paid);
+        const sub = document.createElement('small');
+        sub.textContent = (b.phone || 'Sin celular') + ' · ' + b.tickets.length
+          + (b.tickets.length === 1 ? ' boleta' : ' boletas')
+          + ' · Pagado: ' + money(paid)
+          + (isPending ? ' · Debe: ' + money(debt) : ' · Saldo: $0');
+        info.append(name, sub);
+        if (b.reminders && b.reminders.length) {
+          const note = document.createElement('small');
+          note.style.display = 'block';
+          note.style.marginTop = '3px';
+          note.textContent = '⏰ ' + b.reminders.join(' · ');
+          info.appendChild(note);
         }
-      });
+        const badge = document.createElement('span');
+        badge.className = 'pill ' + (isPending ? 'pendiente' : 'pagada');
+        badge.textContent = isPending ? 'Debe ' + money(debt) : 'Pagado';
+        top.append(info, badge);
 
-      actions.append(msgBtn, waBtn);
-      card.append(top, chips, actions);
-      container.appendChild(card);
+        const chips = document.createElement('div');
+        chips.className = 'buyer-nums';
+        for (const t of b.tickets) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chip ' + statusClass(t.status);
+          chip.textContent = '#' + t.num + ' · ' + t.status;
+          chip.addEventListener('click', () => {
+            chooseSingle(t.num);
+            $('gridSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          chips.appendChild(chip);
+        }
+        card.append(top, chips);
+
+        if (isPending) {
+          const actions = document.createElement('div');
+          actions.className = 'buyer-actions';
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'mini-btn';
+          copyBtn.textContent = 'Copiar recordatorio';
+          copyBtn.addEventListener('click', () => {
+            const msg = buildBuyerReminderText(b, '');
+            draftMessage = { text: msg, phone: b.phone || '' };
+            buildBuyerMessage();
+            copyText(msg, 'Recordatorio copiado para ' + b.name + '.');
+          });
+          const waBtn = document.createElement('button');
+          waBtn.type = 'button';
+          waBtn.className = 'mini-btn wa';
+          waBtn.textContent = 'Enviar recordatorio por WhatsApp';
+          waBtn.addEventListener('click', () => {
+            const msg = buildBuyerReminderText(b, '');
+            draftMessage = { text: msg, phone: b.phone || '' };
+            buildBuyerMessage();
+            if (!openWhatsAppUrl(b.phone, msg)) {
+              showToast(b.name + ' no tiene celular válido de 10 dígitos; mensaje preparado.', true);
+            }
+          });
+          actions.append(copyBtn, waBtn);
+          card.appendChild(actions);
+        }
+        container.appendChild(card);
+      }
     }
-    renderPendingBatch(buyers);
+
+    if (payFilter === 'Todos' || payFilter === 'Pagados') renderGroup('Compradores que ya pagaron', paidBuyers, false);
+    if (payFilter === 'Todos' || payFilter === 'Pendientes') renderGroup('Compradores pendientes de pago', pendingBuyers, true);
+    if (!buyers.length) container.innerHTML = '<p class="hint">Aún no hay compradores registrados.</p>';
   }
 
   function renderSelectionSummary() {
