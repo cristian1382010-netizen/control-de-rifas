@@ -121,7 +121,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 @media(max-width:420px){.app-menu-select{min-width:190px;width:100%}.formgrid{grid-template-columns:1fr}}
 .account-strip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 10px;font-weight:700}
 
-</style>
+.poster-fab{position:fixed;right:18px;bottom:18px;z-index:9000;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:800;box-shadow:0 8px 28px #17263c55;cursor:pointer}.poster-overlay{position:fixed;inset:0;z-index:9100;background:#07152ddd;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.poster-overlay.open{display:flex}.poster-dialog{width:min(100%,980px);background:#f8fafc;color:#17263c;border-radius:18px;padding:16px;margin:auto}.poster-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.poster-dialog-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;margin-top:12px}.poster-controls{background:#fff;border:1px solid #dce5f1;border-radius:12px;padding:12px}.poster-preview-wrap{background:#e8edf5;border-radius:12px;padding:10px;min-width:0;overflow:auto;max-height:72vh;text-align:center}#posterCanvas{display:block;width:min(100%,520px);height:auto;margin:0 auto;background:#fff;cursor:crosshair}.poster-controls label{margin-top:9px}.poster-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.poster-action-row button{flex:1;min-width:120px}@media(max-width:720px){.poster-dialog-grid{grid-template-columns:1fr}.poster-preview-wrap{max-height:58vh}.poster-fab{right:12px;bottom:12px;padding:12px 14px;font-size:13px}.poster-dialog{padding:12px}}</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -336,6 +336,18 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
       </div>
     </section>
   </section>
+  <button type="button" class="poster-fab" id="posterFab">🎨 Crear afiche</button>
+  <div class="poster-overlay" id="posterOverlay" role="dialog" aria-modal="true" aria-labelledby="posterDialogTitle"><div class="poster-dialog">
+  <div class="poster-dialog-head"><div><h2 id="posterDialogTitle">Creador de afiches</h2><p class="hint">Usa los datos de esta rifa. No muestra datos personales de compradores.</p></div><button type="button" class="mini-btn" id="closePosterBtn">✕ Cerrar</button></div>
+  <div class="poster-dialog-grid"><div class="poster-controls">
+  <label for="posterStyle">Estilo</label><select id="posterStyle"><option value="azul">Azul moderno</option><option value="dorado">Negro y dorado</option><option value="vivo">Colorido</option></select>
+  <label for="posterSubtitle">Mensaje adicional</label><input id="posterSubtitle" maxlength="100" placeholder="Ej. ¡Participa y gana!">
+  <label for="posterPayments">Medios de pago (uno por línea)</label><textarea id="posterPayments" placeholder="Nequi: 300 000 0000&#10;Daviplata: 300 000 0000&#10;Titular: Nombre"></textarea>
+  <p class="hint">Se guardan en la configuración de tu rifa y se sincronizan con tu cuenta.</p>
+  <p class="hint">Las boletas asignadas se marcan automáticamente. Toca un número en la vista previa para marcarlo o desmarcarlo manualmente.</p>
+  <div class="poster-action-row"><button type="button" class="mini-btn" id="refreshPosterBtn">Actualizar</button><button type="button" class="mini-btn" id="clearPosterMarksBtn">Quitar marcas manuales</button></div>
+  <div class="poster-action-row"><button type="button" class="action" id="downloadPosterBtn">Descargar PNG</button><button type="button" class="action secondary" id="sharePosterBtn">Compartir</button></div><p class="hint" id="posterStatus" role="status" aria-live="polite"></p>
+  </div><div class="poster-preview-wrap"><canvas id="posterCanvas" width="1080" height="1350" aria-label="Vista previa del afiche. Toca números para cambiar su disponibilidad."></canvas></div></div></div></div>
   <footer>Control de Rifas · Datos privados por cuenta · Respaldo manual disponible.</footer>
 </main>
 </div><!-- appShell -->
@@ -475,7 +487,7 @@ async function initRaffleApp(USER_SCOPE) {
     drawDate: '26 de diciembre',
     paymentDeadline: '25 de diciembre',
     lottery: 'Lotería de Boyacá',
-    prizes: ['Premio: $200.000']
+    prizes: ['Premio: $200.000'], paymentMethods: [], posterUnavailableNumbers: []
   };
 
   let config = { ...DEFAULT_CONFIG };
@@ -571,7 +583,9 @@ async function initRaffleApp(USER_SCOPE) {
           lottery: String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
           prizes: Array.isArray(raw.prizes) && raw.prizes.length
             ? raw.prizes.map(x => String(x).trim()).filter(Boolean)
-            : [...DEFAULT_CONFIG.prizes]
+            : [...DEFAULT_CONFIG.prizes],
+          paymentMethods: Array.isArray(raw.paymentMethods) ? raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20) : [],
+          posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : []
         };
       }
     } catch (e) {}
@@ -742,7 +756,9 @@ async function initRaffleApp(USER_SCOPE) {
         drawDate: String(raw.drawDate ?? DEFAULT_CONFIG.drawDate).trim(),
         paymentDeadline: String(raw.paymentDeadline ?? DEFAULT_CONFIG.paymentDeadline).trim() || DEFAULT_CONFIG.paymentDeadline,
         lottery: String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
-        prizes: Array.isArray(raw.prizes) && raw.prizes.length ? raw.prizes.map(x => String(x).trim()).filter(Boolean) : [...DEFAULT_CONFIG.prizes]
+        prizes: Array.isArray(raw.prizes) && raw.prizes.length ? raw.prizes.map(x => String(x).trim()).filter(Boolean) : [...DEFAULT_CONFIG.prizes],
+        paymentMethods: Array.isArray(raw.paymentMethods) ? raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20) : [],
+        posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : []
       };
     }
 
@@ -1171,6 +1187,7 @@ async function initRaffleApp(USER_SCOPE) {
 
   function render() {
     renderNumbers();
+    if ($('posterOverlay') && $('posterOverlay').classList.contains('open')) drawPoster();
     renderSelectionSummary();
     try {
       const totalCapacity = getTotalNumbers();
@@ -1429,6 +1446,33 @@ async function initRaffleApp(USER_SCOPE) {
     }
   });
 
+
+  // Afiche privado de la rifa activa; nunca dibuja nombres ni teléfonos de compradores.
+  const posterCanvas=$('posterCanvas'),posterCtx=posterCanvas.getContext('2d'),posterRects=[];
+  const posterThemes={azul:{bg:'#102a56',panel:'#173f75',accent:'#60d6ff',text:'#fff',muted:'#dbeafe',sold:'#e05252',free:'#fff',freeText:'#102a56'},dorado:{bg:'#111',panel:'#242424',accent:'#e7bd55',text:'#fff8e7',muted:'#e8d9b7',sold:'#e05252',free:'#fff8e7',freeText:'#171717'},vivo:{bg:'#4c1d95',panel:'#6d28d9',accent:'#facc15',text:'#fff',muted:'#ede9fe',sold:'#fb7185',free:'#fff',freeText:'#4c1d95'}};
+  function drawPoster(){
+    const ctx=posterCtx,t=posterThemes[$('posterStyle').value]||posterThemes.azul,total=getTotalNumbers(),cols=10,cw=94,ch=54,g=8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),h=Math.min(32000,560+gh+Math.max(150,pays.length*38+90));
+    posterCanvas.width=1080;posterCanvas.height=h;ctx.fillStyle=t.bg;ctx.fillRect(0,0,1080,h);ctx.fillStyle=t.accent;ctx.fillRect(0,0,1080,18);ctx.textAlign='center';ctx.fillStyle=t.muted;ctx.font='bold 25px system-ui';ctx.fillText('¡PARTICIPA Y GANA!',540,78);
+    ctx.fillStyle=t.text;ctx.font='900 58px system-ui';ctx.fillText((config.title||'Gran rifa').slice(0,32),540,155);ctx.fillStyle=t.accent;ctx.font='bold 30px system-ui';ctx.fillText(money(getPrice())+' por número',540,260);
+    ctx.fillStyle=t.text;ctx.font='bold 26px system-ui';ctx.fillText(getPrizesSummary().slice(0,65),540,315);ctx.fillStyle=t.muted;ctx.font='24px system-ui';ctx.fillText((config.lottery?config.lottery+' · ':'')+'Sorteo: '+(config.drawDate||'Por definir'),540,395);
+    if($('posterSubtitle').value.trim()){ctx.fillStyle=t.accent;ctx.font='bold 25px system-ui';ctx.fillText($('posterSubtitle').value.trim().slice(0,65),540,445);}
+    const y0=510,x0=(1080-(cols*cw+(cols-1)*g))/2,manual=new Set((config.posterUnavailableNumbers||[]).map(Number)),assigned=new Set(Object.keys(data).filter(n=>data[n]&&VALID_STATUSES.has(data[n].status)).map(Number)),all=new Set([...manual,...assigned]);
+    ctx.fillStyle=t.text;ctx.font='bold 26px system-ui';ctx.fillText('NÚMEROS DISPONIBLES',540,y0-28);posterRects.length=0;
+    for(let i=0;i<total;i++){const x=x0+(i%cols)*(cw+g),y=y0+Math.floor(i/cols)*(ch+g),a=assigned.has(i),off=all.has(i);ctx.fillStyle=off?(a?t.sold:t.accent):t.free;ctx.beginPath();ctx.roundRect(x,y,cw,ch,10);ctx.fill();ctx.fillStyle=off?(a?'#fff':t.bg):t.freeText;ctx.font='bold 25px system-ui';ctx.fillText(formatNum(i),x+cw/2,y+35);posterRects.push({number:i,x,y,w:cw,h:ch,assigned:a});}
+    const py=y0+gh+45,ph=Math.max(150,pays.length*38+90);ctx.fillStyle=t.panel;ctx.beginPath();ctx.roundRect(45,py,990,ph,24);ctx.fill();ctx.fillStyle=t.accent;ctx.font='bold 30px system-ui';ctx.fillText('MEDIOS DE PAGO',540,py+48);ctx.fillStyle=t.text;ctx.font='24px system-ui';pays.forEach((v,i)=>ctx.fillText(v.slice(0,75),540,py+92+i*36));ctx.fillStyle=t.muted;ctx.font='20px system-ui';ctx.fillText('Rojo: boleta asignada · Dorado: marcado manualmente · '+all.size+' no disponibles',540,py+ph-18);
+    $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Toca una casilla para marcarla o desmarcarla.';
+  }
+  function savePosterConfig(){config.paymentMethods=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);try{localStorage.setItem(CFG_KEY,JSON.stringify(config));}catch(e){}queueCloudSave();}
+  function openPoster(){$('posterPayments').value=(config.paymentMethods||[]).join('\n');$('posterOverlay').classList.add('open');drawPoster();}
+  function closePoster(){$('posterOverlay').classList.remove('open');}
+  $('posterFab').addEventListener('click',openPoster);$('closePosterBtn').addEventListener('click',closePoster);$('posterOverlay').addEventListener('click',e=>{if(e.target===$('posterOverlay'))closePoster();});
+  $('posterStyle').addEventListener('change',drawPoster);$('posterSubtitle').addEventListener('input',drawPoster);$('posterPayments').addEventListener('input',()=>{savePosterConfig();drawPoster();});$('refreshPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();});
+  posterCanvas.addEventListener('click',e=>{const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,hit=posterRects.find(v=>x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h);if(!hit)return;if(hit.assigned){$('posterStatus').textContent='Este número ya tiene una boleta asignada y se marca automáticamente.';return;}const marks=new Set((config.posterUnavailableNumbers||[]).map(Number));if(marks.has(hit.number))marks.delete(hit.number);else marks.add(hit.number);config.posterUnavailableNumbers=[...marks].sort((a,b)=>a-b);savePosterConfig();drawPoster();});
+  $('clearPosterMarksBtn').addEventListener('click',()=>{if(!confirm('¿Quitar todas las marcas manuales? Las boletas asignadas seguirán marcadas.'))return;config.posterUnavailableNumbers=[];savePosterConfig();drawPoster();});
+  $('downloadPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();posterCanvas.toBlob(blob=>{if(!blob){$('posterStatus').textContent='No se pudo generar la imagen. Prueba con menos números.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='afiche-rifa.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('posterStatus').textContent='Afiche descargado en PNG.';},'image/png');});
+  $('sharePosterBtn').addEventListener('click',async()=>{savePosterConfig();drawPoster();try{const blob=await new Promise(resolve=>posterCanvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('No se pudo generar la imagen.');const file=new File([blob],'afiche-rifa.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:config.title||'Afiche de rifa'});else{$('downloadPosterBtn').click();$('posterStatus').textContent='Afiche descargado para compartirlo.';}}catch(err){if(err.name!=='AbortError')$('posterStatus').textContent='No se pudo compartir: '+(err.message||'error');}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('posterOverlay').classList.contains('open'))closePoster();});
+
   $('copyBackupCode').addEventListener('click', () => {
     const code = encodeBackup(data);
     if (!Object.keys(data).length) {
@@ -1578,7 +1622,9 @@ async function initRaffleApp(USER_SCOPE) {
         drawDate,
         paymentDeadline,
         lottery,
-        prizes: prizesLines.length ? prizesLines : [...DEFAULT_CONFIG.prizes]
+        prizes: prizesLines.length ? prizesLines : [...DEFAULT_CONFIG.prizes],
+        paymentMethods: Array.isArray(config.paymentMethods) ? config.paymentMethods : [],
+        posterUnavailableNumbers: Array.isArray(config.posterUnavailableNumbers) ? config.posterUnavailableNumbers : []
       };
       try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
       selectedList = [formatNum(0)];
