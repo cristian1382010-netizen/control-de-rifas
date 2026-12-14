@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const authorization = req.headers.get("Authorization") || "";
-  const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+  const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   if (!url || !serviceKey) return json({ success: false, message: "Falta la configuración interna de Supabase." }, 500);
   if (!tokenMatch) return json({ success: false, message: "Debes iniciar sesión." }, 401);
 
