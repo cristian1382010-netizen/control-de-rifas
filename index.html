@@ -264,6 +264,9 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <p class="hint">Puedes crear una copia privada en la nube o guardar un respaldo de texto para restaurarlo cuando lo necesites. El código de texto no está cifrado; consérvalo en un lugar privado.</p>
     <div class="actions">
       <button type="button" class="action" id="createCloudBackupBtn">Crear copia de seguridad ahora</button>
+      <button type="button" class="action secondary" id="reviewCloudBackupBtn">Revisar copia en la nube</button>
+      <button type="button" class="action" id="restoreCloudBackupBtn" disabled>Restaurar boletas faltantes</button>
+      <p class="hint" id="cloudRestoreStatus" role="status" aria-live="polite">La restauración agrega únicamente boletas faltantes. No reemplaza las boletas existentes ni cambia la configuración.</p>
       <button type="button" class="action whatsapp" id="sendBackupWa">Enviar respaldo a mi WhatsApp</button>
       <button type="button" class="action secondary" id="copyBackupCode">Copiar texto respaldo</button>
     </div>
@@ -1346,6 +1349,78 @@ async function initRaffleApp(USER_SCOPE) {
     } finally {
       cloudBackupBtn.disabled = false;
       cloudBackupBtn.textContent = originalText;
+    }
+  });
+
+  const reviewCloudBackupBtn = $('reviewCloudBackupBtn');
+  const restoreCloudBackupBtn = $('restoreCloudBackupBtn');
+  const cloudRestoreStatus = $('cloudRestoreStatus');
+  let cloudRestorePreviewReady = false;
+
+  if (reviewCloudBackupBtn) reviewCloudBackupBtn.addEventListener('click', async () => {
+    if (!supabaseClient || !authUser || !USER_SCOPE) {
+      showToast('Inicia sesión para revisar la copia de seguridad.', true);
+      return;
+    }
+    reviewCloudBackupBtn.disabled = true;
+    restoreCloudBackupBtn.disabled = true;
+    cloudRestorePreviewReady = false;
+    cloudRestoreStatus.textContent = 'Revisando la copia privada…';
+    try {
+      const { data: result, error } = await supabaseClient.functions.invoke('restore-backup', {
+        method: 'POST',
+        body: { action: 'preview' }
+      });
+      if (error) throw error;
+      if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo revisar la copia.');
+      cloudRestorePreviewReady = true;
+      restoreCloudBackupBtn.disabled = Number(result.missing_ticket_count || 0) === 0;
+      cloudRestoreStatus.textContent =
+        'Copia del ' + new Date(result.created_at).toLocaleString('es-CO') +
+        ': ' + result.ticket_count + ' boletas. Ya existen ' + result.existing_ticket_count +
+        ' en esta rifa y faltan ' + result.missing_ticket_count + '. La restauración solo agregará las faltantes.';
+      if (Number(result.missing_ticket_count || 0) === 0) {
+        showToast('La rifa ya tiene todas las boletas de la copia.');
+      }
+    } catch (err) {
+      cloudRestoreStatus.textContent = 'No se pudo revisar la copia: ' + (err.message || 'Error desconocido.');
+      showToast('No se pudo revisar la copia de seguridad.', true);
+    } finally {
+      reviewCloudBackupBtn.disabled = false;
+    }
+  });
+
+  if (restoreCloudBackupBtn) restoreCloudBackupBtn.addEventListener('click', async () => {
+    if (!cloudRestorePreviewReady) {
+      showToast('Primero revisa la copia en la nube.', true);
+      return;
+    }
+    if (!window.confirm('Se agregarán únicamente las boletas que falten. Las boletas existentes y la configuración no se reemplazarán. ¿Deseas continuar?')) return;
+    restoreCloudBackupBtn.disabled = true;
+    reviewCloudBackupBtn.disabled = true;
+    cloudRestoreStatus.textContent = 'Restaurando boletas faltantes…';
+    try {
+      clearTimeout(cloudSaveTimer);
+      await cloudSaveChain;
+      const { data: result, error } = await supabaseClient.functions.invoke('restore-backup', {
+        method: 'POST',
+        body: { action: 'restore' }
+      });
+      if (error) throw error;
+      if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo completar la restauración.');
+      await loadCloudStorage();
+      render();
+      chooseSingle(formatNum(0));
+      cloudRestorePreviewReady = false;
+      cloudRestoreStatus.textContent = 'Restauración completada: se agregaron ' + result.restored_ticket_count +
+        ' boletas. Se conservaron ' + result.skipped_ticket_count + ' que ya existían.';
+      showToast('✅ Restauración completada. Se agregaron ' + result.restored_ticket_count + ' boletas.');
+    } catch (err) {
+      cloudRestoreStatus.textContent = 'No se pudo completar la restauración: ' + (err.message || 'Error desconocido.');
+      showToast('La restauración no se completó. Tus boletas existentes no se reemplazaron.', true);
+    } finally {
+      restoreCloudBackupBtn.disabled = !cloudRestorePreviewReady;
+      reviewCloudBackupBtn.disabled = false;
     }
   });
 
