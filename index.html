@@ -121,7 +121,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 @media(max-width:420px){.app-menu-select{min-width:190px;width:100%}.formgrid{grid-template-columns:1fr}}
 .account-strip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 10px;font-weight:700}
 
-.poster-fab{position:fixed;right:18px;bottom:18px;z-index:9000;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:800;box-shadow:0 8px 28px #17263c55;cursor:pointer}.poster-overlay{position:fixed;inset:0;z-index:9100;background:#07152ddd;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.poster-overlay.open{display:flex}.poster-dialog{width:min(100%,980px);background:#f8fafc;color:#17263c;border-radius:18px;padding:16px;margin:auto}.poster-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.poster-dialog-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;margin-top:12px}.poster-controls{background:#fff;border:1px solid #dce5f1;border-radius:12px;padding:12px}.poster-preview-wrap{background:#e8edf5;border-radius:12px;padding:10px;min-width:0;overflow:auto;max-height:72vh;text-align:center}#posterCanvas{display:block;width:min(100%,520px);height:auto;margin:0 auto;background:#fff;cursor:crosshair}.poster-controls label{margin-top:9px}.poster-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.poster-action-row button{flex:1;min-width:120px}@media(max-width:720px){.poster-dialog-grid{grid-template-columns:1fr}.poster-preview-wrap{max-height:58vh}.poster-fab{right:12px;bottom:12px;padding:12px 14px;font-size:13px}.poster-dialog{padding:12px}}</style>
+.poster-fab{position:fixed;right:18px;bottom:18px;z-index:9000;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:800;box-shadow:0 8px 28px #17263c55;cursor:pointer}.poster-overlay{position:fixed;inset:0;z-index:9100;background:#07152ddd;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.poster-overlay.open{display:flex}.poster-dialog{width:min(100%,980px);background:#f8fafc;color:#17263c;border-radius:18px;padding:16px;margin:auto}.poster-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.poster-dialog-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;margin-top:12px}.poster-controls{background:#fff;border:1px solid #dce5f1;border-radius:12px;padding:12px}.poster-preview-wrap{background:#e8edf5;border-radius:12px;padding:10px;min-width:0;overflow:auto;max-height:72vh;text-align:center}#posterCanvas{display:block;width:min(100%,520px);height:auto;margin:0 auto;background:#fff;cursor:crosshair}.poster-controls label{margin-top:9px}.poster-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;max-height:330px;overflow:auto;padding:2px}.poster-template{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid #dce5f1;background:#fff;color:#17263c;border-radius:10px;padding:7px;min-width:0;cursor:pointer;font-size:11px;font-weight:750}.poster-template.active{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb22}.poster-swatch{width:32px;height:38px;flex:0 0 32px;border-radius:6px;border:1px solid #0002;background:linear-gradient(145deg,var(--sw1),var(--sw2) 58%,var(--sw3))}.poster-template span:last-child{overflow-wrap:anywhere}.poster-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.poster-action-row button{flex:1;min-width:120px}@media(max-width:720px){.poster-dialog-grid{grid-template-columns:1fr}.poster-preview-wrap{max-height:58vh}.poster-fab{right:12px;bottom:12px;padding:12px 14px;font-size:13px}.poster-dialog{padding:12px}}</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -340,7 +340,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
   <div class="poster-overlay" id="posterOverlay" role="dialog" aria-modal="true" aria-labelledby="posterDialogTitle"><div class="poster-dialog">
   <div class="poster-dialog-head"><div><h2 id="posterDialogTitle">Creador de afiches</h2><p class="hint">Usa los datos de esta rifa. No muestra datos personales de compradores.</p></div><button type="button" class="mini-btn" id="closePosterBtn">✕ Cerrar</button></div>
   <div class="poster-dialog-grid"><div class="poster-controls">
-  <label for="posterStyle">Estilo</label><select id="posterStyle"><option value="azul">Azul moderno</option><option value="dorado">Negro y dorado</option><option value="vivo">Colorido</option></select>
+  <label>Elige un diseño</label><p class="hint">30 estilos iniciales con composiciones y decoraciones diferentes. La galería podrá ampliarse.</p><div id="posterGallery" class="poster-gallery" aria-label="Galería de estilos de afiche"></div><p class="hint" id="posterSelectedName">Diseño seleccionado: Azul eléctrico</p>
   <label for="posterSubtitle">Mensaje adicional</label><input id="posterSubtitle" maxlength="100" placeholder="Ej. ¡Participa y gana!">
   <label for="posterPayments">Medios de pago (uno por línea)</label><textarea id="posterPayments" placeholder="Nequi: 300 000 0000&#10;Daviplata: 300 000 0000&#10;Titular: Nombre"></textarea>
   <p class="hint">Se guardan en la configuración de tu rifa y se sincronizan con tu cuenta.</p>
@@ -1449,24 +1449,88 @@ async function initRaffleApp(USER_SCOPE) {
 
   // Afiche privado de la rifa activa; nunca dibuja nombres ni teléfonos de compradores.
   const posterCanvas=$('posterCanvas'),posterCtx=posterCanvas.getContext('2d'),posterRects=[];
-  const posterThemes={azul:{bg:'#102a56',panel:'#173f75',accent:'#60d6ff',text:'#fff',muted:'#dbeafe',sold:'#e05252',free:'#fff',freeText:'#102a56'},dorado:{bg:'#111',panel:'#242424',accent:'#e7bd55',text:'#fff8e7',muted:'#e8d9b7',sold:'#e05252',free:'#fff8e7',freeText:'#171717'},vivo:{bg:'#4c1d95',panel:'#6d28d9',accent:'#facc15',text:'#fff',muted:'#ede9fe',sold:'#fb7185',free:'#fff',freeText:'#4c1d95'}};
+  const posterTemplates=[
+    {id:'azul',name:'Azul eléctrico y plata',category:'Lujo',colors:['#071b43','#145da0','#72dcff'],layout:'luxury',motif:'crown'},
+    {id:'dorado',name:'Negro y oro imperial',category:'Lujo',colors:['#090909','#3b2b12','#f2c65d'],layout:'frame',motif:'stars'},
+    {id:'vivo',name:'Fiesta de colores',category:'Fiesta',colors:['#4c1d95','#db2777','#facc15'],layout:'playful',motif:'confetti'},
+    {id:'neon',name:'Neón futurista',category:'Tecnología',colors:['#090b25','#312e81','#22f5e5'],layout:'neon',motif:'circuits'},
+    {id:'rojo',name:'Rojo pasión',category:'Impacto',colors:['#450a0a','#b91c1c','#fca5a5'],layout:'diagonal',motif:'slashes'},
+    {id:'esmeralda',name:'Verde esmeralda',category:'Lujo',colors:['#022c22','#047857','#a7f3d0'],layout:'luxury',motif:'diamonds'},
+    {id:'rosa',name:'Rosa glam',category:'Elegante',colors:['#500724','#be185d','#fbcfe8'],layout:'playful',motif:'hearts'},
+    {id:'morado',name:'Violeta galáctico',category:'Futurista',colors:['#1e1045','#6d28d9','#c4b5fd'],layout:'neon',motif:'stars'},
+    {id:'casino',name:'Casino royal',category:'Casino',colors:['#101010','#7f1d1d','#f5d77a'],layout:'casino',motif:'cards'},
+    {id:'futbol',name:'Fútbol campeón',category:'Deportes',colors:['#052e16','#15803d','#bef264'],layout:'sport',motif:'ball'},
+    {id:'azul-marino',name:'Marino elegante',category:'Clásico',colors:['#071426','#1e3a5f','#dbeafe'],layout:'minimal',motif:'waves'},
+    {id:'naranja',name:'Explosión naranja',category:'Impacto',colors:['#431407','#c2410c','#fed7aa'],layout:'diagonal',motif:'burst'},
+    {id:'cielo',name:'Cielo celeste',category:'Fresco',colors:['#082f49','#0284c7','#bae6fd'],layout:'split',motif:'clouds'},
+    {id:'tropical',name:'Tropical',category:'Naturaleza',colors:['#064e3b','#0f766e','#bef264'],layout:'playful',motif:'leaves'},
+    {id:'plata',name:'Plata cromada',category:'Metálico',colors:['#202b38','#64748b','#f8fafc'],layout:'frame',motif:'chrome'},
+    {id:'cobre',name:'Cobre premium',category:'Metálico',colors:['#2b1710','#9a3412','#fdba74'],layout:'luxury',motif:'diamonds'},
+    {id:'gaming',name:'Gaming RGB',category:'Videojuegos',colors:['#111827','#7e22ce','#4ade80'],layout:'neon',motif:'circuits'},
+    {id:'urbano',name:'Urbano graffiti',category:'Urbano',colors:['#18181b','#52525b','#facc15'],layout:'diagonal',motif:'slashes'},
+    {id:'romantico',name:'Romántico floral',category:'Romántico',colors:['#4a044e','#a21caf','#f5d0fe'],layout:'playful',motif:'flowers'},
+    {id:'infantil',name:'Dulce diversión',category:'Infantil',colors:['#164e63','#0891b2','#fef08a'],layout:'playful',motif:'confetti'},
+    {id:'religioso',name:'Luz y esperanza',category:'Especial',colors:['#292044','#7656a8','#f6e7b5'],layout:'frame',motif:'rays'},
+    {id:'navidad',name:'Navidad brillante',category:'Temporada',colors:['#052e16','#b91c1c','#fef3c7'],layout:'playful',motif:'stars'},
+    {id:'halloween',name:'Noche misteriosa',category:'Temporada',colors:['#1c1028','#7c2d12','#f97316'],layout:'neon',motif:'moon'},
+    {id:'verano',name:'Verano vibrante',category:'Temporada',colors:['#164e63','#0e7490','#fef08a'],layout:'split',motif:'sun'},
+    {id:'dinero',name:'Lluvia de premios',category:'Premios',colors:['#052e16','#166534','#86efac'],layout:'casino',motif:'money'},
+    {id:'blanco',name:'Blanco minimalista',category:'Minimalista',colors:['#e2e8f0','#ffffff','#2563eb'],layout:'minimal',motif:'lines'},
+    {id:'fuego',name:'Fuego y energía',category:'Impacto',colors:['#290b08','#9a3412','#fbbf24'],layout:'burst',motif:'flames'},
+    {id:'turquesa',name:'Turquesa moderno',category:'Moderno',colors:['#042f2e','#0f766e','#5eead4'],layout:'split',motif:'waves'},
+    {id:'galaxia',name:'Galaxia estelar',category:'Futurista',colors:['#090b2b','#3730a3','#f0abfc'],layout:'neon',motif:'stars'},
+    {id:'champagne',name:'Champagne exclusivo',category:'Elegante',colors:['#292524','#78716c','#f5e6c8'],layout:'luxury',motif:'sparkles'}
+  ];
+  let selectedPosterStyle='azul';
+  function posterTemplate(){return posterTemplates.find(v=>v.id===selectedPosterStyle)||posterTemplates[0];}
+  function renderPosterGallery(){
+    const gallery=$('posterGallery');if(!gallery)return;
+    gallery.innerHTML=posterTemplates.map(v=>'<button type="button" class="poster-template'+(v.id===selectedPosterStyle?' active':'')+'" data-poster-style="'+v.id+'" aria-pressed="'+(v.id===selectedPosterStyle)+'"><span class="poster-swatch" style="--sw1:'+v.colors[0]+';--sw2:'+v.colors[1]+';--sw3:'+v.colors[2]+'"></span><span>'+v.name+'</span></button>').join('');
+    const chosen=posterTemplate();$('posterSelectedName').textContent='Diseño seleccionado: '+chosen.name+' · '+chosen.category;
+  }
   function drawPoster(){
-    const ctx=posterCtx,t=posterThemes[$('posterStyle').value]||posterThemes.azul,total=getTotalNumbers(),cols=10,cw=94,ch=54,g=8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),h=Math.min(32000,560+gh+Math.max(150,pays.length*38+90));
-    posterCanvas.width=1080;posterCanvas.height=h;ctx.fillStyle=t.bg;ctx.fillRect(0,0,1080,h);ctx.fillStyle=t.accent;ctx.fillRect(0,0,1080,18);ctx.textAlign='center';ctx.fillStyle=t.muted;ctx.font='bold 25px system-ui';ctx.fillText('¡PARTICIPA Y GANA!',540,78);
-    ctx.fillStyle=t.text;ctx.font='900 58px system-ui';ctx.fillText((config.title||'Gran rifa').slice(0,32),540,155);ctx.fillStyle=t.accent;ctx.font='bold 30px system-ui';ctx.fillText(money(getPrice())+' por número',540,260);
-    ctx.fillStyle=t.text;ctx.font='bold 26px system-ui';ctx.fillText(getPrizesSummary().slice(0,65),540,315);ctx.fillStyle=t.muted;ctx.font='24px system-ui';ctx.fillText((config.lottery?config.lottery+' · ':'')+'Sorteo: '+(config.drawDate||'Por definir'),540,395);
-    if($('posterSubtitle').value.trim()){ctx.fillStyle=t.accent;ctx.font='bold 25px system-ui';ctx.fillText($('posterSubtitle').value.trim().slice(0,65),540,445);}
-    const y0=510,x0=(1080-(cols*cw+(cols-1)*g))/2,manual=new Set((config.posterUnavailableNumbers||[]).map(Number)),assigned=new Set(Object.keys(data).filter(n=>data[n]&&VALID_STATUSES.has(data[n].status)).map(Number)),all=new Set([...manual,...assigned]);
-    ctx.fillStyle=t.text;ctx.font='bold 26px system-ui';ctx.fillText('NÚMEROS DISPONIBLES',540,y0-28);posterRects.length=0;
-    for(let i=0;i<total;i++){const x=x0+(i%cols)*(cw+g),y=y0+Math.floor(i/cols)*(ch+g),a=assigned.has(i),off=all.has(i);ctx.fillStyle=off?(a?t.sold:t.accent):t.free;ctx.beginPath();ctx.roundRect(x,y,cw,ch,10);ctx.fill();ctx.fillStyle=off?(a?'#fff':t.bg):t.freeText;ctx.font='bold 25px system-ui';ctx.fillText(formatNum(i),x+cw/2,y+35);posterRects.push({number:i,x,y,w:cw,h:ch,assigned:a});}
-    const py=y0+gh+45,ph=Math.max(150,pays.length*38+90);ctx.fillStyle=t.panel;ctx.beginPath();ctx.roundRect(45,py,990,ph,24);ctx.fill();ctx.fillStyle=t.accent;ctx.font='bold 30px system-ui';ctx.fillText('MEDIOS DE PAGO',540,py+48);ctx.fillStyle=t.text;ctx.font='24px system-ui';pays.forEach((v,i)=>ctx.fillText(v.slice(0,75),540,py+92+i*36));ctx.fillStyle=t.muted;ctx.font='20px system-ui';ctx.fillText('Rojo: boleta asignada · Dorado: marcado manualmente · '+all.size+' no disponibles',540,py+ph-18);
+    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,cw=94,ch=54,g=8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=610,ph=Math.max(160,pays.length*38+100),h=Math.min(32000,y0+gh+ph+110);
+    posterCanvas.width=1080;posterCanvas.height=h;posterRects.length=0;
+    const grad=ctx.createLinearGradient(0,0,1080,h);grad.addColorStop(0,c1);grad.addColorStop(.52,c2);grad.addColorStop(1,c1);ctx.fillStyle=grad;ctx.fillRect(0,0,1080,h);
+    ctx.textAlign='center';ctx.lineJoin='round';
+    // Motivos decorativos propios de cada familia de diseño.
+    if(t.layout==='neon'||t.motif==='circuits'){ctx.strokeStyle=c3+'88';ctx.lineWidth=3;for(let x=45;x<1080;x+=90){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,95);ctx.lineTo(x+35,130);ctx.stroke();}}
+    if(t.layout==='diagonal'||t.layout==='burst'){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle=c3;for(let i=-800;i<1600;i+=150){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+65,0);ctx.lineTo(i-350,580);ctx.lineTo(i-415,580);ctx.fill();}ctx.restore();}
+    if(t.layout==='frame'||t.layout==='luxury'){ctx.strokeStyle=c3;ctx.lineWidth=7;ctx.strokeRect(26,26,1028,Math.min(560,h-52));ctx.lineWidth=2;ctx.strokeRect(42,42,996,Math.min(528,h-84));}
+    if(t.layout==='playful'||t.layout==='sport'||t.motif==='confetti'){ctx.save();ctx.globalAlpha=.35;for(let i=0;i<48;i++){const x=(i*197+53)%1080,y=(i*83+37)%560;ctx.fillStyle=[c3,'#ffffff',c2][i%3];ctx.beginPath();ctx.arc(x,y,5+(i%5)*2,0,Math.PI*2);ctx.fill();}ctx.restore();}
+    if(t.motif==='stars'||t.motif==='sparkles'||t.motif==='crown'){ctx.fillStyle=c3;for(let i=0;i<22;i++){const x=(i*173+71)%1040+20,y=(i*97+35)%490+20;ctx.font='bold '+(18+i%3*8)+'px system-ui';ctx.fillText('✦',x,y);}}
+    if(t.motif==='crown'){ctx.font='bold 100px Georgia';ctx.fillStyle=c3;ctx.fillText('♛',540,155);}
+    if(t.layout==='casino'){ctx.save();ctx.translate(110,270);ctx.rotate(-.18);ctx.fillStyle=c3;ctx.fillRect(-65,-90,130,180);ctx.fillStyle=c1;ctx.font='bold 72px Georgia';ctx.fillText('★',0,25);ctx.restore();ctx.save();ctx.translate(970,270);ctx.rotate(.18);ctx.fillStyle=c3;ctx.fillRect(-65,-90,130,180);ctx.fillStyle=c1;ctx.font='bold 72px Georgia';ctx.fillText('♦',0,25);ctx.restore();}
+    if(t.layout==='sport'){ctx.strokeStyle=c3;ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,270,150,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(390,270);ctx.lineTo(690,270);ctx.stroke();}
+    if(t.layout==='split'){ctx.fillStyle=c3+'33';ctx.fillRect(0,0,350,560);ctx.fillRect(730,0,350,560);}
+    if(t.layout==='minimal'){ctx.fillStyle=c3;ctx.fillRect(90,75,900,5);ctx.fillRect(90,470,900,5);}
+    ctx.fillStyle=c3;ctx.font='bold 25px system-ui';ctx.fillText('✦  ¡PARTICIPA Y GANA!  ✦',540,t.layout==='luxury'?105:82);
+    const title=(config.title||'Gran rifa').slice(0,32);
+    if(t.layout==='split'){ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='900 58px system-ui';ctx.fillText(title,390,225,640);ctx.textAlign='center';}
+    else if(t.layout==='diagonal'||t.layout==='burst'){ctx.save();ctx.translate(540,225);ctx.rotate(-.045);ctx.fillStyle=c3;ctx.font='1000 70px system-ui';ctx.fillText(title,0,0,920);ctx.restore();}
+    else{ctx.fillStyle='#fff';ctx.font=t.layout==='minimal'?'900 54px system-ui':'1000 66px system-ui';ctx.shadowColor='#0009';ctx.shadowBlur=t.layout==='neon'?24:12;ctx.fillText(title,540,t.layout==='luxury'?220:210,930);ctx.shadowBlur=0;}
+    const prizeY=t.layout==='sport'?390:330;
+    ctx.save();ctx.fillStyle=c3;ctx.globalAlpha=.96;
+    if(t.layout==='luxury'||t.layout==='frame'){ctx.beginPath();ctx.roundRect(185,prizeY-65,710,112,28);ctx.fill();}
+    else if(t.layout==='neon'){ctx.strokeStyle=c3;ctx.lineWidth=5;ctx.strokeRect(160,prizeY-72,760,120);}
+    else{ctx.beginPath();ctx.roundRect(115,prizeY-65,850,112,20);ctx.fill();}
+    ctx.restore();ctx.fillStyle=(t.layout==='minimal'||t.layout==='split')?c3:c1;ctx.font='1000 52px system-ui';ctx.fillText('PREMIO: '+getPrizesSummary().slice(0,45),540,prizeY+3,820);
+    ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.fillText(money(getPrice())+' por número',540,prizeY+92);
+    ctx.fillStyle=c3;ctx.font='bold 25px system-ui';ctx.fillText((config.lottery?config.lottery+' · ':'')+'SORTEO: '+(config.drawDate||'Por definir'),540,prizeY+140);
+    if($('posterSubtitle').value.trim()){ctx.fillStyle='#fff';ctx.font='bold 25px system-ui';ctx.fillText($('posterSubtitle').value.trim().slice(0,65),540,prizeY+184,900);}
+    const gridTitleY=y0-30;ctx.fillStyle='#fff';ctx.font='bold 28px system-ui';ctx.fillText('NÚMEROS DISPONIBLES',540,gridTitleY);
+    const x0=(1080-(cols*cw+(cols-1)*g))/2,manual=new Set((config.posterUnavailableNumbers||[]).map(Number)),assigned=new Set(Object.keys(data).filter(n=>data[n]&&VALID_STATUSES.has(data[n].status)).map(Number)),all=new Set([...manual,...assigned]);
+    for(let i=0;i<total;i++){const x=x0+(i%cols)*(cw+g),y=y0+Math.floor(i/cols)*(ch+g),a=assigned.has(i),off=all.has(i);ctx.fillStyle=off?(a?'#dc3545':c3):'#fff';ctx.beginPath();ctx.roundRect(x,y,cw,ch,t.layout==='minimal'?3:10);ctx.fill();ctx.fillStyle=off?'#fff':c1;ctx.font='bold 25px system-ui';ctx.fillText(formatNum(i),x+cw/2,y+35);posterRects.push({number:i,x,y,w:cw,h:ch,assigned:a});}
+    const py=y0+gh+45;ctx.fillStyle=c1;ctx.beginPath();ctx.roundRect(45,py,990,ph,24);ctx.fill();ctx.strokeStyle=c3;ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle=c3;ctx.font='bold 30px system-ui';ctx.fillText('MEDIOS DE PAGO',540,py+50);ctx.fillStyle='#fff';ctx.font='24px system-ui';pays.forEach((v,i)=>ctx.fillText(v.slice(0,75),540,py+96+i*36,900));
+    ctx.fillStyle='#fff';ctx.font='20px system-ui';ctx.fillText('Rojo: boleta asignada · Color de acento: marca manual · '+all.size+' no disponibles',540,py+ph-20,930);
     $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Toca una casilla para marcarla o desmarcarla.';
   }
   function savePosterConfig(){config.paymentMethods=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);try{localStorage.setItem(CFG_KEY,JSON.stringify(config));}catch(e){}queueCloudSave();}
   function openPoster(){$('posterPayments').value=(config.paymentMethods||[]).join('\n');$('posterOverlay').classList.add('open');drawPoster();}
   function closePoster(){$('posterOverlay').classList.remove('open');}
   $('posterFab').addEventListener('click',openPoster);$('closePosterBtn').addEventListener('click',closePoster);$('posterOverlay').addEventListener('click',e=>{if(e.target===$('posterOverlay'))closePoster();});
-  $('posterStyle').addEventListener('change',drawPoster);$('posterSubtitle').addEventListener('input',drawPoster);$('posterPayments').addEventListener('input',()=>{savePosterConfig();drawPoster();});$('refreshPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();});
+  renderPosterGallery();$('posterGallery').addEventListener('click',e=>{const btn=e.target.closest('[data-poster-style]');if(!btn)return;selectedPosterStyle=btn.dataset.posterStyle;renderPosterGallery();drawPoster();});$('posterSubtitle').addEventListener('input',drawPoster);$('posterPayments').addEventListener('input',()=>{savePosterConfig();drawPoster();});$('refreshPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();});
   posterCanvas.addEventListener('click',e=>{const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,hit=posterRects.find(v=>x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h);if(!hit)return;if(hit.assigned){$('posterStatus').textContent='Este número ya tiene una boleta asignada y se marca automáticamente.';return;}const marks=new Set((config.posterUnavailableNumbers||[]).map(Number));if(marks.has(hit.number))marks.delete(hit.number);else marks.add(hit.number);config.posterUnavailableNumbers=[...marks].sort((a,b)=>a-b);savePosterConfig();drawPoster();});
   $('clearPosterMarksBtn').addEventListener('click',()=>{if(!confirm('¿Quitar todas las marcas manuales? Las boletas asignadas seguirán marcadas.'))return;config.posterUnavailableNumbers=[];savePosterConfig();drawPoster();});
   $('downloadPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();posterCanvas.toBlob(blob=>{if(!blob){$('posterStatus').textContent='No se pudo generar la imagen. Prueba con menos números.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='afiche-rifa.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('posterStatus').textContent='Afiche descargado en PNG.';},'image/png');});
