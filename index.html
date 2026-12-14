@@ -1489,42 +1489,49 @@ async function initRaffleApp(USER_SCOPE) {
     const chosen=posterTemplate();$('posterSelectedName').textContent='Diseño seleccionado: '+chosen.name+' · '+chosen.category;
   }
   function drawPoster(){
-    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,cw=94,ch=54,g=8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=610,ph=Math.max(160,pays.length*38+100),h=Math.min(32000,y0+gh+ph+110);
+    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,cw=94,ch=54,g=8,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=650,ph=Math.max(190,pays.length*38+145),h=Math.min(32000,y0+gh+ph+115);
     posterCanvas.width=1080;posterCanvas.height=h;posterRects.length=0;
-    const grad=ctx.createLinearGradient(0,0,1080,h);grad.addColorStop(0,c1);grad.addColorStop(.52,c2);grad.addColorStop(1,c1);ctx.fillStyle=grad;ctx.fillRect(0,0,1080,h);
-    ctx.textAlign='center';ctx.lineJoin='round';
-    // Motivos decorativos propios de cada familia de diseño.
-    if(t.layout==='neon'||t.motif==='circuits'){ctx.strokeStyle=c3+'88';ctx.lineWidth=3;for(let x=45;x<1080;x+=90){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,95);ctx.lineTo(x+35,130);ctx.stroke();}}
-    if(t.layout==='diagonal'||t.layout==='burst'){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle=c3;for(let i=-800;i<1600;i+=150){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+65,0);ctx.lineTo(i-350,580);ctx.lineTo(i-415,580);ctx.fill();}ctx.restore();}
-    if(t.layout==='frame'||t.layout==='luxury'){ctx.strokeStyle=c3;ctx.lineWidth=7;ctx.strokeRect(26,26,1028,Math.min(560,h-52));ctx.lineWidth=2;ctx.strokeRect(42,42,996,Math.min(528,h-84));}
-    if(t.layout==='playful'||t.layout==='sport'||t.motif==='confetti'){ctx.save();ctx.globalAlpha=.35;for(let i=0;i<48;i++){const x=(i*197+53)%1080,y=(i*83+37)%560;ctx.fillStyle=[c3,'#ffffff',c2][i%3];ctx.beginPath();ctx.arc(x,y,5+(i%5)*2,0,Math.PI*2);ctx.fill();}ctx.restore();}
-    if(t.motif==='stars'||t.motif==='sparkles'||t.motif==='crown'){ctx.fillStyle=c3;for(let i=0;i<22;i++){const x=(i*173+71)%1040+20,y=(i*97+35)%490+20;ctx.font='bold '+(18+i%3*8)+'px system-ui';ctx.fillText('✦',x,y);}}
-    if(t.motif==='crown'){ctx.font='bold 100px Georgia';ctx.fillStyle=c3;ctx.fillText('♛',540,155);}
-    if(t.layout==='casino'){ctx.save();ctx.translate(110,270);ctx.rotate(-.18);ctx.fillStyle=c3;ctx.fillRect(-65,-90,130,180);ctx.fillStyle=c1;ctx.font='bold 72px Georgia';ctx.fillText('★',0,25);ctx.restore();ctx.save();ctx.translate(970,270);ctx.rotate(.18);ctx.fillStyle=c3;ctx.fillRect(-65,-90,130,180);ctx.fillStyle=c1;ctx.font='bold 72px Georgia';ctx.fillText('♦',0,25);ctx.restore();}
-    if(t.layout==='sport'){ctx.strokeStyle=c3;ctx.lineWidth=10;ctx.beginPath();ctx.arc(540,270,150,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(390,270);ctx.lineTo(690,270);ctx.stroke();}
-    if(t.layout==='split'){ctx.fillStyle=c3+'33';ctx.fillRect(0,0,350,560);ctx.fillRect(730,0,350,560);}
-    if(t.layout==='minimal'){ctx.fillStyle=c3;ctx.fillRect(90,75,900,5);ctx.fillRect(90,470,900,5);}
-    ctx.fillStyle=c3;ctx.font='bold 25px system-ui';ctx.fillText('✦  ¡PARTICIPA Y GANA!  ✦',540,t.layout==='luxury'?105:82);
-    const title=(config.title||'Gran rifa').slice(0,32);
-    if(t.layout==='split'){ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='900 58px system-ui';ctx.fillText(title,390,225,640);ctx.textAlign='center';}
-    else if(t.layout==='diagonal'||t.layout==='burst'){ctx.save();ctx.translate(540,225);ctx.rotate(-.045);ctx.fillStyle=c3;ctx.font='1000 70px system-ui';ctx.fillText(title,0,0,920);ctx.restore();}
-    else{ctx.fillStyle='#fff';ctx.font=t.layout==='minimal'?'900 54px system-ui':'1000 66px system-ui';ctx.shadowColor='#0009';ctx.shadowBlur=t.layout==='neon'?24:12;ctx.fillText(title,540,t.layout==='luxury'?220:210,930);ctx.shadowBlur=0;}
-    const prizeY=t.layout==='sport'?390:330;
-    ctx.save();ctx.fillStyle=c3;ctx.globalAlpha=.96;
-    if(t.layout==='luxury'||t.layout==='frame'){ctx.beginPath();ctx.roundRect(185,prizeY-65,710,112,28);ctx.fill();}
-    else if(t.layout==='neon'){ctx.strokeStyle=c3;ctx.lineWidth=5;ctx.strokeRect(160,prizeY-72,760,120);}
-    else{ctx.beginPath();ctx.roundRect(115,prizeY-65,850,112,20);ctx.fill();}
-    ctx.restore();ctx.fillStyle=(t.layout==='minimal'||t.layout==='split')?c3:c1;ctx.font='1000 52px system-ui';ctx.fillText('PREMIO: '+getPrizesSummary().slice(0,45),540,prizeY+3,820);
-    ctx.fillStyle='#fff';ctx.font='bold 34px system-ui';ctx.fillText(money(getPrice())+' por número',540,prizeY+92);
-    ctx.fillStyle=c3;ctx.font='bold 25px system-ui';ctx.fillText((config.lottery?config.lottery+' · ':'')+'SORTEO: '+(config.drawDate||'Por definir'),540,prizeY+140);
-    if($('posterSubtitle').value.trim()){ctx.fillStyle='#fff';ctx.font='bold 25px system-ui';ctx.fillText($('posterSubtitle').value.trim().slice(0,65),540,prizeY+184,900);}
-    const gridTitleY=y0-30;ctx.fillStyle='#fff';ctx.font='bold 28px system-ui';ctx.fillText('NÚMEROS DISPONIBLES',540,gridTitleY);
+    const gold=['#fff4c2','#f6d879','#bd8730','#fff0a6'],metal=t.motif==='crown'||t.id==='dorado'||t.id==='champagne'||t.layout==='luxury'||t.layout==='frame';
+    const bg=ctx.createLinearGradient(0,0,1080,h);bg.addColorStop(0,c1);bg.addColorStop(.38,c2);bg.addColorStop(1,c1);ctx.fillStyle=bg;ctx.fillRect(0,0,1080,h);
+    ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
+    // Marco ornamental doble y esquinas decoradas.
+    ctx.save();ctx.strokeStyle=c3;ctx.lineWidth=metal?8:4;ctx.strokeRect(22,22,1036,Math.min(h-44,620));ctx.lineWidth=2;ctx.strokeRect(40,40,1000,Math.min(h-80,584));
+    for(const x of [58,1022])for(const y of [58,588]){ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x-28,y);ctx.lineTo(x+28,y);ctx.moveTo(x,y-28);ctx.lineTo(x,y+28);ctx.stroke();}
+    ctx.restore();
+    // Textura de luz, destellos y motivos específicos.
+    ctx.save();for(let i=0;i<65;i++){const x=(i*167+41)%1080,y=(i*113+19)%625;ctx.globalAlpha=.12+(i%4)*.045;ctx.fillStyle=i%2?c3:'#ffffff';ctx.beginPath();ctx.arc(x,y,2+i%4,0,Math.PI*2);ctx.fill();}ctx.restore();
+    if(t.layout==='neon'||t.motif==='circuits'){ctx.save();ctx.strokeStyle=c3+'99';ctx.lineWidth=4;for(let x=55;x<1080;x+=105){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,95);ctx.lineTo(x+42,137);ctx.lineTo(x+75,137);ctx.stroke();}ctx.restore();}
+    if(t.layout==='diagonal'||t.layout==='burst'){ctx.save();ctx.globalAlpha=.22;ctx.fillStyle=c3;for(let x=-700;x<1500;x+=125){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+58,0);ctx.lineTo(x-370,625);ctx.lineTo(x-428,625);ctx.fill();}ctx.restore();}
+    if(t.layout==='playful'||t.layout==='sport'||t.motif==='confetti'){ctx.save();for(let i=0;i<75;i++){ctx.globalAlpha=.35;ctx.fillStyle=[c3,'#fff',c2][i%3];ctx.save();ctx.translate((i*193+37)%1080,(i*97+27)%620);ctx.rotate(i*.31);ctx.fillRect(-5,-13,10,26);ctx.restore();}ctx.restore();}
+    if(t.motif==='crown'||t.layout==='luxury'||t.layout==='frame'){
+      ctx.save();ctx.translate(540,150);ctx.shadowColor=c3;ctx.shadowBlur=28;
+      const cg=ctx.createLinearGradient(0,-90,0,40);cg.addColorStop(0,'#fffbdc');cg.addColorStop(.35,c3);cg.addColorStop(1,'#8a5a19');ctx.fillStyle=cg;ctx.strokeStyle='#fff2bd';ctx.lineWidth=5;
+      ctx.beginPath();ctx.moveTo(-105,18);ctx.lineTo(-125,-58);ctx.lineTo(-55,-15);ctx.lineTo(0,-95);ctx.lineTo(55,-15);ctx.lineTo(125,-58);ctx.lineTo(105,18);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';for(const x of [-105,-55,0,55,105]){ctx.beginPath();ctx.arc(x,x===0?-82:-43,8,0,Math.PI*2);ctx.fill();}ctx.fillRect(-105,25,210,17);ctx.restore();
+    } else if(t.motif==='stars'||t.motif==='sparkles'){ctx.fillStyle=c3;for(let i=0;i<30;i++){ctx.font='bold '+(20+i%3*12)+'px Georgia';ctx.fillText('✦',(i*173+71)%1040+20,(i*97+35)%510+40);}}
+    if(metal){
+      // Cintas laterales con apariencia de billetes, como decoración del premio.
+      for(const side of [-1,1]){ctx.save();ctx.translate(540+side*430,365);ctx.rotate(side*.18);const ng=ctx.createLinearGradient(-75,-35,75,35);ng.addColorStop(0,'#b9a36a');ng.addColorStop(.5,'#f4e3a4');ng.addColorStop(1,'#8d743c');ctx.fillStyle=ng;ctx.strokeStyle='#fff0b0';ctx.lineWidth=4;ctx.fillRect(-78,-42,156,84);ctx.strokeRect(-78,-42,156,84);ctx.fillStyle='#66501e';ctx.font='bold 47px Georgia';ctx.fillText('$',0,16);ctx.restore();}
+    }
+    // Encabezado con letras de volumen y brillo.
+    ctx.fillStyle=c3;ctx.font='bold 27px Georgia';ctx.fillText('✦  ¡PARTICIPA Y GANA!  ✦',540,85);
+    const title=(config.title||'GRAN RIFA').slice(0,32).toUpperCase();
+    ctx.save();ctx.translate(540,260);ctx.font='900 86px Georgia';ctx.textAlign='center';ctx.lineWidth=metal?18:13;ctx.strokeStyle=metal?'#3a260e':'#07152e';ctx.shadowColor='#000';ctx.shadowBlur=24;ctx.strokeText(title,0,0,900);
+    const tg=ctx.createLinearGradient(0,-100,0,12);tg.addColorStop(0,'#ffffff');tg.addColorStop(.25,metal?'#fff5c9':c3);tg.addColorStop(.58,metal?'#d4a943':'#d7f8ff');tg.addColorStop(1,metal?'#80551b':c2);ctx.fillStyle=tg;ctx.shadowColor=c3;ctx.shadowBlur=metal?22:14;ctx.fillText(title,0,0,900);ctx.restore();ctx.shadowBlur=0;
+    // Placa central de premio con bisel y reflejo.
+    const prizeY=390,pg=ctx.createLinearGradient(130,prizeY-65,950,prizeY+55);pg.addColorStop(0,c3);pg.addColorStop(.45,metal?'#fff1bd':c2);pg.addColorStop(1,c3);
+    ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=22;ctx.fillStyle=pg;ctx.strokeStyle=metal?'#fff1bc':'#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(115,prizeY-72,850,126,24);ctx.fill();ctx.stroke();ctx.restore();
+    ctx.fillStyle=c1;ctx.font='900 48px Georgia';ctx.fillText('PREMIO',540,prizeY-18);ctx.font='900 40px Georgia';ctx.fillText(getPrizesSummary().slice(0,48),540,prizeY+28,790);
+    ctx.fillStyle='#fff';ctx.font='bold 35px system-ui';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(money(getPrice())+' por número',540,prizeY+112);ctx.shadowBlur=0;
+    ctx.fillStyle=c3;ctx.font='bold 27px system-ui';ctx.fillText((config.lottery?config.lottery+'  ·  ':'')+'SORTEO: '+(config.drawDate||'Por definir'),540,prizeY+158);
+    if($('posterSubtitle').value.trim()){ctx.fillStyle='#fff';ctx.font='bold 25px system-ui';ctx.fillText($('posterSubtitle').value.trim().slice(0,65),540,prizeY+198,900);}
+    const gridTitleY=y0-30;ctx.fillStyle='#fff';ctx.font='900 31px system-ui';ctx.fillText('ESCOGE TU NÚMERO',540,gridTitleY);
     const x0=(1080-(cols*cw+(cols-1)*g))/2,manual=new Set((config.posterUnavailableNumbers||[]).map(Number)),assigned=new Set(Object.keys(data).filter(n=>data[n]&&VALID_STATUSES.has(data[n].status)).map(Number)),all=new Set([...manual,...assigned]);
-    for(let i=0;i<total;i++){const x=x0+(i%cols)*(cw+g),y=y0+Math.floor(i/cols)*(ch+g),a=assigned.has(i),off=all.has(i);ctx.fillStyle=off?(a?'#dc3545':c3):'#fff';ctx.beginPath();ctx.roundRect(x,y,cw,ch,t.layout==='minimal'?3:10);ctx.fill();ctx.fillStyle=off?'#fff':c1;ctx.font='bold 25px system-ui';ctx.fillText(formatNum(i),x+cw/2,y+35);posterRects.push({number:i,x,y,w:cw,h:ch,assigned:a});}
-    const py=y0+gh+45;ctx.fillStyle=c1;ctx.beginPath();ctx.roundRect(45,py,990,ph,24);ctx.fill();ctx.strokeStyle=c3;ctx.lineWidth=4;ctx.stroke();
-    ctx.fillStyle=c3;ctx.font='bold 30px system-ui';ctx.fillText('MEDIOS DE PAGO',540,py+50);ctx.fillStyle='#fff';ctx.font='24px system-ui';pays.forEach((v,i)=>ctx.fillText(v.slice(0,75),540,py+96+i*36,900));
-    ctx.fillStyle='#fff';ctx.font='20px system-ui';ctx.fillText('Rojo: boleta asignada · Color de acento: marca manual · '+all.size+' no disponibles',540,py+ph-20,930);
-    $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Toca una casilla para marcarla o desmarcarla.';
+    for(let i=0;i<total;i++){const x=x0+(i%cols)*(cw+g),y=y0+Math.floor(i/cols)*(ch+g),off=all.has(i);ctx.save();ctx.shadowColor=off?'#65000055':'#0005';ctx.shadowBlur=off?4:9;ctx.fillStyle=off?'#d71920':'#ffffff';ctx.beginPath();ctx.roundRect(x,y,cw,ch,9);ctx.fill();ctx.restore();ctx.strokeStyle=off?'#ff7777':'#d8e2ef';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=off?'#ffffff':'#10213d';ctx.font='900 25px system-ui';ctx.fillText(formatNum(i),x+cw/2,y+35);posterRects.push({number:i,x,y,w:cw,h:ch,assigned:assigned.has(i)});}
+    const py=y0+gh+45;ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=18;ctx.fillStyle=c1;ctx.beginPath();ctx.roundRect(45,py,990,ph,24);ctx.fill();ctx.restore();ctx.strokeStyle=c3;ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle=c3;ctx.font='900 30px Georgia';ctx.fillText('MEDIOS DE PAGO',540,py+49);ctx.fillStyle='#fff';ctx.font='24px system-ui';pays.forEach((v,i)=>ctx.fillText(v.slice(0,75),540,py+94+i*36,900));
+    const ly=py+ph-57;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(250,ly-22,30,30,5);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 21px system-ui';ctx.textAlign='left';ctx.fillText('Disponible',292,ly+2);
+    ctx.fillStyle='#d71920';ctx.beginPath();ctx.roundRect(555,ly-22,30,30,5);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('No disponible',597,ly+2);ctx.textAlign='center';
+    $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Blanco: disponible. Rojo: no disponible.';
   }
   function savePosterConfig(){config.paymentMethods=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);try{localStorage.setItem(CFG_KEY,JSON.stringify(config));}catch(e){}queueCloudSave();}
   function openPoster(){$('posterPayments').value=(config.paymentMethods||[]).join('\n');$('posterOverlay').classList.add('open');drawPoster();}
