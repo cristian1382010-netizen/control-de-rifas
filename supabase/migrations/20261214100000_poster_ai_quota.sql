@@ -75,3 +75,31 @@ $$;
 
 revoke all on function public.consume_poster_generation() from public, anon;
 grant execute on function public.consume_poster_generation() to authenticated;
+
+-- Revertir una reserva si el proveedor no logra generar una imagen.
+create or replace function public.release_poster_generation()
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_day date := (now() at time zone 'utc')::date;
+begin
+  if v_user is null then
+    raise exception 'Not authenticated';
+  end if;
+
+  update public.poster_ai_daily_user
+  set generations = generations - 1
+  where usage_date = v_day and user_id = v_user and generations > 0;
+
+  update public.poster_ai_daily_global
+  set generations = generations - 1
+  where usage_date = v_day and generations > 0;
+end;
+$$;
+
+revoke all on function public.release_poster_generation() from public, anon;
+grant execute on function public.release_poster_generation() to authenticated;
