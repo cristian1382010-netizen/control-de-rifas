@@ -26,7 +26,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{background:linear-gradient(135deg,#0b1d40,#155da0);color:#fff;padding:18px 16px;border-radius:0 0 22px 22px}
-.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px;position:relative}
 h1{font-size:22px;margin:0 0 4px}
 header p{margin:0;color:#dbeafe;font-size:13px}
 .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
@@ -114,6 +114,10 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 #authMessage.ok{background:#edf8f1;color:#126b43}#authMessage.error{background:#fff0f0;color:#a52c38}
 #appShell[hidden],#loginScreen[hidden]{display:none!important}
 .account-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:#dbeafe}
+.app-menu-row{display:flex;justify-content:flex-end;margin-top:12px;position:relative;z-index:5}
+.app-menu-select{width:auto;max-width:100%;min-width:220px;min-height:42px;background:#fff;color:#102a56;border:1px solid #cbdcf0;border-radius:10px;padding:8px 36px 8px 12px;font-weight:700;box-shadow:0 3px 10px #06152c22}
+.menu-view{scroll-margin-top:14px}
+@media(max-width:420px){.app-menu-select{min-width:190px;width:100%}.formgrid{grid-template-columns:1fr}}
 .account-strip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 10px;font-weight:700}
 
 </style>
@@ -144,28 +148,22 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <h1 id="appTitle">Control de Rifas</h1>
     <p id="appSubtitle">Tus rifas, tus números, tu control.</p>
     <div class="account-strip"><span id="accountEmail"></span><span id="cloudStatus" aria-live="polite">Conectando…</span><button type="button" id="logoutBtn">Cerrar sesión</button></div>
-  <section id="accountTools" hidden style="margin:14px 0;padding:14px;background:#ffffff12;border:1px solid #ffffff33;border-radius:12px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
-      <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
-    </div>
-    <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
-      <h2 style="margin-top:0">Usuarios registrados</h2>
-      <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
-    </div>
-  </section>
+    <div class="app-menu-row"><select id="appMenuSelect" class="app-menu-select" aria-label="Abrir otras herramientas"><option value="">☰ Menú de herramientas</option><option value="summarySection">Resumen de la rifa</option><option value="buyersSection">Control por comprador</option><option value="recordsSection">Lista por número</option><option value="backupSection">Respaldo y recuperación</option><option value="configSection">Configuración</option><option value="accountMenuSection">Cuenta y administración</option></select></div>
+
     <p style="font-size:11px;color:#dbeafe;margin:8px 0 0">Tus cambios se sincronizan con tu cuenta cuando hay conexión. Usa siempre el respaldo manual como copia adicional.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="metrics">
+  <section id="summarySection" class="menu-view" hidden>
+    <h2>Resumen de la rifa</h2>
+    <div class="metrics">
     <div class="metric"><small>Vendidas / reservadas</small><strong id="countAssigned">0</strong></div>
     <div class="metric"><small>Pagadas</small><strong id="countPaid">0</strong></div>
     <div class="metric"><small>Dinero recibido</small><strong id="money">$0</strong></div>
     <div class="metric"><small>Disponibles</small><strong id="countFree">100</strong></div>
-  </div>
+    </div>
+  </section>
 
   <section class="grid-section" id="gridSection">
     <h2 id="gridTitle">1. Cuadrícula de números (00 al 99)</h2>
@@ -186,7 +184,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     </div>
   </section>
 
-  <section>
+  <section id="assignSection">
     <h2>2. Asignar o editar boleta <span id="chosen">00</span></h2>
     <div class="formgrid">
       <div class="full">
@@ -223,7 +221,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <p class="hint">Ninguna boleta se borra sola. La única forma de quitar un comprador es pulsando <b>Liberar boleta (Manual)</b> y confirmando.</p>
   </section>
 
-  <section>
+  <section id="buyersSection" class="menu-view" hidden>
     <h2>3. Control por comprador (<span id="buyersCount">0</span>)</h2>
     <div class="searchrow">
       <input id="buyerSearch" placeholder="Buscar comprador, celular o número">
@@ -245,7 +243,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <div id="buyersList"></div>
   </section>
 
-  <section>
+  <section id="recordsSection" class="menu-view" hidden>
     <h2>4. Lista por número</h2>
     <div class="searchrow">
       <input id="search" placeholder="Buscar por nombre, número o nota">
@@ -259,7 +257,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <div id="records"></div>
   </section>
 
-  <section>
+  <section id="messageSection">
     <h2>5. Mensaje para el comprador</h2>
     <div class="message" id="buyerMessage">Selecciona una boleta registrada para generar el mensaje.</div>
     <div class="actions">
@@ -269,7 +267,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     </div>
   </section>
 
-  <section>
+  <section id="backupSection" class="menu-view" hidden>
     <h2>6. Respaldo y recuperación manual</h2>
     <p class="hint">Puedes guardar un respaldo manual y restaurarlo cuando lo necesites. El respaldo no está cifrado: consérvalo en un lugar privado.</p>
     <div class="actions">
@@ -284,7 +282,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     </div>
   </section>
 
-  <section id="configSection">
+  <section id="configSection" class="menu-view" hidden>
     <div class="section-head">
       <h2>7. Menú de configuración</h2>
       <button type="button" class="mini-btn" id="toggleConfigBtn" aria-expanded="true">Ocultar</button>
@@ -328,6 +326,20 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     </div>
   </section>
 
+  <section id="accountMenuSection" class="menu-view" hidden>
+    <h2>Cuenta y administración</h2>
+    <section id="accountTools" hidden style="margin:0;padding:14px;background:#f8fafc;border:1px solid #dce5f1;border-radius:12px;box-shadow:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
+        <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
+      </div>
+      <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
+        <h2 style="margin-top:0">Usuarios registrados</h2>
+        <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
+        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
+      </div>
+    </section>
+  </section>
   <footer>Control de Rifas · Datos privados por cuenta · Respaldo manual disponible.</footer>
 </main>
 </div><!-- appShell -->
@@ -1542,6 +1554,24 @@ async function initRaffleApp(USER_SCOPE) {
   window.addEventListener('DOMContentLoaded', renderNumbers);
   await initStorage();
 }
+</script>
+<script>
+(() => {
+  const menu = document.getElementById("appMenuSelect");
+  if (!menu) return;
+  const views = ["summarySection","buyersSection","recordsSection","backupSection","configSection","accountMenuSection"];
+  menu.addEventListener("change", () => {
+    const targetId = menu.value;
+    if (!targetId) return;
+    for (const id of views) {
+      const panel = document.getElementById(id);
+      if (panel) panel.hidden = id !== targetId;
+    }
+    const target = document.getElementById(targetId);
+    menu.value = "";
+    if (target) target.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+})();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 </body>
