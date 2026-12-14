@@ -18,7 +18,7 @@ function json(data, status = 200) {
 }
 
 export async function onRequestPost({ request, env }) {
-  if (!env.AI) return json({ error: "El servicio de IA no está disponible en este momento." }, 503);
+  if (!env.IA) return json({ error: "El servicio de IA no está disponible en este momento." }, 503);
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8192) return json({ error: "Inicia sesión para generar un afiche." }, 401);
@@ -76,7 +76,7 @@ export async function onRequestPost({ request, env }) {
   ].filter(Boolean).join(" ");
 
   try {
-    const generated = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
+    const generated = await env.IA.run("@cf/black-forest-labs/flux-1-schnell", { prompt, steps: 4 });
     if (!generated || typeof generated.image !== "string" || generated.image.length < 1000) {
       return json({ error: "El generador no devolvió una imagen válida. Inténtalo nuevamente." }, 502);
     }
