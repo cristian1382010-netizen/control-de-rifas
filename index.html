@@ -1553,7 +1553,7 @@ async function initRaffleApp(USER_SCOPE) {
     // Encabezado: composición especial inspirada en el afiche negro y dorado de referencia.
     const title=posterTextValue('title',config.title||'GRAN RIFA').slice(0,42).toUpperCase();
     const prizeLabel=posterTextValue('prizeLabel','PREMIO:').slice(0,35);
-    const prizeText=posterTextValue('prize',getPrizesSummary()).slice(0,90);
+    const prizeText=posterTextValue('prize',getPrizesSummary().replace(/^premio\s*:\s*/i,'')).slice(0,90);
     const priceLabel=posterTextValue('priceLabel','VALOR DE LA BOLETA:').slice(0,45);
     const priceText=posterTextValue('price',money(getPrice())+' por número').slice(0,45);
     const drawLabel=posterTextValue('drawLabel','SORTEO:').slice(0,30);
