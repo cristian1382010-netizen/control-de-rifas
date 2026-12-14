@@ -97,6 +97,9 @@ Deno.serve(async (req: Request) => {
     if (sameBackupRaffle && sameBackupRaffle.owner_id !== ownerId) {
       return json({ success: false, message: "La rifa de la copia no pertenece a esta cuenta." }, 403);
     }
+    if (sameBackupRaffle && sameBackupRaffle.id !== activeRaffle.id) {
+      return json({ success: false, message: "La copia corresponde a otra rifa de esta cuenta. No se modificó ningún dato." }, 409);
+    }
 
     const targetRaffleId = sameBackupRaffle ? backupRaffle.id : activeRaffle.id;
     const existingNumbers = await fetchAll((from, to) =>
