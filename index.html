@@ -222,6 +222,16 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <p class="hint">Ninguna boleta se borra sola. La única forma de quitar un comprador es pulsando <b>Liberar boleta (Manual)</b> y confirmando.</p>
   </section>
 
+  <section id="messageSection">
+    <h2>5. Mensaje para el comprador</h2>
+    <div class="message" id="buyerMessage">Selecciona una boleta registrada para generar el mensaje.</div>
+    <div class="actions">
+      <button type="button" class="action secondary" id="buildReminderMsgBtn">Mensaje recordatorio de pago</button>
+      <button type="button" class="action secondary" id="copyMessage" disabled>Copiar mensaje</button>
+      <button type="button" class="action whatsapp" id="sendWhatsApp" disabled>Enviar por WhatsApp</button>
+    </div>
+  </section>
+
   <section id="buyersSection" class="menu-view" hidden>
     <h2>3. Control por comprador (<span id="buyersCount">0</span>)</h2>
     <div class="searchrow">
@@ -247,16 +257,6 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
       </select>
     </div>
     <div id="records"></div>
-  </section>
-
-  <section id="messageSection">
-    <h2>5. Mensaje para el comprador</h2>
-    <div class="message" id="buyerMessage">Selecciona una boleta registrada para generar el mensaje.</div>
-    <div class="actions">
-      <button type="button" class="action secondary" id="buildReminderMsgBtn">Mensaje recordatorio de pago</button>
-      <button type="button" class="action secondary" id="copyMessage" disabled>Copiar mensaje</button>
-      <button type="button" class="action whatsapp" id="sendWhatsApp" disabled>Enviar por WhatsApp</button>
-    </div>
   </section>
 
   <section id="backupSection" class="menu-view" hidden>
