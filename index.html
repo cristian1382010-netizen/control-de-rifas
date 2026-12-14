@@ -465,6 +465,9 @@ async function initRaffleApp(USER_SCOPE) {
   let cloudRaffleId = null;
   let cloudReady = false;
   let cloudRemoteNumbers = new Set();
+  let cloudRemoteData = {};
+  let cloudRemoteConfig = '';
+  let cloudLoading = false;
   let cloudSaveTimer = null;
   let cloudSaveChain = Promise.resolve();
   let cloudSaveError = '';
@@ -681,6 +684,9 @@ async function initRaffleApp(USER_SCOPE) {
   async function loadCloudStorage() {
     const client = window.controlRifasSupabase;
     if (!client || !USER_SCOPE) throw new Error('No hay una sesión de Supabase activa.');
+    cloudLoading = true;
+    const localAtStart = sanitizeMap(data);
+    const configAtStart = JSON.stringify(config);
 
     let { data: raffle, error } = await client.from('raffles')
       .select('id,title,config,created_at')
@@ -700,9 +706,10 @@ async function initRaffleApp(USER_SCOPE) {
     }
     cloudRaffleId = raffle.id;
 
+    let remoteConfig = { ...DEFAULT_CONFIG };
     if (raffle.config && typeof raffle.config === 'object') {
       const raw = raffle.config;
-      config = {
+      remoteConfig = {
         title: String(raw.title || raffle.title || DEFAULT_CONFIG.title).trim() || DEFAULT_CONFIG.title,
         totalNumbers: Math.min(5000, Math.max(10, parseInt(raw.totalNumbers, 10) || DEFAULT_CONFIG.totalNumbers)),
         price: Math.max(0, Number(raw.price ?? DEFAULT_CONFIG.price)),
@@ -734,11 +741,28 @@ async function initRaffleApp(USER_SCOPE) {
         updated: row.updated_at || ''
       };
     }
-    data = sanitizeMap(cloudData);
+    const localNow = sanitizeMap(data);
+    const mergedData = { ...cloudData };
+    const allLocalKeys = new Set([...Object.keys(localAtStart), ...Object.keys(localNow)]);
+    let localDataChangedDuringLoad = false;
+    for (const key of allLocalKeys) {
+      if (JSON.stringify(localAtStart[key] ?? null) !== JSON.stringify(localNow[key] ?? null)) {
+        localDataChangedDuringLoad = true;
+        if (Object.prototype.hasOwnProperty.call(localNow, key)) mergedData[key] = localNow[key];
+        else delete mergedData[key];
+      }
+    }
+    const localConfigChangedDuringLoad = configAtStart !== JSON.stringify(config);
+    data = sanitizeMap(mergedData);
+    if (!localConfigChangedDuringLoad) config = remoteConfig;
+    cloudRemoteData = sanitizeMap(cloudData);
+    cloudRemoteConfig = JSON.stringify(remoteConfig);
     cloudReady = true;
+    cloudLoading = false;
     setCloudStatus('☁️ Sincronizado', 'ok');
     try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch(e) {}
     applyConfigToUI();
+    if (localDataChangedDuringLoad || localConfigChangedDuringLoad) queueCloudSave();
   }
 
   async function saveCloudSnapshot() {
@@ -746,11 +770,13 @@ async function initRaffleApp(USER_SCOPE) {
     const client = window.controlRifasSupabase;
     const now = new Date().toISOString();
     const configToSave = JSON.parse(JSON.stringify(config));
-    const updateRaffle = await client.from('raffles')
-      .update({ title: configToSave.title, config: configToSave, updated_at: now })
-      .eq('id', cloudRaffleId)
-      .eq('owner_id', USER_SCOPE);
-    if (updateRaffle.error) throw updateRaffle.error;
+    if (JSON.stringify(configToSave) !== cloudRemoteConfig) {
+      const updateRaffle = await client.from('raffles')
+        .update({ title: configToSave.title, config: configToSave, updated_at: now })
+        .eq('id', cloudRaffleId)
+        .eq('owner_id', USER_SCOPE);
+      if (updateRaffle.error) throw updateRaffle.error;
+    }
 
     const rows = Object.entries(data).filter(([n, d]) => VALID_STATUSES.has(d.status) && String(d.name || '').trim()).map(([n, d]) => ({
       raffle_id: cloudRaffleId,
@@ -764,15 +790,26 @@ async function initRaffleApp(USER_SCOPE) {
     }));
     const currentNumbers = new Set(rows.map(r => r.number));
     const removed = [...cloudRemoteNumbers].filter(n => !currentNumbers.has(n));
+    const changedRows = rows.filter(row => {
+      const old = cloudRemoteData[formatNum(row.number)];
+      return !old
+        || old.status !== UI_STATUS[row.status]
+        || old.name !== row.buyer_name
+        || (old.phone || '') !== (row.phone || '')
+        || (old.notes || '') !== (row.notes || '')
+        || (old.reminder || '') !== (row.reminder || '');
+    });
     for (let i=0; i<removed.length; i+=100) {
       const del = await client.from('tickets').delete().eq('raffle_id', cloudRaffleId).in('number', removed.slice(i,i+100));
       if (del.error) throw del.error;
     }
-    for (let i=0; i<rows.length; i+=200) {
-      const up = await client.from('tickets').upsert(rows.slice(i,i+200), { onConflict:'raffle_id,number' });
+    for (let i=0; i<changedRows.length; i+=200) {
+      const up = await client.from('tickets').upsert(changedRows.slice(i,i+200), { onConflict:'raffle_id,number' });
       if (up.error) throw up.error;
     }
     cloudRemoteNumbers = currentNumbers;
+    cloudRemoteData = sanitizeMap(data);
+    cloudRemoteConfig = JSON.stringify(configToSave);
     try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(configToSave)); } catch(e) {}
     cloudSaveError = '';
     setCloudStatus('☁️ Sincronizado', 'ok');
@@ -780,7 +817,7 @@ async function initRaffleApp(USER_SCOPE) {
 
   function queueCloudSave() {
     if (!cloudReady) {
-      setCloudStatus('Sin conexión a la nube', 'error');
+      setCloudStatus(cloudLoading ? 'Guardado en dispositivo · sincronizando…' : 'Sin conexión a la nube', cloudLoading ? '' : 'error');
       return;
     }
     clearTimeout(cloudSaveTimer);
@@ -797,7 +834,7 @@ async function initRaffleApp(USER_SCOPE) {
 
   async function initStorage() {
     const appMain = $('appMain');
-    if (appMain) appMain.inert = true;
+    if (appMain) appMain.inert = false;
 
     // Primero muestra la última copia local de ESTA cuenta (la clave incluye su UUID).
     // Así los compradores y estados aparecen sin esperar la respuesta de Supabase.
@@ -812,10 +849,11 @@ async function initRaffleApp(USER_SCOPE) {
     setCloudStatus('☁️ Sincronizando…');
 
     try {
-      // Supabase sigue siendo la fuente definitiva y actualiza la copia local al terminar.
+      // La copia local queda disponible mientras Supabase se consulta en segundo plano.
       await loadCloudStorage();
     } catch (err) {
       cloudReady = false;
+      cloudLoading = false;
       setCloudStatus('⚠️ Sin sincronizar', 'error');
       console.error('No se pudo cargar desde Supabase:', err);
       // Conserva la caché ya mostrada; nunca mezcla datos entre cuentas.
