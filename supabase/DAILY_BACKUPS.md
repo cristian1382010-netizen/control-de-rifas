@@ -48,3 +48,15 @@ El código HTTP de la función debe ser 200. El objeto privado se puede comproba
 - El respaldo contiene nombres, teléfonos y demás datos de la rifa: el bucket permanece privado.
 - Cada ejecución automática o manual reemplaza únicamente `latest.json` de esa cuenta y solo después de crear, validar y cargar la nueva copia correctamente.
 - Si la ejecución falla, se conserva la copia anterior.
+
+
+## Restauración desde la copia privada
+
+1. Despliega la función `restore-backup` desde `supabase/functions/restore-backup/index.ts` con **Verify JWT activado**.
+2. En **SQL Editor**, ejecuta el contenido de `supabase/restore-backup-permissions.sql`. Concede lectura e inserción en `tickets`; no concede permisos para borrar ni actualizar boletas.
+3. En la aplicación, abre **Menú de herramientas > Respaldo y recuperación** y pulsa **Revisar copia en la nube**. La aplicación muestra la fecha de la copia y cuántas boletas faltan.
+4. Si los números coinciden con lo que esperas, pulsa **Restaurar boletas faltantes** y confirma.
+
+La restauración disponible en esta versión está diseñada para la rifa respaldada (una rifa por cuenta en la interfaz actual). Solo agrega números que todavía no existen. Si una boleta con el mismo número ya existe, se conserva tal como está; no se reemplazan nombres, teléfonos, estados ni notas. Tampoco se eliminan registros ni se cambia la configuración actual. La función valida que la copia pertenezca al usuario autenticado y la descarga desde el bucket privado.
+
+Si la copia contiene más de una rifa, esta versión se detiene sin modificar datos para evitar restaurar una rifa equivocada.
