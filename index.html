@@ -2004,7 +2004,7 @@ async function initRaffleApp(USER_SCOPE) {
   }
 
   async function refreshCanvaStatus() {
-    if (statusText.dataset.oauthDiagnostic === "true") return;
+    if (statusText.dataset.oauthDiagnostic === "true" && canvaResult !== "connected") return;
     try {
       const session = await currentSession();
       const response = await fetch("/api/canva/status", {
