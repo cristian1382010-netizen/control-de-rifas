@@ -180,6 +180,68 @@ section,.metric,.login-card,.poster-dialog{min-width:0}
 @media(hover:none) and (pointer:coarse){
   button,.mini-btn,.chip,.num,.app-menu-select{touch-action:manipulation}
 }
+
+
+/* Diseño adaptable para móviles, tabletas y computadores */
+html{min-width:320px;scroll-behavior:smooth}
+body{width:100%;min-width:320px;overflow-x:hidden}
+.wrap{width:min(100% - 28px,1180px);max-width:1180px}
+header{padding:clamp(16px,2.2vw,26px) max(14px,calc((100vw - 1180px)/2))}
+header h1{font-size:clamp(21px,2.2vw,30px)}
+main,.app-main{min-width:0}
+section,.metric,.record,.buyer-card{min-width:0}
+img,video,canvas,svg{max-width:100%}
+input,select,textarea,button{max-width:100%}
+button,.mini-btn,.chip{touch-action:manipulation}
+.grid{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+.poster-overlay{padding:clamp(8px,2vw,20px)}
+.poster-dialog{width:min(100%,1440px);max-height:calc(100dvh - 16px);overflow:auto}
+.poster-dialog-grid{grid-template-columns:minmax(280px, min(36%,440px)) minmax(0,1fr)}
+.poster-controls,.poster-preview-wrap{min-width:0}
+@media(min-width:900px){
+  .wrap{padding-left:24px;padding-right:24px}
+  section{padding:clamp(16px,1.8vw,24px);margin:18px 0}
+  .metrics{gap:14px}
+  .metric strong{font-size:clamp(20px,2vw,28px)}
+  .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+}
+@media(max-width:899px){
+  .poster-dialog-grid{grid-template-columns:minmax(0,1fr)}
+  .poster-controls{max-height:none;overflow:visible}
+  .poster-preview-wrap{position:static;max-height:60dvh}
+  #posterCanvas{max-height:56dvh}
+}
+@media(max-width:600px){
+  .wrap{width:calc(100% - 20px);padding-left:0;padding-right:0}
+  header{border-radius:0 0 16px 16px;padding:16px 10px}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .metric{padding:11px}
+  .metric strong{font-size:clamp(18px,5vw,22px)}
+  section{padding:12px;margin:10px 0;border-radius:13px}
+  .formgrid{grid-template-columns:minmax(0,1fr)}
+  .full{grid-column:1}
+  .actions{gap:7px}
+  button.action{flex:1 1 140px}
+  .searchrow{display:grid;grid-template-columns:minmax(0,1fr)}
+  .searchrow input,.searchrow select{width:100%;min-width:0}
+  .record,.buyer-top{align-items:flex-start;flex-wrap:wrap}
+  .app-menu-row{justify-content:stretch}
+  .app-menu-select{width:100%;min-width:0}
+  .account-strip{align-items:flex-start;flex-wrap:wrap}
+  .poster-overlay{padding:6px}
+  .poster-dialog{padding:10px;border-radius:13px;max-height:calc(100dvh - 12px)}
+  .poster-dialog-head{align-items:flex-start;flex-wrap:wrap}
+  .poster-action-row button{min-width:0;flex:1 1 130px}
+  .poster-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .poster-fab{right:10px;bottom:10px}
+}
+@media(max-width:380px){
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .num{min-height:40px;font-size:13px}
+  .metric strong{font-size:18px}
+  .login-card{padding:20px}
+  .poster-gallery{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -1924,6 +1986,8 @@ async function initRaffleApp(USER_SCOPE) {
   const statusText = document.getElementById("canvaConnectionStatus");
   if (!connectButton || !statusText) return;
 
+  let oauthDiagnosticVisible = false;
+
   async function currentSession() {
     const client = window.controlRifasSupabase;
     if (!client) throw new Error("Inicia sesión en Control de Rifas.");
@@ -1942,9 +2006,11 @@ async function initRaffleApp(USER_SCOPE) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "No se pudo consultar Canva.");
-      statusText.textContent = data.connected
-        ? "Canva está conectado a esta cuenta de Control de Rifas."
-        : "Canva todavía no está conectado a esta cuenta.";
+      if (!oauthDiagnosticVisible) {
+        statusText.textContent = data.connected
+          ? "Canva está conectado a esta cuenta de Control de Rifas."
+          : "Canva todavía no está conectado a esta cuenta.";
+      }
       connectButton.textContent = data.connected ? "Volver a conectar Canva" : "Conectar mi Canva";
     } catch (error) {
       statusText.textContent = error.message || "No se pudo consultar la conexión de Canva.";
