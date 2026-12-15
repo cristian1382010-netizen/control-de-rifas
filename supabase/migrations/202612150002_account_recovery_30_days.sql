@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS public.account_recovery_archives (
   restored_at timestamptz
 );
 
+CREATE INDEX IF NOT EXISTS account_recovery_archives_email_expiry_idx
+  ON public.account_recovery_archives (lower(email), expires_at)
+  WHERE restored_at IS NULL;
+
 ALTER TABLE public.account_recovery_archives ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.account_recovery_archives FROM PUBLIC, anon, authenticated;
 GRANT ALL ON TABLE public.account_recovery_archives TO service_role;
