@@ -16,7 +16,7 @@ async function sign(value, secret) {
   return b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
 }
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestPost({ request, env }) {
   const clientId = env.CANVA_CLIENT_ID;
   const redirectUri = env.CANVA_REDIRECT_URI;
   const stateSecret = env.CANVA_OAUTH_STATE_SECRET;
@@ -67,9 +67,9 @@ export async function onRequestGet({ request, env }) {
   authorize.searchParams.set("code_challenge_method", "S256");
   authorize.searchParams.set("redirect_uri", redirectUri);
 
-  return new Response(null, {
-    status: 302,
-    headers: { Location: authorize.toString(), "Set-Cookie": cookie, "Cache-Control": "no-store" }
+  return new Response(JSON.stringify({ authorizationUrl: authorize.toString() }), {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Set-Cookie": cookie, "Cache-Control": "no-store" }
   });
 }
 
