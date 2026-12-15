@@ -22,10 +22,14 @@ function decodeKey(value) {
   if (bytes.length !== 32) throw new Error("La clave de cifrado debe contener 32 bytes.");
   return bytes;
 }
-function redirect(request, status) {
+function redirect(request, status, reason = "") {
   const url = new URL("/", request.url);
   url.searchParams.set("canva", status);
+  if (reason) url.searchParams.set("canva_reason", reason);
   return new Response(null, { status: 302, headers: { Location: url.toString(), "Set-Cookie": clearCookie, "Cache-Control": "no-store" } });
+}
+function fail(request, reason) {
+  return redirect(request, "error", reason);
 }
 function getCookie(request, name) {
   const cookies = request.headers.get("Cookie") || "";
@@ -39,24 +43,25 @@ export async function onRequestGet({ request, env }) {
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
   if (oauthError) return redirect(request, "denied");
-  if (!code || !state) return redirect(request, "error");
+  if (!code || !state) return fail(request, "missing_code_or_state");
 
   try {
     const stateCookie = getCookie(request, "canva_oauth_state");
     const [payload, suppliedSignature] = stateCookie.split(".");
-    if (!payload || !suppliedSignature || !env.CANVA_OAUTH_STATE_SECRET) return redirect(request, "error");
+    if (!payload || !suppliedSignature || !env.CANVA_OAUTH_STATE_SECRET) return fail(request, "state_cookie_missing");
     const expectedSignature = await sign(payload, env.CANVA_OAUTH_STATE_SECRET);
-    if (suppliedSignature.length !== expectedSignature.length) return redirect(request, "error");
+    if (suppliedSignature.length !== expectedSignature.length) return fail(request, "state_signature_length");
     const signatureBytes = Uint8Array.from(atob(suppliedSignature.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - suppliedSignature.length % 4) % 4)), c => c.charCodeAt(0));
     const expectedBytes = Uint8Array.from(atob(expectedSignature.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - expectedSignature.length % 4) % 4)), c => c.charCodeAt(0));
-    if (!crypto.subtle || signatureBytes.length !== expectedBytes.length) return redirect(request, "error");
+    if (!crypto.subtle || signatureBytes.length !== expectedBytes.length) return fail(request, "state_signature_invalid");
     let mismatch = 0;
     for (let i = 0; i < signatureBytes.length; i++) mismatch |= signatureBytes[i] ^ expectedBytes[i];
-    if (mismatch !== 0) return redirect(request, "error");
+    if (mismatch !== 0) return fail(request, "state_signature_mismatch");
 
     const payloadBytes = Uint8Array.from(fromB64url(payload), char => char.charCodeAt(0));
     const data = JSON.parse(new TextDecoder().decode(payloadBytes));
-    if (data.state !== state || !data.userId || !data.verifier || Date.now() - data.issuedAt > 600000 || Date.now() < data.issuedAt) return redirect(request, "error");
+    if (data.state !== state || !data.userId || !data.verifier) return fail(request, "state_payload_invalid");
+    if (Date.now() - data.issuedAt > 600000 || Date.now() < data.issuedAt) return fail(request, "state_expired");
 
     const tokenResponse = await fetch("https://api.canva.com/rest/v1/oauth/token", {
       method: "POST",
@@ -72,9 +77,9 @@ export async function onRequestGet({ request, env }) {
         redirect_uri: env.CANVA_REDIRECT_URI
       })
     });
-    if (!tokenResponse.ok) return redirect(request, "error");
+    if (!tokenResponse.ok) return fail(request, "token_exchange_http_" + tokenResponse.status);
     const tokenData = await tokenResponse.json();
-    if (!tokenData.access_token || !tokenData.refresh_token || !Number.isFinite(Number(tokenData.expires_in))) return redirect(request, "error");
+    if (!tokenData.access_token || !tokenData.refresh_token || !Number.isFinite(Number(tokenData.expires_in))) return fail(request, "token_response_incomplete");
 
     const keyBytes = decodeKey(env.CANVA_TOKEN_ENCRYPTION_KEY);
     const [accessEncrypted, refreshEncrypted] = await Promise.all([
@@ -99,10 +104,13 @@ export async function onRequestGet({ request, env }) {
         connected_at: new Date().toISOString()
       })
     });
-    if (!saveResponse.ok) return redirect(request, "error");
+    if (!saveResponse.ok) return fail(request, "supabase_save_http_" + saveResponse.status);
     return redirect(request, "connected");
-  } catch {
-    return redirect(request, "error");
+  } catch (error) {
+    const reason = error && error.message === "La clave de cifrado debe contener 32 bytes."
+      ? "encryption_key_invalid"
+      : "callback_internal_error";
+    return fail(request, reason);
   }
 }
 
