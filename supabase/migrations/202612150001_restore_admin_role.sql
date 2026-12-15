@@ -3,7 +3,6 @@
 CREATE OR REPLACE FUNCTION public.restore_admin_role()
 RETURNS boolean
 LANGUAGE plpgsql
-STABLE
 SECURITY DEFINER
 SET search_path TO ''
 AS $function$
