@@ -54,7 +54,8 @@ export async function onRequestGet({ request, env }) {
     for (let i = 0; i < signatureBytes.length; i++) mismatch |= signatureBytes[i] ^ expectedBytes[i];
     if (mismatch !== 0) return redirect(request, "error");
 
-    const data = JSON.parse(decodeURIComponent(escape(fromB64url(payload))));
+    const payloadBytes = Uint8Array.from(fromB64url(payload), char => char.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(payloadBytes));
     if (data.state !== state || !data.userId || !data.verifier || Date.now() - data.issuedAt > 600000 || Date.now() < data.issuedAt) return redirect(request, "error");
 
     const tokenResponse = await fetch("https://api.canva.com/rest/v1/oauth/token", {
