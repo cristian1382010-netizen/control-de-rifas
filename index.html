@@ -419,6 +419,7 @@ header .wrap{max-width:1600px}
         <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
       </div>
       <p id="canvaConnectionStatus" role="status" style="margin:10px 0 0;color:#334155">Cada usuario conecta su propia cuenta de Canva. Los permisos se pueden revocar desde Canva.</p>
+      <p id="canvaCapabilitiesStatus" role="status" style="margin:8px 0 0;color:#526176;font-size:13px">Al conectar Canva, Control de Rifas consultará las funciones disponibles para esta cuenta.</p>
       <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
         <h2 style="margin-top:0">Usuarios registrados</h2>
         <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
@@ -1961,6 +1962,47 @@ async function initRaffleApp(USER_SCOPE) {
     return data.session;
   }
 
+  async function refreshCanvaCapabilities(session, connected) {
+    const capabilityText = document.getElementById("canvaCapabilitiesStatus");
+    if (!capabilityText) return;
+    if (!connected) {
+      capabilityText.textContent = "Conecta tu cuenta de Canva para consultar las funciones disponibles.";
+      return;
+    }
+    capabilityText.textContent = "Consultando las funciones disponibles en tu cuenta de Canva…";
+    try {
+      const response = await fetch("/api/canva/capabilities", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudieron consultar las funciones de Canva.");
+      if (data.reconnectRequired) {
+        capabilityText.textContent = data.error || "Vuelve a conectar Canva para consultar sus funciones.";
+        return;
+      }
+      if (!data.connected) {
+        capabilityText.textContent = "Conecta tu cuenta de Canva para consultar las funciones disponibles.";
+        return;
+      }
+      const available = [];
+      const unavailable = [];
+      const labels = [
+        ["autofill", "Autofill de diseños"],
+        ["brandTemplates", "Plantillas de marca"],
+        ["resize", "Redimensionar diseños"],
+        ["designGeneration", "Generación de diseños con IA"],
+        ["imageGeneration", "Generación de imágenes con IA"]
+      ];
+      for (const [key, label] of labels) (data.features && data.features[key] ? available : unavailable).push(label);
+      capabilityText.textContent = "Funciones detectadas en tu cuenta: " +
+        (available.length ? "Disponibles: " + available.join(", ") + ". " : "") +
+        (unavailable.length ? "No disponibles: " + unavailable.join(", ") + "." : "");
+    } catch (error) {
+      capabilityText.textContent = error.message || "No se pudieron consultar las funciones de Canva.";
+    }
+  }
+
   async function refreshCanvaStatus() {
     if (statusText.dataset.oauthDiagnostic === "true") return;
     try {
@@ -1975,6 +2017,7 @@ async function initRaffleApp(USER_SCOPE) {
         ? "Canva está conectado a esta cuenta de Control de Rifas."
         : "Canva todavía no está conectado a esta cuenta.";
       connectButton.textContent = data.connected ? "Volver a conectar Canva" : "Conectar mi Canva";
+      await refreshCanvaCapabilities(session, data.connected);
     } catch (error) {
       statusText.textContent = error.message || "No se pudo consultar la conexión de Canva.";
     }
