@@ -407,7 +407,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{if(!supa
 for(const [id,provider] of [["googleBtn","google"],["facebookBtn","facebook"]])document.getElementById(id).addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");try{const {error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(err){authMsg(err.message||"No se pudo iniciar con ese proveedor.","error");}});
 document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");const email=document.getElementById("authEmail").value.trim();if(!email)return authMsg("Escribe primero tu correo electrónico.","error");try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authMsg("Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.","ok");}catch(err){authMsg(err.message||"No se pudo enviar el correo.","error");}});
 document.getElementById("logoutBtn").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();});
-const ADMIN_EMAIL = "cristian1382010@gmail.com";
+
 const accountTools = document.getElementById("accountTools");
 const adminUsersBtn = document.getElementById("adminUsersBtn");
 const adminUsersPanel = document.getElementById("adminUsersPanel");
