@@ -126,9 +126,9 @@ BEGIN
     ORDER BY a.created_at
     FOR UPDATE
   LOOP
-    IF v_archive.snapshot->>'format' <> 'CONTROL_RIFAS_ACCOUNT_RECOVERY_V1'
-       OR v_archive.snapshot->>'old_owner_id' <> v_archive.old_owner_id::text
-       OR jsonb_typeof(v_archive.snapshot->'raffles') <> 'array' THEN
+    IF v_archive.snapshot->>'format' IS DISTINCT FROM 'CONTROL_RIFAS_ACCOUNT_RECOVERY_V1'
+       OR v_archive.snapshot->>'old_owner_id' IS DISTINCT FROM v_archive.old_owner_id::text
+       OR jsonb_typeof(v_archive.snapshot->'raffles') IS DISTINCT FROM 'array' THEN
       RAISE EXCEPTION 'Invalid recovery archive';
     END IF;
 
@@ -136,7 +136,7 @@ BEGIN
 
     FOR v_entry IN SELECT value FROM jsonb_array_elements(v_archive.snapshot->'raffles')
     LOOP
-      IF (v_entry->'raffle'->>'owner_id')::uuid <> v_old_owner THEN
+      IF (v_entry->'raffle'->>'owner_id')::uuid IS DISTINCT FROM v_old_owner THEN
         RAISE EXCEPTION 'Archive owner mismatch';
       END IF;
 
@@ -155,13 +155,13 @@ BEGIN
       );
       v_raffle_count := v_raffle_count + 1;
 
-      IF jsonb_typeof(v_entry->'tickets') <> 'array' THEN
+      IF jsonb_typeof(v_entry->'tickets') IS DISTINCT FROM 'array' THEN
         RAISE EXCEPTION 'Invalid ticket archive';
       END IF;
 
       FOR v_ticket IN SELECT value FROM jsonb_array_elements(v_entry->'tickets')
       LOOP
-        IF (v_ticket->>'raffle_id')::uuid <> v_raffle_id THEN
+        IF (v_ticket->>'raffle_id')::uuid IS DISTINCT FROM v_raffle_id THEN
           RAISE EXCEPTION 'Ticket raffle mismatch';
         END IF;
         v_ticket_id := (v_ticket->>'id')::uuid;
