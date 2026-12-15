@@ -327,8 +327,10 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <section id="accountTools" hidden style="margin:0;padding:14px;background:#f8fafc;border:1px solid #dce5f1;border-radius:12px;box-shadow:none">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
+        <button type="button" id="connectCanvaBtn" style="background:#7c3aed;color:white;border:1px solid #6d28d9;border-radius:9px;padding:8px 12px;font-weight:700">Conectar mi Canva</button>
         <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
       </div>
+      <p id="canvaConnectionStatus" role="status" style="margin:10px 0 0;color:#334155">Cada usuario conecta su propia cuenta de Canva. Los permisos se pueden revocar desde Canva.</p>
       <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
         <h2 style="margin-top:0">Usuarios registrados</h2>
         <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
@@ -1922,5 +1924,74 @@ async function initRaffleApp(USER_SCOPE) {
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+
+<script>
+(() => {
+  const connectButton = document.getElementById("connectCanvaBtn");
+  const statusText = document.getElementById("canvaConnectionStatus");
+  if (!connectButton || !statusText) return;
+
+  async function currentSession() {
+    const client = window.controlRifasSupabase;
+    if (!client) throw new Error("Inicia sesión en Control de Rifas.");
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) throw new Error("Tu sesión no está activa. Vuelve a iniciar sesión.");
+    return data.session;
+  }
+
+  async function refreshCanvaStatus() {
+    try {
+      const session = await currentSession();
+      const response = await fetch("/api/canva/status", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo consultar Canva.");
+      statusText.textContent = data.connected
+        ? "Canva está conectado a esta cuenta de Control de Rifas."
+        : "Canva todavía no está conectado a esta cuenta.";
+      connectButton.textContent = data.connected ? "Volver a conectar Canva" : "Conectar mi Canva";
+    } catch (error) {
+      statusText.textContent = error.message || "No se pudo consultar la conexión de Canva.";
+    }
+  }
+
+  connectButton.addEventListener("click", async () => {
+    connectButton.disabled = true;
+    statusText.textContent = "Preparando conexión segura con Canva…";
+    try {
+      const session = await currentSession();
+      const response = await fetch("/api/canva/connect", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.authorizationUrl) throw new Error(data.error || "No se pudo iniciar la conexión con Canva.");
+      window.location.assign(data.authorizationUrl);
+    } catch (error) {
+      statusText.textContent = error.message || "No se pudo conectar con Canva.";
+      connectButton.disabled = false;
+    }
+  });
+
+  window.addEventListener("controlrifas:authenticated", refreshCanvaStatus);
+  const params = new URLSearchParams(window.location.search);
+  const canvaResult = params.get("canva");
+  if (canvaResult) {
+    statusText.textContent = canvaResult === "connected"
+      ? "Tu cuenta de Canva se conectó correctamente."
+      : canvaResult === "denied"
+        ? "Cancelaste la autorización de Canva."
+        : "No se pudo completar la conexión con Canva. Revisa la configuración e inténtalo de nuevo.";
+    params.delete("canva");
+    const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+    history.replaceState({}, "", cleanUrl);
+  }
+  if (window.controlRifasSupabase) refreshCanvaStatus();
+})();
+</script>
+
 </body>
 </html>
