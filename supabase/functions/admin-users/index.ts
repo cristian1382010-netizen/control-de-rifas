@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
 
     return response({
       success: true,
-      message: "Cuenta y datos asociados eliminados. Los registros de auditoría se conservarán durante 30 días.",
+      message: "Cuenta eliminada. Las rifas y boletas se conservarán en un respaldo privado durante 30 días para recuperarlas si vuelves a registrarte con el mismo correo verificado.",
     });
   }
 
