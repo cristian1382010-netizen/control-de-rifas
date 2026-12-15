@@ -16,10 +16,11 @@ La tabla `account_recovery_archives` tiene RLS activado y no concede acceso a `a
 
 ## Activación pendiente
 
-1. Revisar y aprobar el PR de recuperación.
-2. Aplicar en Supabase la migración `202612150002_account_recovery_30_days.sql`.
+1. Revisar el PR y preparar una cuenta de prueba con datos ficticios.
+2. Aplicar en Supabase la migración `202612150002_account_recovery_30_days.sql` **antes de publicar la nueva versión de `index.html`**. La página nueva llama a `restore_account_data()` al iniciar sesión; si se publica primero, esa función todavía no existirá.
 3. Desplegar la función `admin-users` actualizada.
 4. Desplegar `daily-backup` actualizado para purgar respaldos vencidos. Mantener activo el Cron diario ya configurado.
-5. Probar primero con una cuenta de prueba y datos ficticios. No probar eliminando la cuenta principal.
+5. Solo después de aplicar la migración, desplegar la versión web que incluye la llamada de recuperación.
+6. Probar el ciclo completo con la cuenta de prueba: crear una rifa y boletas ficticias, eliminar esa cuenta y volver a registrarse con el mismo correo verificado. Confirmar que se restauran todos los datos.
 
-No se debe eliminar una cuenta real para probar antes de completar los pasos de activación y validar la restauración en una cuenta de prueba.
+**Orden crítico:** no publicar la nueva página antes de aplicar la migración. No eliminar la cuenta principal ni usar datos reales durante las pruebas.
