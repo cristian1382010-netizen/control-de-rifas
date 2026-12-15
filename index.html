@@ -1910,9 +1910,9 @@ async function initRaffleApp(USER_SCOPE) {
     }
   });
 
-  window.addEventListener("controlrifas:authenticated", refreshCanvaStatus);
   const params = new URLSearchParams(window.location.search);
   const canvaResult = params.get("canva");
+  if (!canvaResult) window.addEventListener("controlrifas:authenticated", refreshCanvaStatus);
   const canvaReason = params.get("canva_reason");
   if (canvaResult) {
     statusText.textContent = canvaResult === "connected"
