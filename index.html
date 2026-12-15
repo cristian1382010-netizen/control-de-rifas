@@ -1913,13 +1913,15 @@ async function initRaffleApp(USER_SCOPE) {
   window.addEventListener("controlrifas:authenticated", refreshCanvaStatus);
   const params = new URLSearchParams(window.location.search);
   const canvaResult = params.get("canva");
+  const canvaReason = params.get("canva_reason");
   if (canvaResult) {
     statusText.textContent = canvaResult === "connected"
       ? "Tu cuenta de Canva se conectó correctamente."
       : canvaResult === "denied"
         ? "Cancelaste la autorización de Canva."
-        : "No se pudo completar la conexión con Canva. Revisa la configuración e inténtalo de nuevo.";
+        : "No se pudo completar la conexión con Canva. Diagnóstico seguro: " + (canvaReason || "sin_detalle") + ".";
     params.delete("canva");
+    params.delete("canva_reason");
     const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
     history.replaceState({}, "", cleanUrl);
   }
