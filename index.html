@@ -182,6 +182,33 @@ section,.metric,.login-card,.poster-dialog{min-width:0}
 }
 
 
+/* Aprovechamiento del espacio: panel amplio y distribución de escritorio */
+.wrap{max-width:1600px}
+header .wrap{max-width:1600px}
+#appMain{width:100%;max-width:1600px;margin:0 auto;padding-left:clamp(12px,2.2vw,32px);padding-right:clamp(12px,2.2vw,32px)}
+#appMain>section{min-width:0}
+#summarySection .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gridSection .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media(min-width:1200px){
+  #appMain{display:grid;grid-template-columns:minmax(0,7fr) minmax(360px,5fr);column-gap:18px;align-items:start}
+  #summarySection{grid-column:1/-1}
+  #gridSection{grid-column:1;grid-row:2 / span 2}
+  #assignSection{grid-column:2;grid-row:2}
+  #messageSection{grid-column:2;grid-row:3}
+  #appMain>section{margin:0 0 16px}
+  #gridSection .num{min-height:48px}
+}
+@media(min-width:1600px){
+  #appMain{column-gap:22px}
+  #gridSection .grid{gap:10px}
+  #gridSection .num{min-height:54px;font-size:16px}
+}
+@media(max-width:700px){
+  #summarySection .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gridSection .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+
 </style>
 </head>
 <body>
