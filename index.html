@@ -1778,8 +1778,18 @@ async function initRaffleApp(USER_SCOPE) {
       if(error||!data.session)throw new Error('Tu sesión expiró. Inicia sesión nuevamente.');
       const headers={Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'};
       status.textContent='Enviando la solicitud a Canva…';
-      const createResponse=await fetch('/api/canva/image-generation',{method:'POST',headers,body:JSON.stringify({action:'create',prompt:'Crea únicamente una ilustración vertical para servir como imagen decorativa de un afiche de rifa. No incluyas texto, letras, números, precios, marcas de agua ni logotipos. Dirección visual: '+prompt}),cache:'no-store'});
-      const created=await createResponse.json();
+      const createController=new AbortController();
+      const createTimeout=setTimeout(()=>createController.abort(),45000);
+      let createResponse;
+      try {
+        createResponse=await fetch('/api/canva/image-generation',{method:'POST',headers,body:JSON.stringify({action:'create',prompt:'Crea únicamente una ilustración vertical para servir como imagen decorativa de un afiche de rifa. No incluyas texto, letras, números, precios, marcas de agua ni logotipos. Dirección visual: '+prompt}),cache:'no-store',signal:createController.signal});
+      } catch(fetchError) {
+        if(fetchError&&fetchError.name==='AbortError') throw new Error('El servidor de Control de Rifas tardó más de 45 segundos en responder a Canva. La solicitud quedó sin respuesta; no vuelvas a pulsar varias veces.');
+        throw new Error('No se pudo comunicar con el servidor de generación: '+(fetchError.message||'error de red'));
+      } finally { clearTimeout(createTimeout); }
+      let created;
+      try { created=await createResponse.json(); }
+      catch { throw new Error('El servidor respondió, pero no envió una respuesta válida.'); }
       if(!createResponse.ok)throw new Error(created.error||'Canva no pudo iniciar la generación.');
       const jobId=created.jobId;
       if(!jobId)throw new Error('Canva no devolvió el trabajo de generación.');
