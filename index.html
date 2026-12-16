@@ -118,7 +118,8 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 .app-menu-row{display:flex;justify-content:flex-end;margin-top:12px;position:relative;z-index:5}
 .app-menu-select{width:auto;max-width:100%;min-width:220px;min-height:42px;background:#fff;color:#102a56;border:1px solid #cbdcf0;border-radius:10px;padding:8px 36px 8px 12px;font-weight:700;box-shadow:0 3px 10px #06152c22}
 .menu-view{scroll-margin-top:14px}
-#accountMenuSection{grid-column:1/-1}
+.account-header-tools{margin-top:10px;color:#fff}
+.account-header-tools h2{color:#fff;margin:0 0 7px}
 @media(max-width:420px){.app-menu-select{min-width:190px;width:100%}.formgrid{grid-template-columns:1fr}}
 .account-strip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 10px;font-weight:700}
 
@@ -238,7 +239,24 @@ header .wrap{max-width:1600px}
     <h1 id="appTitle">Control de Rifas</h1>
     <p id="appSubtitle">Tus rifas, tus números, tu control.</p>
     <div class="account-strip"><span id="accountEmail"></span><span id="cloudStatus" aria-live="polite">Conectando…</span><button type="button" id="logoutBtn">Cerrar sesión</button></div>
-    <div class="app-menu-row"><select id="appMenuSelect" class="app-menu-select" aria-label="Abrir otras herramientas"><option value="">☰ Menú de herramientas</option><option value="summarySection">Resumen de la rifa</option><option value="buyersSection">Control por comprador</option><option value="recordsSection">Lista por número</option><option value="backupSection">Respaldo y recuperación</option><option value="configSection">Configuración</option><option value="accountMenuSection">Cuenta y administración</option></select></div>
+    <div id="accountMenuSection" class="account-header-tools">
+    <h2>Cuenta y administración</h2>
+    <section id="accountTools" hidden style="margin:0;padding:14px;background:#f8fafc;border:1px solid #dce5f1;border-radius:12px;box-shadow:none">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
+        <button type="button" id="connectCanvaBtn" style="background:#7c3aed;color:white;border:1px solid #6d28d9;border-radius:9px;padding:8px 12px;font-weight:700">Conectar mi Canva</button>
+        <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
+      </div>
+      <p id="canvaConnectionStatus" role="status" style="margin:10px 0 0;color:#334155">Cada usuario conecta su propia cuenta de Canva. Los permisos se pueden revocar desde Canva.</p>
+      <p id="canvaCapabilitiesStatus" role="status" style="margin:8px 0 0;color:#526176;font-size:13px">Al conectar Canva, Control de Rifas consultará las funciones disponibles para esta cuenta.</p>
+      <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
+        <h2 style="margin-top:0">Usuarios registrados</h2>
+        <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
+        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
+      </div>
+      </section>
+    </div>
+    <div class="app-menu-row"><select id="appMenuSelect" class="app-menu-select" aria-label="Abrir otras herramientas"><option value="">☰ Menú de herramientas</option><option value="summarySection">Resumen de la rifa</option><option value="buyersSection">Control por comprador</option><option value="recordsSection">Lista por número</option><option value="backupSection">Respaldo y recuperación</option><option value="configSection">Configuración</option></select></div>
 
     <p style="font-size:11px;color:#dbeafe;margin:8px 0 0">Tus cambios se sincronizan con tu cuenta cuando hay conexión. Usa siempre el respaldo manual como copia adicional.</p>
   </div>
@@ -411,23 +429,6 @@ header .wrap{max-width:1600px}
     </div>
   </section>
 
-  <section id="accountMenuSection">
-    <h2>Cuenta y administración</h2>
-    <section id="accountTools" hidden style="margin:0;padding:14px;background:#f8fafc;border:1px solid #dce5f1;border-radius:12px;box-shadow:none">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
-        <button type="button" id="connectCanvaBtn" style="background:#7c3aed;color:white;border:1px solid #6d28d9;border-radius:9px;padding:8px 12px;font-weight:700">Conectar mi Canva</button>
-        <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
-      </div>
-      <p id="canvaConnectionStatus" role="status" style="margin:10px 0 0;color:#334155">Cada usuario conecta su propia cuenta de Canva. Los permisos se pueden revocar desde Canva.</p>
-      <p id="canvaCapabilitiesStatus" role="status" style="margin:8px 0 0;color:#526176;font-size:13px">Al conectar Canva, Control de Rifas consultará las funciones disponibles para esta cuenta.</p>
-      <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
-        <h2 style="margin-top:0">Usuarios registrados</h2>
-        <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
-        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
-      </div>
-    </section>
-  </section>
   <button type="button" class="poster-fab" id="posterFab">🎨 Crear afiche</button>
   <div class="poster-overlay" id="posterOverlay" role="dialog" aria-modal="true" aria-labelledby="posterDialogTitle"><div class="poster-dialog">
   <div class="poster-dialog-head"><div><h2 id="posterDialogTitle">Creador de afiches</h2><p class="hint">Usa los datos de esta rifa. No muestra datos personales de compradores.</p></div><button type="button" class="mini-btn" id="closePosterBtn">✕ Cerrar</button></div>
