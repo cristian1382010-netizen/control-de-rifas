@@ -34,6 +34,56 @@ async function getUser(request, env) {
   const user = await response.json();
   return user && typeof user.id === "string" ? user : null;
 }
+async function refreshCanvaAccessToken(user, env) {
+  const base = env.SUPABASE_URL.replace(/\\/$/, "");
+  const rowResponse = await fetch(base + "/rest/v1/user_canva_connections?select=access_token_ciphertext,refresh_token_ciphertext,token_expires_at,scopes&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
+    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
+  });
+  if (!rowResponse.ok) throw new Error("No se pudo consultar tu conexión de Canva.");
+  const rows = await rowResponse.json();
+  if (!Array.isArray(rows) || rows.length !== 1) throw new Error("Conecta tu cuenta de Canva desde Cuenta y administración.");
+  const keyBytes = decodeKey(env.CANVA_TOKEN_ENCRYPTION_KEY);
+  const oldRefresh = await decrypt(rows[0].refresh_token_ciphertext, keyBytes);
+  const response = await fetch("https://api.canva.com/rest/v1/oauth/token", {
+    method: "POST",
+    headers: {
+      Authorization: "Basic " + btoa(env.CANVA_CLIENT_ID + ":" + env.CANVA_CLIENT_SECRET),
+      "Content-Type": "application/x-www-form-urlencoded",
+      Accept: "application/json"
+    },
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: oldRefresh })
+  });
+  if (!response.ok) throw new Error("Canva rechazó la renovación del permiso. Desconecta y vuelve a conectar tu cuenta de Canva.");
+  const refreshed = await response.json();
+  if (!refreshed.access_token || !Number.isFinite(Number(refreshed.expires_in))) {
+    throw new Error("Canva no devolvió un permiso renovado válido. Vuelve a conectar tu cuenta.");
+  }
+  const nextRefresh = refreshed.refresh_token || oldRefresh;
+  const expiresAt = Date.now() + Number(refreshed.expires_in) * 1000;
+  const [accessCipher, refreshCipher] = await Promise.all([
+    encrypt(refreshed.access_token, keyBytes),
+    encrypt(nextRefresh, keyBytes)
+  ]);
+  const save = await fetch(base + "/rest/v1/user_canva_connections?on_conflict=user_id", {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      user_id: user.id,
+      access_token_ciphertext: accessCipher,
+      refresh_token_ciphertext: refreshCipher,
+      token_expires_at: new Date(expiresAt).toISOString(),
+      scopes: Array.isArray(rows[0].scopes) ? rows[0].scopes : [],
+      connected_at: new Date().toISOString()
+    })
+  });
+  if (!save.ok) throw new Error("No se pudo guardar de forma segura el permiso renovado de Canva.");
+  return refreshed.access_token;
+}
 async function getCanvaToken(user, env) {
   const base = env.SUPABASE_URL.replace(/\/$/, "");
   const rowResponse = await fetch(base + "/rest/v1/user_canva_connections?select=access_token_ciphertext,refresh_token_ciphertext,token_expires_at,scopes&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
@@ -109,9 +159,15 @@ export async function onRequestPost({ request, env }) {
     if (body.action === "create") {
       const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
       if (!prompt || prompt.length > 4000) return json({ error: "Escribe una descripción de imagen de hasta 4.000 caracteres." }, 400);
-      const capResponse = await fetch("https://api.canva.com/rest/v1/users/me/capabilities", {
+      let capResponse = await fetch("https://api.canva.com/rest/v1/users/me/capabilities", {
         headers: { Authorization: "Bearer " + token, Accept: "application/json" }
       });
+      if (capResponse.status === 401) {
+        const renewedToken = await refreshCanvaAccessToken(user, env);
+        capResponse = await fetch("https://api.canva.com/rest/v1/users/me/capabilities", {
+          headers: { Authorization: "Bearer " + renewedToken, Accept: "application/json" }
+        });
+      }
       if (!capResponse.ok) {
         let detail = {};
         try { detail = await capResponse.json(); } catch {}
