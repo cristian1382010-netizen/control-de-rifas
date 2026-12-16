@@ -42,7 +42,19 @@ export async function onRequestGet({ request, env }) {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
-  if (oauthError) return redirect(request, "denied");
+  if (oauthError) {
+    const allowedOAuthErrors = new Set([
+      "access_denied",
+      "invalid_request",
+      "unauthorized_client",
+      "unsupported_response_type",
+      "invalid_scope",
+      "server_error",
+      "temporarily_unavailable"
+    ]);
+    const safeOAuthError = allowedOAuthErrors.has(oauthError) ? oauthError : "oauth_error";
+    return fail(request, "canva_" + safeOAuthError);
+  }
   if (!code || !state) return fail(request, "missing_code_or_state");
 
   try {
