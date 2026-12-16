@@ -112,7 +112,19 @@ export async function onRequestPost({ request, env }) {
       const capResponse = await fetch("https://api.canva.com/rest/v1/users/me/capabilities", {
         headers: { Authorization: "Bearer " + token, Accept: "application/json" }
       });
-      if (!capResponse.ok) return json({ error: "No se pudieron verificar las funciones de tu cuenta de Canva." }, 502);
+      if (!capResponse.ok) {
+        let detail = {};
+        try { detail = await capResponse.json(); } catch {}
+        const code = String(detail.code || detail.error || "");
+        const message = String(detail.message || detail.error_description || "");
+        const requestId = capResponse.headers.get("x-request-id") || capResponse.headers.get("x-canva-request-id") || "";
+        let error = "Canva respondió con error HTTP " + capResponse.status;
+        if (code) error += " (" + code.slice(0, 80) + ")";
+        if (message) error += ": " + message.slice(0, 240);
+        if (capResponse.status === 401) error = "Canva rechazó la autorización (HTTP 401). Desconecta y vuelve a conectar tu cuenta para renovar los permisos.";
+        if (requestId) error += " Referencia: " + requestId;
+        return json({ error }, 502);
+      }
       const caps = await capResponse.json();
       if (!Array.isArray(caps.capabilities) || !caps.capabilities.includes("image_generation")) {
         return json({ error: "La generación de imágenes con IA no está habilitada en esta cuenta. Puedes usar los estilos y el editor incluidos gratis." }, 403);
