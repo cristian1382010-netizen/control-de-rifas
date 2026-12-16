@@ -388,8 +388,48 @@ window.__authReady = new Promise(resolve => authReadyResolve = resolve);
 const authMsg = (msg, kind="") => { const el=document.getElementById("authMessage"); el.textContent=msg; el.className=kind; el.style.display="block"; };
 const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","resetPasswordBtn"].forEach(id=>{const b=document.getElementById(id); if(b)b.disabled=v;}); };
 const ADMIN_EMAIL = "cristian1382010@gmail.com";
-function showAuthenticated(session){ const user=session.user; authUser=user; document.getElementById("loginScreen").hidden=true; document.getElementById("appShell").hidden=false; document.getElementById("accountEmail").textContent=user.email || "Cuenta conectada"; let restoreState=accountRestoreStates.get(user.id); if(!restoreState){ restoreState={promise:(async()=>{ try { if((user.email || "").toLowerCase()===ADMIN_EMAIL){ const {error:adminError}=await supabaseClient.rpc("restore_admin_role"); if(adminError) console.error("[Control de Rifas] No se pudo sincronizar el rol de administrador:",adminError.message); } const {data,error}=await supabaseClient.rpc("restore_account_data"); if(error) console.error("[Control de Rifas] No se pudo comprobar la recuperación de datos:",error.message); else if(data?.restored){ console.info("[Control de Rifas] Datos recuperados:",data.raffle_count,"rifas y",data.ticket_count,"boletas."); const notice=document.getElementById("statusToast"); if(notice){ notice.textContent="✅ Recuperamos "+data.raffle_count+" rifas y "+data.ticket_count+" boletas de tu cuenta anterior."; notice.style.display="block"; } } } catch(error) { console.error("[Control de Rifas] Error al comprobar la recuperación:",error); } finally { if(authUser?.id===user.id){ refreshAccountTools(); window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:user.id,email:user.email}})); } } })()}; accountRestoreStates.set(user.id,restoreState); } }
-function showUnauthenticated(){ authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
+let pendingAuthUserId = null;
+async function showAuthenticated(session){
+  const user=session.user;
+  pendingAuthUserId=user.id;
+  document.getElementById("loginScreen").hidden=false;
+  document.getElementById("appShell").hidden=true;
+  authMsg("Preparando tu cuenta y comprobando si hay datos por recuperar…");
+  let restoreState=accountRestoreStates.get(user.id);
+  if(!restoreState){
+    const promise=(async()=>{
+      try {
+        if((user.email || "").toLowerCase()===ADMIN_EMAIL){
+          const {error:adminError}=await supabaseClient.rpc("restore_admin_role");
+          if(adminError) console.error("[Control de Rifas] No se pudo sincronizar el rol de administrador:",adminError.message);
+        }
+        const {data,error}=await supabaseClient.rpc("restore_account_data");
+        if(error) console.error("[Control de Rifas] No se pudo comprobar la recuperación de datos:",error.message);
+        else if(data?.restored){
+          console.info("[Control de Rifas] Datos recuperados:",data.raffle_count,"rifas y",data.ticket_count,"boletas.");
+          const notice=document.getElementById("statusToast");
+          if(notice){
+            notice.textContent="✅ Recuperamos "+data.raffle_count+" rifas y "+data.ticket_count+" boletas de tu cuenta anterior.";
+            notice.style.display="block";
+          }
+        }
+      } catch(error) {
+        console.error("[Control de Rifas] Error al comprobar la recuperación:",error);
+      }
+    })();
+    restoreState={promise};
+    accountRestoreStates.set(user.id,restoreState);
+  }
+  await restoreState.promise;
+  if(pendingAuthUserId!==user.id) return;
+  authUser=user;
+  document.getElementById("loginScreen").hidden=true;
+  document.getElementById("appShell").hidden=false;
+  document.getElementById("accountEmail").textContent=user.email || "Cuenta conectada";
+  refreshAccountTools();
+  window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:user.id,email:user.email}}));
+}
+function showUnauthenticated(){ pendingAuthUserId=null; authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
 (async function initAuth(){
   if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
   try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
