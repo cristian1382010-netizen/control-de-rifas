@@ -244,10 +244,15 @@ BEGIN
 
   PERFORM pg_advisory_xact_lock(hashtextextended(NEW.owner_id::text, 0));
 
-  SELECT count(*)::integer INTO v_count
-  FROM public.raffles
-  WHERE owner_id = NEW.owner_id
-    AND (TG_OP <> 'UPDATE' OR id <> OLD.id);
+  IF TG_OP = 'UPDATE' THEN
+    SELECT count(*)::integer INTO v_count
+    FROM public.raffles
+    WHERE owner_id = NEW.owner_id AND id <> OLD.id;
+  ELSE
+    SELECT count(*)::integer INTO v_count
+    FROM public.raffles
+    WHERE owner_id = NEW.owner_id;
+  END IF;
 
   IF v_count >= 3 THEN
     RAISE EXCEPTION 'raffle_limit_reached'
