@@ -1750,6 +1750,10 @@ async function initRaffleApp(USER_SCOPE) {
     const drawText=posterTextValue('drawInfo',(config.lottery?config.lottery+'  ·  ':'')+(config.drawDate||'Por definir')).slice(0,90);
     const extraText=posterTextValue('subtitle','').trim();
     const lotteryResultText=posterTextValue('lotteryResult',config.lottery?'Resultado con la '+config.lottery:'Resultado con la Lotería de Boyacá').slice(0,100);
+    // Registrar las variantes exactas que se dibujan para que también sean seleccionables.
+    posterCaptureMap[extraText||'¡Participa y Gana!']='subtitle';
+    posterCaptureMap['✦  ¡PARTICIPA Y GANA!  ✦']='subtitle';
+    posterCaptureMap[prizeText]='prize';
     if(referenceGold&&!imageTemplate){
       // Rayos dorados y destellos detrás del encabezado.
       ctx.save();ctx.translate(540,270);for(let k=0;k<32;k++){ctx.rotate(Math.PI/16);ctx.globalAlpha=.11;ctx.fillStyle='#ffc52c';ctx.beginPath();ctx.moveTo(-9,-110);ctx.lineTo(9,-110);ctx.lineTo(210,-480);ctx.lineTo(-210,-480);ctx.fill();}ctx.restore();
