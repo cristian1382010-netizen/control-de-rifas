@@ -492,8 +492,10 @@ const authMsg = (msg, kind="") => { const el=document.getElementById("authMessag
 const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","resetPasswordBtn"].forEach(id=>{const b=document.getElementById(id); if(b)b.disabled=v;}); };
 const accountRestoreStates = new Map();
 const ADMIN_EMAIL = "cristian1382010@gmail.com";
+let pendingAuthUserId = null;
 async function showAuthenticated(session){
   const user=session.user;
+  pendingAuthUserId=user.id;
   const userId=user.id;
   let restoreState=accountRestoreStates.get(userId);
   if(!restoreState){
@@ -523,7 +525,7 @@ async function showAuthenticated(session){
   }
   const restored=await restoreState.promise;
   if(!restored) accountRestoreStates.delete(userId);
-  if(!session || !session.user || session.user.id!==userId) return;
+  if(pendingAuthUserId!==userId) return;
   authUser=user;
   document.getElementById("loginScreen").hidden=true;
   document.getElementById("appShell").hidden=false;
@@ -531,7 +533,7 @@ async function showAuthenticated(session){
   refreshAccountTools();
   window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:user.id,email:user.email}}));
 }
-function showUnauthenticated(){ authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
+function showUnauthenticated(){ pendingAuthUserId=null; authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
 (async function initAuth(){
   if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
   try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
