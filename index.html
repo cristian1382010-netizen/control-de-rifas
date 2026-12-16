@@ -972,8 +972,6 @@ async function initRaffleApp(USER_SCOPE) {
     const client = window.controlRifasSupabase;
     if (!client || !USER_SCOPE) throw new Error('No hay una sesión de Supabase activa.');
     cloudLoading = true;
-    const localAtStart = sanitizeMap(data);
-    const configAtStart = JSON.stringify(config);
 
     // Consultar todas las rifas de la cuenta y seleccionar la activa.
     setCloudStatus('☁️ Conectando con la nube…');
