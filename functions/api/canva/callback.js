@@ -22,10 +22,11 @@ function decodeKey(value) {
   if (bytes.length !== 32) throw new Error("La clave de cifrado debe contener 32 bytes.");
   return bytes;
 }
-function redirect(request, status, reason = "") {
+function redirect(request, status, reason = "", redirectUri = "") {
   const url = new URL("/", request.url);
   url.searchParams.set("canva", status);
   if (reason) url.searchParams.set("canva_reason", reason);
+  if (redirectUri) url.searchParams.set("canva_redirect_uri", redirectUri);
   return new Response(null, { status: 302, headers: { Location: url.toString(), "Set-Cookie": clearCookie, "Cache-Control": "no-store" } });
 }
 function fail(request, reason) {
@@ -54,7 +55,7 @@ export async function onRequestGet({ request, env }) {
     ]);
     const safeOAuthError = allowedOAuthErrors.has(oauthError) ? oauthError : "oauth_error";
     const description = (url.searchParams.get("error_description") || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 100);
-    return fail(request, "canva_" + safeOAuthError + (description ? "_" + description : ""));
+    return redirect(request, "error", "canva_" + safeOAuthError + (description ? "_" + description : ""), env.CANVA_REDIRECT_URI || "no_configurada");
   }
   if (!code || !state) return fail(request, "missing_code_or_state");
 
