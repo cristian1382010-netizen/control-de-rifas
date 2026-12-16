@@ -994,12 +994,27 @@ async function initRaffleApp(USER_SCOPE) {
     }
 
     const savedId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
-    const raffle = cloudRaffles.find(item => item.id === savedId) || cloudRaffles[0];
+    const savedRaffle = cloudRaffles.find(item => item.id === savedId);
+    const raffle = savedRaffle || cloudRaffles[0];
+    if (savedId && !savedRaffle) {
+      data = {};
+      config = { ...DEFAULT_CONFIG, prizes: [...DEFAULT_CONFIG.prizes] };
+    }
     cloudRaffleId = raffle.id;
     localStorage.setItem(ACTIVE_RAFFLE_KEY, cloudRaffleId);
     KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + cloudRaffleId;
     OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + cloudRaffleId;
     CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + cloudRaffleId;
+
+    if (cloudRaffles.length === 1) {
+      const posterCacheParts = ['_poster_text_offsets','_poster_image','_poster_typography','_poster_custom_color','_poster_text_styles','_poster_text','_poster_free_design'];
+      for (const suffix of posterCacheParts) {
+        const legacyValue = localStorage.getItem(LEGACY_CFG_KEY + suffix);
+        if (legacyValue !== null && localStorage.getItem(CFG_KEY + suffix) === null) {
+          localStorage.setItem(CFG_KEY + suffix, legacyValue);
+        }
+      }
+    }
 
     if (cloudRaffles.length > 1) {
       data = {};
