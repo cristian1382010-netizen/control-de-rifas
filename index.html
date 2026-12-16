@@ -2148,7 +2148,7 @@ async function initRaffleApp(USER_SCOPE) {
       ? "Tu cuenta de Canva se conectó correctamente."
       : canvaResult === "denied"
         ? "Cancelaste la autorización de Canva."
-        : "No se pudo completar la conexión con Canva. Diagnóstico seguro: " + (canvaReason || "sin_detalle") + ".";
+        : "Canva rechazó la solicitud. Diagnóstico seguro: " + (canvaReason || "sin_detalle") + ".";
     params.delete("canva");
     params.delete("canva_reason");
     const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
