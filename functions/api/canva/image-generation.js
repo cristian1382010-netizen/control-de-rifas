@@ -43,17 +43,37 @@ async function refreshCanvaAccessToken(user, env) {
   const rows = await rowResponse.json();
   if (!Array.isArray(rows) || rows.length !== 1) throw new Error("Conecta tu cuenta de Canva desde Cuenta y administración.");
   const keyBytes = decodeKey(env.CANVA_TOKEN_ENCRYPTION_KEY);
-  const oldRefresh = await decrypt(rows[0].refresh_token_ciphertext, keyBytes);
-  const response = await fetch("https://api.canva.com/rest/v1/oauth/token", {
+  let refreshCiphertext = rows[0].refresh_token_ciphertext;
+  let oldRefresh = await decrypt(refreshCiphertext, keyBytes);
+  const requestRefresh = refreshToken => fetch("https://api.canva.com/rest/v1/oauth/token", {
     method: "POST",
     headers: {
       Authorization: "Basic " + btoa(env.CANVA_CLIENT_ID + ":" + env.CANVA_CLIENT_SECRET),
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "application/json"
     },
-    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: oldRefresh })
+    body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken })
   });
-  if (!response.ok) throw new Error("Canva rechazó la renovación del permiso. Desconecta y vuelve a conectar tu cuenta de Canva.");
+  let response = await requestRefresh(oldRefresh);
+  if (!response.ok) {
+    // Canva refresh tokens are single-use. Another simultaneous request may have rotated it.
+    const latestResponse = await fetch(base + "/rest/v1/user_canva_connections?select=refresh_token_ciphertext&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
+      headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
+    });
+    const latestRows = latestResponse.ok ? await latestResponse.json() : [];
+    const latestCiphertext = Array.isArray(latestRows) && latestRows.length === 1 ? latestRows[0].refresh_token_ciphertext : "";
+    if (latestCiphertext && latestCiphertext !== refreshCiphertext) {
+      oldRefresh = await decrypt(latestCiphertext, keyBytes);
+      response = await requestRefresh(oldRefresh);
+    }
+  }
+  if (!response.ok) {
+    let detail = {};
+    try { detail = await response.json(); } catch {}
+    const code = String(detail.code || detail.error || "refresh_rejected").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 50);
+    const requestId = response.headers.get("x-request-id") || response.headers.get("x-canva-request-id") || "";
+    throw new Error("Canva rechazó la renovación (" + code + "). " + (code === "invalid_grant" ? "El permiso de renovación ya fue usado, venció o fue revocado; será necesario autorizar Canva nuevamente." : "Comprueba la configuración OAuth de la aplicación.") + (requestId ? " Referencia: " + requestId : ""));
+  }
   const refreshed = await response.json();
   if (!refreshed.access_token || !Number.isFinite(Number(refreshed.expires_in))) {
     throw new Error("Canva no devolvió un permiso renovado válido. Vuelve a conectar tu cuenta.");
