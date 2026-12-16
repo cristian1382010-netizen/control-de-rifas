@@ -2146,15 +2146,17 @@ async function initRaffleApp(USER_SCOPE) {
   const canvaResult = params.get("canva");
   if (!canvaResult) window.addEventListener("controlrifas:authenticated", refreshCanvaStatus);
   const canvaReason = params.get("canva_reason");
+  const canvaRedirectUri = params.get("canva_redirect_uri");
   if (canvaResult) {
     statusText.dataset.oauthDiagnostic = "true";
     statusText.textContent = canvaResult === "connected"
       ? "Tu cuenta de Canva se conectó correctamente."
       : canvaResult === "denied"
         ? "Cancelaste la autorización de Canva."
-        : "Canva rechazó la solicitud. Diagnóstico seguro: " + (canvaReason || "sin_detalle") + ".";
+        : "Canva rechazó la solicitud. Diagnóstico: " + (canvaReason || "sin_detalle") + (canvaRedirectUri ? ". Redirect URI enviada por el servidor: " + canvaRedirectUri : "") + ".";
     params.delete("canva");
     params.delete("canva_reason");
+    params.delete("canva_redirect_uri");
     const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
     history.replaceState({}, "", cleanUrl);
   }
