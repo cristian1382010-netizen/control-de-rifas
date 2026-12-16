@@ -2123,7 +2123,8 @@ async function initRaffleApp(USER_SCOPE) {
       const response = await fetch("/api/canva/connect", {
         method: "POST",
         headers: { Authorization: "Bearer " + session.access_token },
-        cache: "no-store"
+        cache: "no-store",
+        credentials: "include"
       });
       const data = await response.json();
       if (!response.ok || !data.authorizationUrl) throw new Error(data.error || "No se pudo iniciar la conexión con Canva.");
