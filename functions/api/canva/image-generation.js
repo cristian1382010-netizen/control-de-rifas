@@ -35,7 +35,7 @@ async function getUser(request, env) {
   return user && typeof user.id === "string" ? user : null;
 }
 async function refreshCanvaAccessToken(user, env) {
-  const base = env.SUPABASE_URL.replace(/\\/$/, "");
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
   const rowResponse = await fetch(base + "/rest/v1/user_canva_connections?select=access_token_ciphertext,refresh_token_ciphertext,token_expires_at,scopes&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
     headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
   });
