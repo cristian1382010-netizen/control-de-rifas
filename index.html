@@ -398,13 +398,14 @@ async function showAuthenticated(session){
   let restoreState=accountRestoreStates.get(user.id);
   if(!restoreState){
     const promise=(async()=>{
+      let failed=false;
       try {
         if((user.email || "").toLowerCase()===ADMIN_EMAIL){
           const {error:adminError}=await supabaseClient.rpc("restore_admin_role");
-          if(adminError) console.error("[Control de Rifas] No se pudo sincronizar el rol de administrador:",adminError.message);
+          if(adminError){ failed=true; console.error("[Control de Rifas] No se pudo sincronizar el rol de administrador:",adminError.message); }
         }
         const {data,error}=await supabaseClient.rpc("restore_account_data");
-        if(error) console.error("[Control de Rifas] No se pudo comprobar la recuperación de datos:",error.message);
+        if(error){ failed=true; console.error("[Control de Rifas] No se pudo comprobar la recuperación de datos:",error.message); }
         else if(data?.restored){
           console.info("[Control de Rifas] Datos recuperados:",data.raffle_count,"rifas y",data.ticket_count,"boletas.");
           const notice=document.getElementById("statusToast");
@@ -414,13 +415,16 @@ async function showAuthenticated(session){
           }
         }
       } catch(error) {
+        failed=true;
         console.error("[Control de Rifas] Error al comprobar la recuperación:",error);
       }
+      return !failed;
     })();
     restoreState={promise};
     accountRestoreStates.set(user.id,restoreState);
   }
-  await restoreState.promise;
+  const restoreSucceeded=await restoreState.promise;
+  if(!restoreSucceeded) accountRestoreStates.delete(user.id);
   if(pendingAuthUserId!==user.id) return;
   authUser=user;
   document.getElementById("loginScreen").hidden=true;
