@@ -446,7 +446,7 @@ adminUsersBtn.addEventListener("click", async () => {
 });
 deleteMyAccountBtn.addEventListener("click", async () => {
   if (!supabaseClient || !authUser) return;
-  const confirmed = window.confirm("Esta acción es irreversible. Se eliminarán tu cuenta y las rifas y boletas guardadas en la nube. ¿Tienes un respaldo y deseas continuar?");
+  const confirmed = window.confirm("Se eliminará tu acceso a Control de Rifas. Tus rifas y boletas se guardarán en un respaldo privado durante 30 días. Podrás recuperarlas si vuelves a registrarte con el mismo correo verificado dentro de ese plazo. ¿Deseas continuar?");
   if (!confirmed) return;
   const secondConfirm = window.prompt('Para confirmar, escribe ELIMINAR');
   if (secondConfirm !== "ELIMINAR") return;
@@ -457,7 +457,7 @@ deleteMyAccountBtn.addEventListener("click", async () => {
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || "No se pudo eliminar la cuenta.");
     await supabaseClient.auth.signOut();
-    alert("Tu cuenta y los datos asociados fueron eliminados.");
+    alert("Tu cuenta fue eliminada. Tus rifas y boletas quedaron protegidas en un respaldo privado durante 30 días. Para recuperarlas, regístrate nuevamente con el mismo correo verificado.");
   } catch (err) {
     alert(err.message || "No se pudo eliminar la cuenta. La sesión sigue activa.");
     deleteMyAccountBtn.disabled = false;
