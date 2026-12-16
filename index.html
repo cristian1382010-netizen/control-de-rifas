@@ -106,6 +106,13 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 }
 
 #loginScreen{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at top right,#2369ad 0,#102a56 45%,#09172f 100%)}
+.recovery-overlay{position:fixed;inset:0;z-index:12000;background:#07152de8;display:grid;place-items:center;padding:18px}
+.recovery-overlay[hidden]{display:none!important}
+.recovery-card{width:min(100%,480px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0005}
+.recovery-card h2{color:#102a56;font-size:21px;margin:0 0 8px}
+.recovery-card p{color:#526176;font-size:14px;line-height:1.5}
+.recovery-card .action{width:100%;margin-top:9px;min-height:46px;border:0;border-radius:11px;padding:12px;font-weight:750;cursor:pointer;background:#102a56;color:#fff}
+.recovery-card .action.secondary{background:#eef4fb;color:#17365d;border:1px solid #d9e5f2}
 .login-card{width:min(100%,430px);background:#fff;border-radius:24px;padding:26px;box-shadow:0 20px 60px #06152c66}
 .brand-mark{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#1769aa,#102a56);display:grid;place-items:center;color:#fff;font-size:28px;font-weight:900;margin-bottom:16px}
 .login-card h1{font-size:25px;color:#102a56;margin:0 0 6px}.login-card p{color:#68778d;font-size:14px;margin:0 0 18px}
@@ -234,12 +241,32 @@ header .wrap{max-width:1600px}
     <p style="font-size:11px;margin:16px 0 0">Tus datos se asocian a tu cuenta. No compartas tu contraseña ni códigos de acceso.</p>
   </div>
 </div>
+<div id="accountRecoveryChoice" class="recovery-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="recoveryChoiceTitle">
+  <div class="recovery-card">
+    <div class="brand-mark">CR</div>
+    <h2 id="recoveryChoiceTitle">Encontramos un respaldo de tu cuenta</h2>
+    <p id="recoveryChoiceDetails">Hay datos protegidos de una cuenta anterior.</p>
+    <p>¿Qué deseas hacer con tus rifas y boletas anteriores?</p>
+    <button type="button" class="action" id="restoreAccountDataBtn">Restaurar mis datos</button>
+    <button type="button" class="action secondary" id="startFreshAccountBtn">Empezar desde cero</button>
+    <p class="hint">Si empiezas desde cero, el respaldo no se elimina: permanecerá protegido hasta que venza el plazo de 30 días.</p>
+  </div>
+</div>
 <div id="appShell" hidden>
 <header>
   <div class="wrap">
     <h1 id="appTitle">Control de Rifas</h1>
     <p id="appSubtitle">Tus rifas, tus números, tu control.</p>
     <div class="account-strip"><span id="accountEmail"></span><span id="cloudStatus" aria-live="polite">Conectando…</span><button type="button" id="logoutBtn">Cerrar sesión</button></div>
+    <section style="margin:12px 0 0;padding:12px;background:#ffffff18;border:1px solid #ffffff44;border-radius:12px;box-shadow:none">
+      <label for="raffleSelect" style="color:#fff;margin-top:0">Mis rifas</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="raffleSelect" class="app-menu-select" style="flex:1;min-width:180px" aria-label="Seleccionar rifa"></select>
+        <button type="button" class="mini-btn" id="createRaffleBtn">+ Crear rifa</button>
+        <button type="button" class="mini-btn" id="deleteRaffleBtn" style="background:#7f1d1d;color:#fff">Eliminar rifa</button>
+      </div>
+      <p id="raffleManagerHint" class="hint" style="color:#dbeafe">Puedes administrar hasta 3 rifas independientes.</p>
+    </section>
     <div class="app-menu-row"><select id="appMenuSelect" class="app-menu-select" aria-label="Abrir otras herramientas"><option value="">☰ Menú de herramientas</option><option value="summarySection">Resumen de la rifa</option><option value="buyersSection">Control por comprador</option><option value="recordsSection">Lista por número</option><option value="backupSection">Respaldo y recuperación</option><option value="configSection">Configuración</option></select></div>
 
     <div class="header-account-tools">
@@ -493,6 +520,21 @@ const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","re
 const accountRestoreStates = new Map();
 const ADMIN_EMAIL = "cristian1382010@gmail.com";
 let pendingAuthUserId = null;
+let recoveryChoiceResolver = null;
+function askAccountRecoveryChoice(info){
+  return new Promise(resolve=>{
+    const overlay=document.getElementById("accountRecoveryChoice");
+    const details=document.getElementById("recoveryChoiceDetails");
+    const restoreBtn=document.getElementById("restoreAccountDataBtn");
+    const freshBtn=document.getElementById("startFreshAccountBtn");
+    const expires=info.expires_at ? new Date(info.expires_at).toLocaleDateString("es-CO") : "dentro de 30 días";
+    details.textContent="Encontramos "+(info.raffle_count||0)+" rifas y "+(info.ticket_count||0)+" boletas. El respaldo está protegido hasta "+expires+".";
+    recoveryChoiceResolver=resolve;
+    restoreBtn.onclick=()=>{overlay.hidden=true;const done=recoveryChoiceResolver;recoveryChoiceResolver=null;if(done)done("restore");};
+    freshBtn.onclick=()=>{overlay.hidden=true;const done=recoveryChoiceResolver;recoveryChoiceResolver=null;if(done)done("fresh");};
+    overlay.hidden=false;
+  });
+}
 async function showAuthenticated(session){
   const user=session.user;
   pendingAuthUserId=user.id;
@@ -505,18 +547,25 @@ async function showAuthenticated(session){
           const {error}=await supabaseClient.rpc("restore_admin_role");
           if(error) console.error("[Control de Rifas] No se pudo comprobar el rol de administrador:",error.message);
         }
-        const {data,error}=await supabaseClient.rpc("restore_account_data");
-        if(error) throw error;
-        if(data?.restored){
-          const notice=document.getElementById("statusToast");
-          if(notice){
-            notice.textContent="✅ Recuperamos "+data.raffle_count+" rifas y "+data.ticket_count+" boletas de tu cuenta anterior.";
-            notice.style.display="block";
+        const {data:preview,error:previewError}=await supabaseClient.rpc("preview_account_recovery");
+        if(previewError) throw previewError;
+        if(preview?.available){
+          const choice=await askAccountRecoveryChoice(preview);
+          if(pendingAuthUserId!==userId) return false;
+          if(choice==="restore"){
+            const {data,error}=await supabaseClient.rpc("restore_account_data");
+            if(error) throw error;
+            if(data?.restored) window.__accountRecoveryNotice="✅ Recuperamos "+data.raffle_count+" rifas y "+data.ticket_count+" boletas de tu cuenta anterior.";
+          }else if(choice==="fresh"){
+            const {error}=await supabaseClient.rpc("decline_account_recovery");
+            if(error) throw error;
+            window.__accountRecoveryNotice="Empezaste desde cero. Tu respaldo anterior permanece protegido hasta que venza el plazo de 30 días.";
           }
         }
         return true;
       }catch(error){
-        console.error("[Control de Rifas] No se pudo comprobar la recuperación de datos:",error);
+        console.error("[Control de Rifas] No se pudo completar la recuperación:",error);
+        window.__accountRecoveryNotice="No se pudo procesar la recuperación. El respaldo no se ha eliminado; vuelve a iniciar sesión para intentarlo de nuevo.";
         return false;
       }
     })();
@@ -531,6 +580,11 @@ async function showAuthenticated(session){
   document.getElementById("appShell").hidden=false;
   document.getElementById("accountEmail").textContent=user.email || "Cuenta conectada";
   refreshAccountTools();
+  if(window.__accountRecoveryNotice){
+    const notice=document.getElementById("statusToast");
+    if(notice){notice.textContent=window.__accountRecoveryNotice;notice.style.display="block";}
+    window.__accountRecoveryNotice="";
+  }
   window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:user.id,email:user.email}}));
 }
 function showUnauthenticated(){ pendingAuthUserId=null; authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
@@ -641,9 +695,16 @@ if (authUser) {
   }));
 }
 async function initRaffleApp(USER_SCOPE) {
-  const KEY = 'control_rifa_boletas_v2_' + USER_SCOPE;
-  const OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE;
-  const CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE;
+  let KEY = 'control_rifa_boletas_v2_' + USER_SCOPE;
+  let OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE;
+  let CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE;
+  const ACTIVE_RAFFLE_KEY = 'control_rifa_active_raffle_' + USER_SCOPE;
+  const initialActiveRaffleId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
+  if (initialActiveRaffleId) {
+    KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + initialActiveRaffleId;
+    OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + initialActiveRaffleId;
+    CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + initialActiveRaffleId;
+  }
   const DB_NAME = 'RifaSeguraDB';
   const STORE_NAME = 'estado';
   const VALID_STATUSES = new Set(['Reservada', 'Pendiente', 'Pagada']);
@@ -664,6 +725,7 @@ async function initRaffleApp(USER_SCOPE) {
   let activeNum = '00';
   let draftMessage = null;
   let cloudRaffleId = null;
+  let cloudRaffles = [];
   let cloudReady = false;
   let cloudRemoteNumbers = new Set();
   let cloudRemoteData = {};
@@ -679,6 +741,27 @@ async function initRaffleApp(USER_SCOPE) {
     if (!el) return;
     el.textContent = message;
     el.style.color = state === 'error' ? '#fecaca' : state === 'ok' ? '#bbf7d0' : '#dbeafe';
+  }
+  function updateRaffleManagerUI() {
+    const select = $('raffleSelect');
+    if (!select) return;
+    select.innerHTML = '';
+    for (const raffle of cloudRaffles) {
+      const option = document.createElement('option');
+      option.value = raffle.id;
+      option.textContent = String(raffle.title || 'Rifa sin título');
+      select.appendChild(option);
+    }
+    select.value = cloudRaffleId || '';
+    const createBtn = $('createRaffleBtn');
+    const deleteBtn = $('deleteRaffleBtn');
+    if (createBtn) {
+      createBtn.disabled = cloudRaffles.length >= 3;
+      createBtn.textContent = cloudRaffles.length >= 3 ? 'Límite de 3 rifas' : '+ Crear rifa';
+    }
+    if (deleteBtn) deleteBtn.disabled = cloudRaffles.length <= 1;
+    const hint = $('raffleManagerHint');
+    if (hint) hint.textContent = 'Tienes ' + cloudRaffles.length + ' de 3 rifas. Cada una conserva sus propias boletas y configuración.';
   }
   const DB_STATUS = { 'Reservada':'reserved', 'Pendiente':'pending', 'Pagada':'paid' };
   const UI_STATUS = { reserved:'Reservada', pending:'Pendiente', paid:'Pagada' };
@@ -892,27 +975,48 @@ async function initRaffleApp(USER_SCOPE) {
     const localAtStart = sanitizeMap(data);
     const configAtStart = JSON.stringify(config);
 
-    // Mostrar en qué etapa está la consulta para identificar demoras de red o de Supabase.
+    // Consultar todas las rifas de la cuenta y seleccionar la activa.
     setCloudStatus('☁️ Conectando con la nube…');
     const raffleQueryStartedAt = Date.now();
-    let { data: raffle, error } = await client.from('raffles')
+    const raffleResult = await client.from('raffles')
       .select('id,title,config,created_at')
       .eq('owner_id', USER_SCOPE)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    console.info('[Control de Rifas] Consulta de rifa:', Date.now() - raffleQueryStartedAt, 'ms');
+      .order('created_at', { ascending: false });
+    if (raffleResult.error) throw raffleResult.error;
+    cloudRaffles = raffleResult.data || [];
+    console.info('[Control de Rifas] Consulta de rifas:', Date.now() - raffleQueryStartedAt, 'ms; registros:', cloudRaffles.length);
 
-    if (!raffle) {
+    if (!cloudRaffles.length) {
       const created = await client.from('raffles')
         .insert({ owner_id: USER_SCOPE, title: config.title, config })
-        .select('id,title,config')
+        .select('id,title,config,created_at')
         .single();
       if (created.error) throw created.error;
-      raffle = created.data;
+      cloudRaffles = [created.data];
     }
+
+    const savedId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
+    const raffle = cloudRaffles.find(item => item.id === savedId) || cloudRaffles[0];
     cloudRaffleId = raffle.id;
+    localStorage.setItem(ACTIVE_RAFFLE_KEY, cloudRaffleId);
+    KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + cloudRaffleId;
+    OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + cloudRaffleId;
+    CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + cloudRaffleId;
+
+    if (cloudRaffles.length > 1) {
+      data = {};
+      config = { ...DEFAULT_CONFIG, prizes: [...DEFAULT_CONFIG.prizes] };
+    }
+    try {
+      const cachedData = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (cachedData && typeof cachedData === 'object') data = sanitizeMap(cachedData);
+      else if (cloudRaffles.length > 1) data = {};
+      const cachedConfig = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (cachedConfig && typeof cachedConfig === 'object') config = { ...DEFAULT_CONFIG, ...cachedConfig };
+    } catch (e) {}
+    const localAtStart = sanitizeMap(data);
+    const configAtStart = JSON.stringify(config);
+    updateRaffleManagerUI();
 
     let remoteConfig = { ...DEFAULT_CONFIG };
     if (raffle.config && typeof raffle.config === 'object') {
@@ -1050,8 +1154,13 @@ async function initRaffleApp(USER_SCOPE) {
     const appMain = $('appMain');
     if (appMain) appMain.inert = false;
 
-    // Primero muestra la última copia local de ESTA cuenta (la clave incluye su UUID).
-    // Así los compradores y estados aparecen sin esperar la respuesta de Supabase.
+    // Cargar la caché de la rifa seleccionada, si ya se conoce.
+    const savedId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
+    if (savedId) {
+      KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + savedId;
+      OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + savedId;
+      CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + savedId;
+    }
     try { data = sanitizeMap(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { data = {}; }
     try {
       const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
@@ -2069,6 +2178,66 @@ async function initRaffleApp(USER_SCOPE) {
 
   window.addEventListener('DOMContentLoaded', renderNumbers);
   await initStorage();
+
+  async function flushCurrentRaffle() {
+    clearTimeout(cloudSaveTimer);
+    if (!cloudReady || !cloudRaffleId) throw new Error('La rifa aún no terminó de sincronizarse.');
+    cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot);
+    await cloudSaveChain;
+    if (cloudSaveError) throw new Error(cloudSaveError);
+  }
+
+  const raffleSelect = $('raffleSelect');
+  if (raffleSelect) raffleSelect.addEventListener('change', async () => {
+    const nextId = raffleSelect.value;
+    if (!nextId || nextId === cloudRaffleId) return;
+    raffleSelect.disabled = true;
+    try {
+      await flushCurrentRaffle();
+      localStorage.setItem(ACTIVE_RAFFLE_KEY, nextId);
+      location.reload();
+    } catch (error) {
+      raffleSelect.disabled = false;
+      showToast('No se cambió de rifa porque no se pudo guardar la actual: ' + error.message, true);
+    }
+  });
+
+  const createRaffleBtn = $('createRaffleBtn');
+  if (createRaffleBtn) createRaffleBtn.addEventListener('click', async () => {
+    if (cloudRaffles.length >= 3) { showToast('Cada cuenta puede tener máximo 3 rifas.', true); return; }
+    createRaffleBtn.disabled = true;
+    try {
+      await flushCurrentRaffle();
+      const nextConfig = { ...DEFAULT_CONFIG, title: 'Rifa ' + (cloudRaffles.length + 1), prizes: [...DEFAULT_CONFIG.prizes] };
+      const created = await supabaseClient.from('raffles')
+        .insert({ owner_id: USER_SCOPE, title: nextConfig.title, config: nextConfig })
+        .select('id').single();
+      if (created.error) throw created.error;
+      localStorage.setItem(ACTIVE_RAFFLE_KEY, created.data.id);
+      location.reload();
+    } catch (error) {
+      createRaffleBtn.disabled = false;
+      showToast(error.message.includes('raffle_limit_reached') ? 'Ya alcanzaste el límite de 3 rifas.' : 'No se pudo crear la rifa: ' + error.message, true);
+    }
+  });
+
+  const deleteRaffleBtn = $('deleteRaffleBtn');
+  if (deleteRaffleBtn) deleteRaffleBtn.addEventListener('click', async () => {
+    if (cloudRaffles.length <= 1) { showToast('Debes conservar al menos una rifa en tu cuenta.', true); return; }
+    if (!window.confirm('¿Eliminar esta rifa y todas sus boletas? Esta acción no se puede deshacer.')) return;
+    deleteRaffleBtn.disabled = true;
+    try {
+      await flushCurrentRaffle();
+      const deleted = await supabaseClient.from('raffles').delete().eq('id', cloudRaffleId).eq('owner_id', USER_SCOPE);
+      if (deleted.error) throw deleted.error;
+      const nextRaffle = cloudRaffles.find(item => item.id !== cloudRaffleId);
+      localStorage.setItem(ACTIVE_RAFFLE_KEY, nextRaffle.id);
+      location.reload();
+    } catch (error) {
+      deleteRaffleBtn.disabled = false;
+      showToast('No se pudo eliminar la rifa: ' + error.message, true);
+    }
+  });
 }
 </script>
 <script>
