@@ -87,13 +87,15 @@ async function getCanvaToken(user, env) {
 async function canvaError(response) {
   let body = {};
   try { body = await response.json(); } catch {}
-  const code = body.code || body.error || "";
+  const code = String(body.code || body.error || "");
+  const message = String(body.message || body.error_description || "");
   if (code === "credit_quota_exceeded" || response.status === 402 || response.status === 429) {
     return "Canva no pudo generar la imagen porque se alcanzó el límite de IA disponible o hay demasiadas solicitudes. Puedes seguir usando los diseños incluidos sin IA.";
   }
   if (code === "missing_scope") return "Canva requiere permisos adicionales. Desconecta y vuelve a conectar Canva para actualizar los permisos.";
   if (response.status === 401) return "La conexión con Canva expiró. Vuelve a conectar tu cuenta.";
-  return body.message || "Canva no pudo completar la generación de imagen.";
+  const requestId = response.headers.get("x-request-id") || response.headers.get("x-canva-request-id") || "";
+  return "Canva respondió con error HTTP " + response.status + (code ? " (" + code.slice(0, 80) + ")" : "") + (message ? ": " + message.slice(0, 240) : ".") + (requestId ? " Referencia: " + requestId : "");
 }
 export async function onRequestPost({ request, env }) {
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY || !env.CANVA_TOKEN_ENCRYPTION_KEY || !env.CANVA_CLIENT_ID || !env.CANVA_CLIENT_SECRET) {
