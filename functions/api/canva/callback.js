@@ -60,7 +60,10 @@ export async function onRequestGet({ request, env }) {
 
     const payloadBytes = Uint8Array.from(fromB64url(payload), char => char.charCodeAt(0));
     const data = JSON.parse(new TextDecoder().decode(payloadBytes));
-    if (data.state !== state || !data.userId || !data.verifier) return fail(request, "state_payload_invalid");
+    if (typeof data.state !== "string" || !data.state) return fail(request, "state_payload_state_missing");
+    if (data.state !== state) return fail(request, "state_value_mismatch");
+    if (!data.userId || !data.verifier) return fail(request, "state_payload_fields_missing");
+    if (!Number.isFinite(Number(data.issuedAt))) return fail(request, "state_payload_timestamp_missing");
     if (Date.now() - data.issuedAt > 600000 || Date.now() < data.issuedAt) return fail(request, "state_expired");
 
     const tokenResponse = await fetch("https://api.canva.com/rest/v1/oauth/token", {
