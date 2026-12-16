@@ -2127,7 +2127,10 @@ async function initRaffleApp(USER_SCOPE) {
         credentials: "include"
       });
       const data = await response.json();
-      if (!response.ok || !data.authorizationUrl) throw new Error(data.error || "No se pudo iniciar la conexión con Canva.");
+      if (!response.ok || !data.authorizationUrl) {
+        const detail = data.diagnostic ? "\nDominio configurado: " + data.diagnostic.dominioConfigurado + "\nDominio recibido: " + data.diagnostic.dominioRecibido : "";
+        throw new Error((data.error || "No se pudo iniciar la conexión con Canva.") + detail);
+      }
       window.location.assign(data.authorizationUrl);
     } catch (error) {
       statusText.textContent = error.message || "No se pudo conectar con Canva.";
