@@ -29,8 +29,17 @@ export async function onRequestPost({ request, env }) {
   try { callbackUrl = new URL(redirectUri); } catch {
     return json({ error: "La dirección de retorno de Canva no es válida." }, 503);
   }
-  if (callbackUrl.origin !== new URL(request.url).origin) {
-    return json({ error: "El dominio de retorno de Canva no coincide con esta versión de Control de Rifas. Configura CANVA_REDIRECT_URI con este mismo dominio de prueba y vuelve a intentar." }, 503);
+  const requestOrigin = new URL(request.url).origin;
+  if (callbackUrl.origin !== requestOrigin) {
+    return json({
+      error: "Canva detectó una diferencia entre el dominio configurado y el dominio que recibió la solicitud.",
+      diagnostic: {
+        dominioConfigurado: callbackUrl.origin,
+        dominioRecibido: requestOrigin,
+        callbackEsperado: callbackUrl.origin + "/api/canva/callback",
+        callbackActual: requestOrigin + "/api/canva/callback"
+      }
+    }, 503);
   }
 
   const authorization = request.headers.get("Authorization") || "";
