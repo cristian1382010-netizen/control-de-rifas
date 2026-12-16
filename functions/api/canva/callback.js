@@ -53,7 +53,8 @@ export async function onRequestGet({ request, env }) {
       "temporarily_unavailable"
     ]);
     const safeOAuthError = allowedOAuthErrors.has(oauthError) ? oauthError : "oauth_error";
-    return fail(request, "canva_" + safeOAuthError);
+    const description = (url.searchParams.get("error_description") || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 100);
+    return fail(request, "canva_" + safeOAuthError + (description ? "_" + description : ""));
   }
   if (!code || !state) return fail(request, "missing_code_or_state");
 
