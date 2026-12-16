@@ -61,7 +61,7 @@ export async function onRequestGet({ request, env }) {
     let refreshToken = await decrypt(rows[0].refresh_token_ciphertext, keyBytes);
     let expiresAt = Date.parse(rows[0].token_expires_at || "");
     if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 60000) {
-      const refreshResponse = await fetch("https://api.canva.com/rest/v1/oauth/token", {
+      const requestRefresh = refreshToken => fetch("https://api.canva.com/rest/v1/oauth/token", {
         method: "POST",
         headers: {
           Authorization: "Basic " + btoa(env.CANVA_CLIENT_ID + ":" + env.CANVA_CLIENT_SECRET),
@@ -70,7 +70,22 @@ export async function onRequestGet({ request, env }) {
         },
         body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken })
       });
-      if (!refreshResponse.ok) return json({ connected: true, reconnectRequired: true, error: "Vuelve a conectar tu cuenta de Canva para consultar sus funciones." }, 200);
+      let refreshResponse = await requestRefresh(refreshToken);
+      if (!refreshResponse.ok) {
+        // Canva usa refresh tokens de un solo uso. Otra petición puede haberlo renovado primero.
+        const latestResponse = await fetch(base + "/rest/v1/user_canva_connections?select=refresh_token_ciphertext&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
+          headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
+        });
+        const latestRows = latestResponse.ok ? await latestResponse.json() : [];
+        const latestCiphertext = Array.isArray(latestRows) && latestRows.length === 1 ? latestRows[0].refresh_token_ciphertext : "";
+        if (latestCiphertext && latestCiphertext !== rows[0].refresh_token_ciphertext) {
+          refreshToken = await decrypt(latestCiphertext, keyBytes);
+          refreshResponse = await requestRefresh(refreshToken);
+        }
+      }
+      if (!refreshResponse.ok) {
+        return json({ connected: true, reconnectRequired: true, error: "Vuelve a conectar tu cuenta de Canva para consultar sus funciones." }, 200);
+      }
       const refreshed = await refreshResponse.json();
       if (!refreshed.access_token || !Number.isFinite(Number(refreshed.expires_in))) {
         return json({ connected: true, reconnectRequired: true, error: "Vuelve a conectar tu cuenta de Canva para consultar sus funciones." }, 200);
