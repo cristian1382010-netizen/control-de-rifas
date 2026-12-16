@@ -539,7 +539,12 @@ async function showAuthenticated(session){
   const user=session.user;
   pendingAuthUserId=user.id;
   const userId=user.id;
+  const recoverySessionKey="controlrifas_recovery_checked_"+userId;
   let restoreState=accountRestoreStates.get(userId);
+  if(!restoreState && sessionStorage.getItem(recoverySessionKey)==="1"){
+    restoreState={promise:Promise.resolve(true)};
+    accountRestoreStates.set(userId,restoreState);
+  }
   if(!restoreState){
     const promise=(async()=>{
       try{
@@ -562,6 +567,7 @@ async function showAuthenticated(session){
             window.__accountRecoveryNotice="Empezaste desde cero. Tu respaldo anterior permanece protegido hasta que venza el plazo de 30 días.";
           }
         }
+        sessionStorage.setItem(recoverySessionKey,"1");
         return true;
       }catch(error){
         console.error("[Control de Rifas] No se pudo completar la recuperación:",error);
@@ -587,7 +593,7 @@ async function showAuthenticated(session){
   }
   window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:user.id,email:user.email}}));
 }
-function showUnauthenticated(){ pendingAuthUserId=null; authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
+function showUnauthenticated(){ pendingAuthUserId=null; authUser=null; for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key&&key.startsWith("controlrifas_recovery_checked_"))sessionStorage.removeItem(key);} refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
 (async function initAuth(){
   if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
   try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
