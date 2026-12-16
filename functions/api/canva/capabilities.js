@@ -108,7 +108,19 @@ export async function onRequestGet({ request, env }) {
     if (capabilityResponse.status === 401) {
       return json({ connected: true, reconnectRequired: true, error: "Vuelve a conectar tu cuenta de Canva para consultar sus funciones." }, 200);
     }
-    if (!capabilityResponse.ok) return json({ error: "Canva no permitió consultar las funciones disponibles de esta cuenta." }, 502);
+    if (!capabilityResponse.ok) {
+      let detail = {};
+      try { detail = await capabilityResponse.json(); } catch {}
+      const code = String(detail.code || detail.error || "");
+      const message = String(detail.message || detail.error_description || "");
+      const requestId = capabilityResponse.headers.get("x-request-id") || capabilityResponse.headers.get("x-canva-request-id") || "";
+      let error = "Canva respondió con error HTTP " + capabilityResponse.status;
+      if (code) error += " (" + code.slice(0, 80) + ")";
+      if (message) error += ": " + message.slice(0, 240);
+      if (capabilityResponse.status === 401) error = "Canva rechazó la autorización (HTTP 401). Vuelve a conectar tu cuenta para renovar los permisos.";
+      if (requestId) error += " Referencia: " + requestId;
+      return json({ error }, 502);
+    }
     const capabilityData = await capabilityResponse.json();
     const capabilities = Array.isArray(capabilityData.capabilities)
       ? capabilityData.capabilities.filter(value => typeof value === "string" && /^[a-z_]{1,50}$/.test(value))
