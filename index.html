@@ -106,6 +106,13 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 }
 
 #loginScreen{min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(circle at top right,#2369ad 0,#102a56 45%,#09172f 100%)}
+.recovery-overlay{position:fixed;inset:0;z-index:12000;background:#07152de8;display:grid;place-items:center;padding:18px}
+.recovery-overlay[hidden]{display:none!important}
+.recovery-card{width:min(100%,480px);background:#fff;border-radius:20px;padding:24px;box-shadow:0 20px 60px #0005}
+.recovery-card h2{color:#102a56;font-size:21px;margin:0 0 8px}
+.recovery-card p{color:#526176;font-size:14px;line-height:1.5}
+.recovery-card .action{width:100%;margin-top:9px;min-height:46px;border:0;border-radius:11px;padding:12px;font-weight:750;cursor:pointer;background:#102a56;color:#fff}
+.recovery-card .action.secondary{background:#eef4fb;color:#17365d;border:1px solid #d9e5f2}
 .login-card{width:min(100%,430px);background:#fff;border-radius:24px;padding:26px;box-shadow:0 20px 60px #06152c66}
 .brand-mark{width:58px;height:58px;border-radius:17px;background:linear-gradient(135deg,#1769aa,#102a56);display:grid;place-items:center;color:#fff;font-size:28px;font-weight:900;margin-bottom:16px}
 .login-card h1{font-size:25px;color:#102a56;margin:0 0 6px}.login-card p{color:#68778d;font-size:14px;margin:0 0 18px}
@@ -116,12 +123,103 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
 #appShell[hidden],#loginScreen[hidden]{display:none!important}
 .account-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:#dbeafe}
 .app-menu-row{display:flex;justify-content:flex-end;margin-top:12px;position:relative;z-index:5}
+.header-account-tools{margin-top:14px}
+.header-account-tools>h2{font-size:15px;margin:0 0 8px;color:#fff}
+.header-account-tools button{font-weight:700;min-height:38px;cursor:pointer}
 .app-menu-select{width:auto;max-width:100%;min-width:220px;min-height:42px;background:#fff;color:#102a56;border:1px solid #cbdcf0;border-radius:10px;padding:8px 36px 8px 12px;font-weight:700;box-shadow:0 3px 10px #06152c22}
 .menu-view{scroll-margin-top:14px}
 @media(max-width:420px){.app-menu-select{min-width:190px;width:100%}.formgrid{grid-template-columns:1fr}}
 .account-strip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 10px;font-weight:700}
 
-.poster-fab{position:fixed;right:18px;bottom:18px;z-index:9000;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:800;box-shadow:0 8px 28px #17263c55;cursor:pointer}.poster-overlay{position:fixed;inset:0;z-index:9100;background:#07152ddd;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.poster-overlay.open{display:flex}.poster-dialog{width:min(100%,1440px);background:#f8fafc;color:#17263c;border-radius:18px;padding:16px;margin:auto}.poster-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.poster-dialog-grid{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}.poster-controls{background:#fff;border:1px solid #dce5f1;border-radius:12px;padding:16px;max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain}.poster-preview-wrap{background:#e8edf5;border-radius:12px;padding:14px;min-width:0;overflow:auto;max-height:calc(100vh - 150px);position:sticky;top:0;text-align:center;display:flex;align-items:flex-start;justify-content:center}#posterCanvas{display:block;width:min(100%,680px);height:auto;max-height:calc(100vh - 180px);object-fit:contain;margin:0 auto;background:#fff;cursor:crosshair}.poster-controls label{margin-top:9px}.poster-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;max-height:330px;overflow:auto;padding:2px}.poster-template{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid #dce5f1;background:#fff;color:#17263c;border-radius:10px;padding:7px;min-width:0;cursor:pointer;font-size:11px;font-weight:750}.poster-template.active{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb22}.poster-swatch{width:32px;height:38px;flex:0 0 32px;border-radius:6px;border:1px solid #0002;background:linear-gradient(145deg,var(--sw1),var(--sw2) 58%,var(--sw3))}.poster-template span:last-child{overflow-wrap:anywhere}.poster-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.poster-action-row button{flex:1;min-width:120px}@media(max-width:900px){.poster-dialog-grid{grid-template-columns:1fr}.poster-controls{max-height:none;overflow:visible}.poster-preview-wrap{position:static;max-height:62vh}#posterCanvas{max-height:58vh}.poster-fab{right:12px;bottom:12px;padding:12px 14px;font-size:13px}.poster-dialog{padding:12px}}</style>
+.poster-fab{position:fixed;right:18px;bottom:18px;z-index:9000;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-weight:800;box-shadow:0 8px 28px #17263c55;cursor:pointer}.poster-overlay{position:fixed;inset:0;z-index:9100;background:#07152ddd;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto}.poster-overlay.open{display:flex}.poster-dialog{width:min(100%,1440px);background:#f8fafc;color:#17263c;border-radius:18px;padding:16px;margin:auto}.poster-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.poster-dialog-grid{display:grid;grid-template-columns:minmax(360px,440px) minmax(0,1fr);gap:18px;margin-top:12px;align-items:start}.poster-controls{background:#fff;border:1px solid #dce5f1;border-radius:12px;padding:16px;max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain}.poster-preview-wrap{background:#e8edf5;border-radius:12px;padding:14px;min-width:0;overflow:auto;max-height:calc(100vh - 150px);position:sticky;top:0;text-align:center;display:flex;align-items:flex-start;justify-content:center}#posterCanvas{display:block;width:min(100%,680px);height:auto;max-height:none;object-fit:initial;margin:0 auto;background:#fff;cursor:crosshair}.poster-controls label{margin-top:9px}.poster-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;max-height:330px;overflow:auto;padding:2px}.poster-template{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid #dce5f1;background:#fff;color:#17263c;border-radius:10px;padding:7px;min-width:0;cursor:pointer;font-size:11px;font-weight:750}.poster-template.active{border-color:#2563eb;box-shadow:0 0 0 2px #2563eb22}.poster-swatch{width:32px;height:38px;flex:0 0 32px;border-radius:6px;border:1px solid #0002;background:linear-gradient(145deg,var(--sw1),var(--sw2) 58%,var(--sw3))}.poster-template span:last-child{overflow-wrap:anywhere}.poster-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.poster-action-row button{flex:1;min-width:120px}@media(max-width:900px){.poster-dialog-grid{grid-template-columns:1fr}.poster-controls{max-height:none;overflow:visible}.poster-preview-wrap{position:static;max-height:62vh}#posterCanvas{max-height:none}.poster-fab{right:12px;bottom:12px;padding:12px 14px;font-size:13px}.poster-dialog{padding:12px}}
+/* Diseño adaptable para móviles, tabletas y computadores */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;min-width:0;overflow-x:hidden}
+img,canvas,svg,video{max-width:100%;height:auto}
+button,input,select,textarea{max-width:100%;min-width:0}
+.wrap{width:100%;max-width:1180px}
+main.wrap{padding-left:clamp(10px,2vw,22px);padding-right:clamp(10px,2vw,22px)}
+header .wrap{padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw,24px)}
+section,.metric,.login-card,.poster-dialog{min-width:0}
+.formgrid>*{min-width:0}
+.searchrow>*{min-width:0}
+.record,.buyer-card,.buyer-top,.section-head{min-width:0;flex-wrap:wrap}
+.record>*,.buyer-top>*{overflow-wrap:anywhere}
+.message,.backup-box{overflow-wrap:anywhere;word-break:break-word}
+#records,#buyersList{min-width:0}
+@media(min-width:900px){
+  .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  section{padding:18px;margin:18px 0}
+  .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:9px}
+  .num{min-height:52px;font-size:16px}
+}
+@media(max-width:700px){
+  header{padding:15px 0;border-radius:0 0 16px 16px}
+  h1{font-size:clamp(19px,5vw,22px)}
+  .account-strip{flex-wrap:wrap;align-items:center}
+  .account-strip #accountEmail{max-width:100%;overflow-wrap:anywhere}
+  .account-strip #cloudStatus{flex:1 1 100%}
+  .app-menu-row{justify-content:stretch}
+  .app-menu-select{width:100%;min-width:0}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions button{width:100%;min-width:0}
+  .searchrow{display:grid;grid-template-columns:minmax(0,1fr)}
+  .searchrow input,.searchrow select{width:100%;min-width:0}
+  .poster-overlay{padding:7px}
+  .poster-dialog{width:100%;border-radius:12px;padding:10px}
+  .poster-dialog-head{flex-wrap:wrap}
+  .poster-dialog-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .poster-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+  .wrap{padding-left:10px;padding-right:10px}
+  section{padding:12px;border-radius:12px}
+  .metrics{gap:7px}
+  .metric{padding:10px}
+  .metric strong{font-size:18px}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .num{min-height:40px;font-size:13px;border-radius:8px}
+  .formgrid{grid-template-columns:minmax(0,1fr)}
+  .actions{grid-template-columns:minmax(0,1fr)}
+  .login-card{padding:20px;border-radius:18px}
+  #loginScreen{padding:14px 10px}
+  .poster-controls{padding:11px}
+  .poster-preview-wrap{padding:8px}
+}
+@media(hover:none) and (pointer:coarse){
+  button,.mini-btn,.chip,.num,.app-menu-select{touch-action:manipulation}
+}
+
+
+/* Aprovechamiento del espacio: panel amplio y distribución de escritorio */
+.wrap{max-width:1600px}
+header .wrap{max-width:1600px}
+#appMain{width:100%;max-width:1600px;margin:0 auto;padding-left:clamp(12px,2.2vw,32px);padding-right:clamp(12px,2.2vw,32px)}
+#appMain>section{min-width:0}
+#summarySection .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#gridSection .grid{grid-template-columns:repeat(10,minmax(0,1fr))}
+@media(min-width:1200px){
+  #appMain{display:grid;grid-template-columns:minmax(0,7fr) minmax(360px,5fr);column-gap:18px;align-items:start}
+  #summarySection{grid-column:1/-1}
+  #gridSection{grid-column:1;grid-row:2 / span 2}
+  #assignSection{grid-column:2;grid-row:2}
+  #messageSection{grid-column:2;grid-row:3}
+  #appMain>section{margin:0 0 16px}
+  #gridSection .num{min-height:48px}
+}
+@media(min-width:1600px){
+  #appMain{column-gap:22px}
+  #gridSection .grid{gap:10px}
+  #gridSection .num{min-height:54px;font-size:16px}
+}
+@media(max-width:700px){
+  #summarySection .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gridSection .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+
+</style>
 </head>
 <body>
 <div id="loginScreen">
@@ -143,13 +241,51 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <p style="font-size:11px;margin:16px 0 0">Tus datos se asocian a tu cuenta. No compartas tu contraseña ni códigos de acceso.</p>
   </div>
 </div>
+<div id="accountRecoveryChoice" class="recovery-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="recoveryChoiceTitle">
+  <div class="recovery-card">
+    <div class="brand-mark">CR</div>
+    <h2 id="recoveryChoiceTitle">Encontramos un respaldo de tu cuenta</h2>
+    <p id="recoveryChoiceDetails">Hay datos protegidos de una cuenta anterior.</p>
+    <p>¿Qué deseas hacer con tus rifas y boletas anteriores?</p>
+    <button type="button" class="action" id="restoreAccountDataBtn">Restaurar mis datos</button>
+    <button type="button" class="action secondary" id="startFreshAccountBtn">Empezar desde cero</button>
+    <p class="hint">Si empiezas desde cero, el respaldo no se elimina: permanecerá protegido hasta que venza el plazo de 30 días.</p>
+  </div>
+</div>
 <div id="appShell" hidden>
 <header>
   <div class="wrap">
     <h1 id="appTitle">Control de Rifas</h1>
     <p id="appSubtitle">Tus rifas, tus números, tu control.</p>
     <div class="account-strip"><span id="accountEmail"></span><span id="cloudStatus" aria-live="polite">Conectando…</span><button type="button" id="logoutBtn">Cerrar sesión</button></div>
-    <div class="app-menu-row"><select id="appMenuSelect" class="app-menu-select" aria-label="Abrir otras herramientas"><option value="">☰ Menú de herramientas</option><option value="summarySection">Resumen de la rifa</option><option value="buyersSection">Control por comprador</option><option value="recordsSection">Lista por número</option><option value="backupSection">Respaldo y recuperación</option><option value="configSection">Configuración</option><option value="accountMenuSection">Cuenta y administración</option></select></div>
+    <section style="margin:12px 0 0;padding:12px;background:#ffffff18;border:1px solid #ffffff44;border-radius:12px;box-shadow:none">
+      <label for="raffleSelect" style="color:#fff;margin-top:0">Mis rifas</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select id="raffleSelect" class="app-menu-select" style="flex:1;min-width:180px" aria-label="Seleccionar rifa"></select>
+        <button type="button" class="mini-btn" id="createRaffleBtn">+ Crear rifa</button>
+        <button type="button" class="mini-btn" id="deleteRaffleBtn" style="background:#7f1d1d;color:#fff">Eliminar rifa</button>
+      </div>
+      <p id="raffleManagerHint" class="hint" style="color:#dbeafe">Puedes administrar hasta 3 rifas independientes.</p>
+    </section>
+    <div class="app-menu-row"><select id="appMenuSelect" class="app-menu-select" aria-label="Abrir otras herramientas"><option value="">☰ Menú de herramientas</option><option value="summarySection">Resumen de la rifa</option><option value="buyersSection">Control por comprador</option><option value="recordsSection">Lista por número</option><option value="backupSection">Respaldo y recuperación</option><option value="configSection">Configuración</option></select></div>
+
+    <div class="header-account-tools">
+      <h2>Cuenta y administración</h2>
+      <section id="accountTools" hidden style="margin:0;padding:12px;background:#ffffff18;border:1px solid #ffffff44;border-radius:12px;box-shadow:none">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
+          <button type="button" id="connectCanvaBtn" style="background:#7c3aed;color:white;border:1px solid #a78bfa;border-radius:9px;padding:8px 12px;font-weight:700">Conectar mi Canva</button>
+          <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
+        </div>
+        <p id="canvaConnectionStatus" role="status" style="margin:10px 0 0;color:#eff6ff">Cada usuario conecta su propia cuenta de Canva. Los permisos se pueden revocar desde Canva.</p>
+        <p id="canvaCapabilitiesStatus" role="status" style="margin:8px 0 0;color:#dbeafe;font-size:13px">Al conectar Canva, Control de Rifas consultará las funciones disponibles para esta cuenta.</p>
+        <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
+          <h2 style="margin-top:0">Usuarios registrados</h2>
+          <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
+          <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
+        </div>
+      </section>
+    </div>
 
     <p style="font-size:11px;color:#dbeafe;margin:8px 0 0">Tus cambios se sincronizan con tu cuenta cuando hay conexión. Usa siempre el respaldo manual como copia adicional.</p>
   </div>
@@ -265,8 +401,8 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     <div class="actions">
       <button type="button" class="action" id="createCloudBackupBtn">Crear copia de seguridad ahora</button>
       <button type="button" class="action secondary" id="reviewCloudBackupBtn">Revisar copia en la nube</button>
-      <button type="button" class="action" id="restoreCloudBackupBtn" disabled>Restaurar boletas faltantes</button>
-      <p class="hint" id="cloudRestoreStatus" role="status" aria-live="polite">La restauración agrega únicamente boletas faltantes. No reemplaza las boletas existentes ni cambia la configuración.</p>
+      <button type="button" class="action" id="restoreCloudBackupBtn" disabled>Restaurar rifas y boletas faltantes</button>
+      <p class="hint" id="cloudRestoreStatus" role="status" aria-live="polite">La restauración agrega únicamente rifas y boletas que falten. No reemplaza rifas, configuraciones ni boletas existentes.</p>
       <button type="button" class="action whatsapp" id="sendBackupWa">Enviar respaldo a mi WhatsApp</button>
       <button type="button" class="action secondary" id="copyBackupCode">Copiar texto respaldo</button>
     </div>
@@ -322,24 +458,19 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
     </div>
   </section>
 
-  <section id="accountMenuSection" class="menu-view" hidden>
-    <h2>Cuenta y administración</h2>
-    <section id="accountTools" hidden style="margin:0;padding:14px;background:#f8fafc;border:1px solid #dce5f1;border-radius:12px;box-shadow:none">
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="adminUsersBtn" hidden>Administrar usuarios</button>
-        <button type="button" id="deleteMyAccountBtn" style="background:#7f1d1d;color:white;border:1px solid #fecaca;border-radius:9px;padding:8px 12px;font-weight:700">Eliminar mi cuenta</button>
-      </div>
-      <div id="adminUsersPanel" hidden style="margin-top:12px;background:#fff;color:#172033;border-radius:10px;padding:12px;max-height:min(45vh,360px);overflow:auto;overscroll-behavior:contain">
-        <h2 style="margin-top:0">Usuarios registrados</h2>
-        <p id="adminUsersStatus" role="status">Pulsa “Administrar usuarios” para consultar la lista.</p>
-        <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:7px">Correo</th><th style="padding:7px">Registro</th><th style="padding:7px">Último acceso</th></tr></thead><tbody id="adminUsersRows"></tbody></table></div>
-      </div>
-    </section>
-  </section>
   <button type="button" class="poster-fab" id="posterFab">🎨 Crear afiche</button>
   <div class="poster-overlay" id="posterOverlay" role="dialog" aria-modal="true" aria-labelledby="posterDialogTitle"><div class="poster-dialog">
   <div class="poster-dialog-head"><div><h2 id="posterDialogTitle">Creador de afiches</h2><p class="hint">Usa los datos de esta rifa. No muestra datos personales de compradores.</p></div><button type="button" class="mini-btn" id="closePosterBtn">✕ Cerrar</button></div>
   <div class="poster-dialog-grid"><div class="poster-controls">
+  <section id="posterCanvaAiPanel" style="border:2px solid #7654d6;background:linear-gradient(135deg,#f5f0ff,#eef5ff);border-radius:14px;padding:14px;margin:14px 0 18px">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px"><span aria-hidden="true" style="font-size:25px">✨</span><h3 style="margin:0;color:#45218a">Generar imagen con IA</h3><span style="margin-left:auto;background:#e4d8ff;color:#45218a;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700">CANVA</span></div>
+    <p class="hint" style="margin:4px 0 10px">Encuentra aquí la creación con IA. Genera una imagen para tu afiche sin salir de Control de Rifas; después podrás ajustar el diseño y sus textos como siempre.</p>
+    <label for="posterCanvaAiPrompt">Describe la imagen que quieres crear</label>
+    <textarea id="posterCanvaAiPrompt" maxlength="1200" placeholder="Ej. Una motocicleta deportiva negra y dorada en una carretera de montaña, iluminación cinematográfica, sin letras ni números."></textarea>
+    <div class="poster-action-row"><button type="button" class="action" id="posterCanvaAiBtn" disabled>✨ Generar imagen con IA de Canva</button></div>
+    <p class="hint" id="posterCanvaAiStatus" role="status" aria-live="polite">Comprobando disponibilidad de IA de Canva al abrir el creador…</p>
+    <p class="hint" style="margin-bottom:0">La generación utiliza el límite de IA de la cuenta Canva conectada. Si no está disponible, puedes seguir usando gratis los estilos y el editor de afiches.</p>
+  </section>
   <label>Elige el color de tu afiche</label><p class="hint">El negro y dorado conserva el afiche original. Puedes escoger otra paleta en la galería; la estructura y distribución se mantienen.</p><div id="posterGallery" class="poster-gallery" aria-label="Galería de estilos de afiche"></div><p class="hint" id="posterSelectedName">Diseño seleccionado: Negro y dorado</p><label for="posterCustomColor">Color personalizado del afiche</label><input id="posterCustomColor" type="color" value="#d4a017"><p class="hint">Elige un color para cambiar los tonos dorados sin mover los elementos del diseño.</p>
   <h3 style="margin:14px 0 4px">Modo de creación</h3>
   <div class="poster-action-row"><button type="button" class="mini-btn" id="posterFreeModeBtn">Lienzo en blanco</button><button type="button" class="mini-btn" id="posterTemplateModeBtn">Usar plantilla</button></div>
@@ -359,7 +490,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
   <label for="posterPriceLabel">Etiqueta del valor</label><input id="posterPriceLabel" maxlength="45" placeholder="Ej. VALOR DE LA BOLETA:"><label for="posterPrice">Valor por boleta</label><input id="posterPrice" maxlength="45" placeholder="Ej. $5.000 por número">
   <label for="posterDrawLabel">Etiqueta del sorteo</label><input id="posterDrawLabel" maxlength="30" placeholder="Ej. SORTEO:"><label for="posterDrawInfo">Fecha y sorteo</label><input id="posterDrawInfo" maxlength="90" placeholder="Ej. 26 de diciembre">
   <label for="posterSubtitle">Mensaje adicional</label><input id="posterSubtitle" maxlength="100" placeholder="Ej. ¡Participa y gana!"><label for="posterLotteryResult">Texto del resultado</label><input id="posterLotteryResult" maxlength="100" placeholder="Ej. Resultado con la Lotería de Boyacá">
-  <label for="posterStyleTarget">Personalizar este texto</label><select id="posterStyleTarget"><option value="title">Título principal</option><option value="subtitle">Mensaje adicional</option><option value="prizeLabel">Etiqueta del premio</option><option value="prize">Valor del premio</option><option value="priceLabel">Etiqueta del valor</option><option value="price">Valor por boleta</option><option value="drawLabel">Etiqueta del sorteo</option><option value="drawInfo">Fecha y sorteo</option><option value="lotteryResult">Texto del resultado</option><option value="paymentsTitle">Título: MEDIOS DE PAGO</option><option value="payments">Medios de pago (general)</option><option value="payment_0">Medio de pago 1</option><option value="payment_1">Medio de pago 2</option><option value="payment_2">Medio de pago 3</option><option value="payment_3">Medio de pago 4</option><option value="payment_4">Medio de pago 5</option><option value="payment_5">Medio de pago 6</option><option value="payment_6">Medio de pago 7</option><option value="payment_7">Medio de pago 8</option></select><label for="posterFont">Fuente de este texto</label><select id="posterFont"><option value="Georgia">Georgia · elegante</option><option value="Arial">Arial · moderna</option><option value="Verdana">Verdana · clara</option><option value="Trebuchet MS">Trebuchet · juvenil</option><option value="Impact">Impact · fuerte</option><option value="Courier New">Courier New · clásica</option><option value="Palatino Linotype">Palatino · formal</option><option value="system-ui">Sistema · sencilla</option></select><label for="posterFontSize">Tamaño de este texto: <span id="posterFontSizeValue">100%</span></label><input id="posterFontSize" type="range" min="50" max="160" step="5" value="100"><label for="posterTextColor">Color de este texto</label><input id="posterTextColor" type="color" value="#fff0a0"><p class="hint">Selecciona otro texto arriba para personalizarlo sin alterar los demás.</p>
+  <label for="posterStyleTarget">Personalizar este texto</label><select id="posterStyleTarget"><option value="title">Título principal</option><option value="gridTitle">ESCOGE TU NÚMERO</option><option value="subtitle">Mensaje adicional</option><option value="prizeLabel">Etiqueta del premio</option><option value="prize">Valor del premio</option><option value="priceLabel">Etiqueta del valor</option><option value="price">Valor por boleta</option><option value="drawLabel">Etiqueta del sorteo</option><option value="drawInfo">Fecha y sorteo</option><option value="lotteryResult">Texto del resultado</option><option value="paymentsTitle">Título: MEDIOS DE PAGO</option><option value="payments">Medios de pago (general)</option><option value="payment_0">Medio de pago 1</option><option value="payment_1">Medio de pago 2</option><option value="payment_2">Medio de pago 3</option><option value="payment_3">Medio de pago 4</option><option value="payment_4">Medio de pago 5</option><option value="payment_5">Medio de pago 6</option><option value="payment_6">Medio de pago 7</option><option value="payment_7">Medio de pago 8</option></select><div class="poster-action-row" style="margin-top:8px"><button type="button" class="mini-btn" data-poster-move="left">← Mover</button><button type="button" class="mini-btn" data-poster-move="up">↑ Mover</button><button type="button" class="mini-btn" data-poster-move="down">↓ Mover</button><button type="button" class="mini-btn" data-poster-move="right">→ Mover</button><button type="button" class="mini-btn" id="posterCenterText">Centrar</button></div><p class="hint">Selecciona “Valor del premio” y usa las flechas para mover únicamente ese texto. Los adornos y la cuadrícula no se mueven.</p><label for="posterFont">Fuente de este texto</label><select id="posterFont"><option value="Georgia">Georgia · elegante</option><option value="Arial">Arial · moderna</option><option value="Verdana">Verdana · clara</option><option value="Trebuchet MS">Trebuchet · juvenil</option><option value="Impact">Impact · fuerte</option><option value="Courier New">Courier New · clásica</option><option value="Palatino Linotype">Palatino · formal</option><option value="system-ui">Sistema · sencilla</option></select><label for="posterFontSize">Tamaño de este texto: <span id="posterFontSizeValue">100%</span></label><input id="posterFontSize" type="range" min="50" max="160" step="5" value="100"><label for="posterTextColor">Color de este texto</label><input id="posterTextColor" type="color" value="#fff0a0"><p class="hint">Selecciona otro texto arriba para personalizarlo sin alterar los demás.</p>
   <h3 style="margin:14px 0 4px">Añadir imágenes</h3><p class="hint">Sube un logo, fotografía del premio o imagen decorativa. Se incluirá en el PNG del afiche.</p>
   <label for="posterImageInput">Seleccionar imagen</label><input id="posterImageInput" type="file" accept="image/png,image/jpeg,image/webp">
   <label for="posterImageScale">Tamaño de imagen: <span id="posterImageScaleValue">100%</span></label><input id="posterImageScale" type="range" min="30" max="100" step="5" value="100">
@@ -369,7 +500,7 @@ footer{text-align:center;padding:12px 4px 28px;color:var(--muted);font-size:11px
   <p class="hint">Las boletas asignadas se marcan automáticamente. Toca un número en la vista previa para marcarlo o desmarcarlo manualmente.</p>
   <div class="poster-action-row"><button type="button" class="mini-btn" id="refreshPosterBtn">Actualizar</button><button type="button" class="mini-btn" id="clearPosterMarksBtn">Quitar marcas manuales</button></div>
   <div class="poster-action-row"><button type="button" class="action" id="downloadPosterBtn">Descargar PNG</button><button type="button" class="action secondary" id="sharePosterBtn">Compartir</button></div><p class="hint" id="posterStatus" role="status" aria-live="polite"></p>
-  </div><div class="poster-preview-wrap"><canvas id="posterCanvas" width="1080" height="1350" aria-label="Vista previa del afiche. Toca números para cambiar su disponibilidad."></canvas></div></div></div></div>
+  </div><div class="poster-preview-wrap"><p class="hint">Selecciona el texto en el panel y usa los controles de movimiento. Así puedes ajustar cada texto sin mover los adornos ni la cuadrícula.</p><canvas id="posterCanvas" width="1080" height="1350" aria-label="Vista previa del afiche. Toca números para cambiar su disponibilidad."></canvas></div></div></div></div>
   <footer>Control de Rifas · Datos privados por cuenta · Respaldo manual disponible.</footer>
 </main>
 </div><!-- appShell -->
@@ -386,8 +517,83 @@ const authInitStartedAt = performance.now();
 window.__authReady = new Promise(resolve => authReadyResolve = resolve);
 const authMsg = (msg, kind="") => { const el=document.getElementById("authMessage"); el.textContent=msg; el.className=kind; el.style.display="block"; };
 const setAuthBusy = v => { ["loginBtn","signupBtn","googleBtn","facebookBtn","resetPasswordBtn"].forEach(id=>{const b=document.getElementById(id); if(b)b.disabled=v;}); };
-function showAuthenticated(session){ authUser=session.user; document.getElementById("loginScreen").hidden=true; document.getElementById("appShell").hidden=false; document.getElementById("accountEmail").textContent=authUser.email || "Cuenta conectada"; refreshAccountTools(); window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:authUser.id,email:authUser.email}})); }
-function showUnauthenticated(){ authUser=null; refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
+const accountRestoreStates = new Map();
+const ADMIN_EMAIL = "cristian1382010@gmail.com";
+let pendingAuthUserId = null;
+let recoveryChoiceResolver = null;
+function askAccountRecoveryChoice(info){
+  return new Promise(resolve=>{
+    const overlay=document.getElementById("accountRecoveryChoice");
+    const details=document.getElementById("recoveryChoiceDetails");
+    const restoreBtn=document.getElementById("restoreAccountDataBtn");
+    const freshBtn=document.getElementById("startFreshAccountBtn");
+    const expires=info.expires_at ? new Date(info.expires_at).toLocaleDateString("es-CO") : "dentro de 30 días";
+    details.textContent="Encontramos "+(info.raffle_count||0)+" rifas y "+(info.ticket_count||0)+" boletas. El respaldo está protegido hasta "+expires+".";
+    recoveryChoiceResolver=resolve;
+    restoreBtn.onclick=()=>{overlay.hidden=true;const done=recoveryChoiceResolver;recoveryChoiceResolver=null;if(done)done("restore");};
+    freshBtn.onclick=()=>{overlay.hidden=true;const done=recoveryChoiceResolver;recoveryChoiceResolver=null;if(done)done("fresh");};
+    overlay.hidden=false;
+  });
+}
+async function showAuthenticated(session){
+  const user=session.user;
+  pendingAuthUserId=user.id;
+  const userId=user.id;
+  const recoverySessionKey="controlrifas_recovery_checked_"+userId;
+  let restoreState=accountRestoreStates.get(userId);
+  if(!restoreState && sessionStorage.getItem(recoverySessionKey)==="1"){
+    restoreState={promise:Promise.resolve(true)};
+    accountRestoreStates.set(userId,restoreState);
+  }
+  if(!restoreState){
+    const promise=(async()=>{
+      try{
+        if((user.email||"").toLowerCase()===ADMIN_EMAIL){
+          const {error}=await supabaseClient.rpc("restore_admin_role");
+          if(error) console.error("[Control de Rifas] No se pudo comprobar el rol de administrador:",error.message);
+        }
+        const {data:preview,error:previewError}=await supabaseClient.rpc("preview_account_recovery");
+        if(previewError) throw previewError;
+        if(preview?.available){
+          const choice=await askAccountRecoveryChoice(preview);
+          if(pendingAuthUserId!==userId) return false;
+          if(choice==="restore"){
+            const {data,error}=await supabaseClient.rpc("restore_account_data");
+            if(error) throw error;
+            if(data?.restored) window.__accountRecoveryNotice="✅ Recuperamos "+data.raffle_count+" rifas y "+data.ticket_count+" boletas de tu cuenta anterior.";
+          }else if(choice==="fresh"){
+            const {error}=await supabaseClient.rpc("decline_account_recovery");
+            if(error) throw error;
+            window.__accountRecoveryNotice="Empezaste desde cero. Tu respaldo anterior permanece protegido hasta que venza el plazo de 30 días.";
+          }
+        }
+        sessionStorage.setItem(recoverySessionKey,"1");
+        return true;
+      }catch(error){
+        console.error("[Control de Rifas] No se pudo completar la recuperación:",error);
+        window.__accountRecoveryNotice="No se pudo procesar la recuperación. El respaldo no se ha eliminado; vuelve a iniciar sesión para intentarlo de nuevo.";
+        return false;
+      }
+    })();
+    restoreState={promise};
+    accountRestoreStates.set(userId,restoreState);
+  }
+  const restored=await restoreState.promise;
+  if(!restored) accountRestoreStates.delete(userId);
+  if(pendingAuthUserId!==userId) return;
+  authUser=user;
+  document.getElementById("loginScreen").hidden=true;
+  document.getElementById("appShell").hidden=false;
+  document.getElementById("accountEmail").textContent=user.email || "Cuenta conectada";
+  refreshAccountTools();
+  if(window.__accountRecoveryNotice){
+    const notice=document.getElementById("statusToast");
+    if(notice){notice.textContent=window.__accountRecoveryNotice;notice.style.display="block";}
+    window.__accountRecoveryNotice="";
+  }
+  window.dispatchEvent(new CustomEvent("controlrifas:authenticated",{detail:{userId:user.id,email:user.email}}));
+}
+function showUnauthenticated(){ pendingAuthUserId=null; authUser=null; for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key&&key.startsWith("controlrifas_recovery_checked_"))sessionStorage.removeItem(key);} refreshAccountTools(); adminUsersPanel.hidden=true; document.getElementById("appShell").hidden=true; document.getElementById("loginScreen").hidden=false; }
 (async function initAuth(){
   if (!window.supabase || SUPABASE_ANON_KEY.startsWith("PEGA_AQUI")) { authMsg("La conexión está casi preparada. Falta configurar la clave pública (anon/publishable) de Supabase para activar el inicio de sesión.","error"); authReadyResolve(); return; }
   try { supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}); window.controlRifasSupabase=supabaseClient;
@@ -405,7 +611,7 @@ document.getElementById("signupBtn").addEventListener("click",async()=>{if(!supa
 for(const [id,provider] of [["googleBtn","google"],["facebookBtn","facebook"]])document.getElementById(id).addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");try{const {error}=await supabaseClient.auth.signInWithOAuth({provider,options:{redirectTo:location.origin+location.pathname}});if(error)throw error;}catch(err){authMsg(err.message||"No se pudo iniciar con ese proveedor.","error");}});
 document.getElementById("resetPasswordBtn").addEventListener("click",async()=>{if(!supabaseClient)return authMsg("Primero debemos configurar la clave pública de Supabase.","error");const email=document.getElementById("authEmail").value.trim();if(!email)return authMsg("Escribe primero tu correo electrónico.","error");try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authMsg("Si el correo está registrado, recibirás instrucciones para restablecer la contraseña.","ok");}catch(err){authMsg(err.message||"No se pudo enviar el correo.","error");}});
 document.getElementById("logoutBtn").addEventListener("click",async()=>{if(supabaseClient)await supabaseClient.auth.signOut();});
-const ADMIN_EMAIL = "cristian1382010@gmail.com";
+
 const accountTools = document.getElementById("accountTools");
 const adminUsersBtn = document.getElementById("adminUsersBtn");
 const adminUsersPanel = document.getElementById("adminUsersPanel");
@@ -444,7 +650,7 @@ adminUsersBtn.addEventListener("click", async () => {
 });
 deleteMyAccountBtn.addEventListener("click", async () => {
   if (!supabaseClient || !authUser) return;
-  const confirmed = window.confirm("Esta acción es irreversible. Se eliminarán tu cuenta y las rifas y boletas guardadas en la nube. ¿Tienes un respaldo y deseas continuar?");
+  const confirmed = window.confirm("Se eliminará tu acceso a Control de Rifas. Tus rifas y boletas se guardarán en un respaldo privado durante 30 días. Podrás recuperarlas si vuelves a registrarte con el mismo correo verificado dentro de ese plazo. ¿Deseas continuar?");
   if (!confirmed) return;
   const secondConfirm = window.prompt('Para confirmar, escribe ELIMINAR');
   if (secondConfirm !== "ELIMINAR") return;
@@ -455,7 +661,7 @@ deleteMyAccountBtn.addEventListener("click", async () => {
     if (error) throw error;
     if (!data?.success) throw new Error(data?.error || "No se pudo eliminar la cuenta.");
     await supabaseClient.auth.signOut();
-    alert("Tu cuenta y los datos asociados fueron eliminados.");
+    alert("Tu cuenta fue eliminada. Tus rifas y boletas quedaron protegidas en un respaldo privado durante 30 días. Para recuperarlas, regístrate nuevamente con el mismo correo verificado.");
   } catch (err) {
     alert(err.message || "No se pudo eliminar la cuenta. La sesión sigue activa.");
     deleteMyAccountBtn.disabled = false;
@@ -495,9 +701,17 @@ if (authUser) {
   }));
 }
 async function initRaffleApp(USER_SCOPE) {
-  const KEY = 'control_rifa_boletas_v2_' + USER_SCOPE;
-  const OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE;
-  const CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE;
+  let KEY = 'control_rifa_boletas_v2_' + USER_SCOPE;
+  let OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE;
+  let CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE;
+  const LEGACY_CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE;
+  const ACTIVE_RAFFLE_KEY = 'control_rifa_active_raffle_' + USER_SCOPE;
+  const initialActiveRaffleId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
+  if (initialActiveRaffleId) {
+    KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + initialActiveRaffleId;
+    OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + initialActiveRaffleId;
+    CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + initialActiveRaffleId;
+  }
   const DB_NAME = 'RifaSeguraDB';
   const STORE_NAME = 'estado';
   const VALID_STATUSES = new Set(['Reservada', 'Pendiente', 'Pagada']);
@@ -518,6 +732,7 @@ async function initRaffleApp(USER_SCOPE) {
   let activeNum = '00';
   let draftMessage = null;
   let cloudRaffleId = null;
+  let cloudRaffles = [];
   let cloudReady = false;
   let cloudRemoteNumbers = new Set();
   let cloudRemoteData = {};
@@ -533,6 +748,27 @@ async function initRaffleApp(USER_SCOPE) {
     if (!el) return;
     el.textContent = message;
     el.style.color = state === 'error' ? '#fecaca' : state === 'ok' ? '#bbf7d0' : '#dbeafe';
+  }
+  function updateRaffleManagerUI() {
+    const select = $('raffleSelect');
+    if (!select) return;
+    select.innerHTML = '';
+    for (const raffle of cloudRaffles) {
+      const option = document.createElement('option');
+      option.value = raffle.id;
+      option.textContent = String(raffle.title || 'Rifa sin título');
+      select.appendChild(option);
+    }
+    select.value = cloudRaffleId || '';
+    const createBtn = $('createRaffleBtn');
+    const deleteBtn = $('deleteRaffleBtn');
+    if (createBtn) {
+      createBtn.disabled = cloudRaffles.length >= 3;
+      createBtn.textContent = cloudRaffles.length >= 3 ? 'Límite de 3 rifas' : '+ Crear rifa';
+    }
+    if (deleteBtn) deleteBtn.disabled = cloudRaffles.length <= 1;
+    const hint = $('raffleManagerHint');
+    if (hint) hint.textContent = 'Tienes ' + cloudRaffles.length + ' de 3 rifas. Cada una conserva sus propias boletas y configuración.';
   }
   const DB_STATUS = { 'Reservada':'reserved', 'Pendiente':'pending', 'Pagada':'paid' };
   const UI_STATUS = { reserved:'Reservada', pending:'Pendiente', paid:'Pagada' };
@@ -743,30 +979,64 @@ async function initRaffleApp(USER_SCOPE) {
     const client = window.controlRifasSupabase;
     if (!client || !USER_SCOPE) throw new Error('No hay una sesión de Supabase activa.');
     cloudLoading = true;
-    const localAtStart = sanitizeMap(data);
-    const configAtStart = JSON.stringify(config);
 
-    // Mostrar en qué etapa está la consulta para identificar demoras de red o de Supabase.
+    // Consultar todas las rifas de la cuenta y seleccionar la activa.
     setCloudStatus('☁️ Conectando con la nube…');
     const raffleQueryStartedAt = Date.now();
-    let { data: raffle, error } = await client.from('raffles')
+    const raffleResult = await client.from('raffles')
       .select('id,title,config,created_at')
       .eq('owner_id', USER_SCOPE)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    console.info('[Control de Rifas] Consulta de rifa:', Date.now() - raffleQueryStartedAt, 'ms');
+      .order('created_at', { ascending: false });
+    if (raffleResult.error) throw raffleResult.error;
+    cloudRaffles = raffleResult.data || [];
+    console.info('[Control de Rifas] Consulta de rifas:', Date.now() - raffleQueryStartedAt, 'ms; registros:', cloudRaffles.length);
 
-    if (!raffle) {
+    if (!cloudRaffles.length) {
       const created = await client.from('raffles')
         .insert({ owner_id: USER_SCOPE, title: config.title, config })
-        .select('id,title,config')
+        .select('id,title,config,created_at')
         .single();
       if (created.error) throw created.error;
-      raffle = created.data;
+      cloudRaffles = [created.data];
+    }
+
+    const savedId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
+    const savedRaffle = cloudRaffles.find(item => item.id === savedId);
+    const raffle = savedRaffle || cloudRaffles[0];
+    if (savedId && !savedRaffle) {
+      data = {};
+      config = { ...DEFAULT_CONFIG, prizes: [...DEFAULT_CONFIG.prizes] };
     }
     cloudRaffleId = raffle.id;
+    localStorage.setItem(ACTIVE_RAFFLE_KEY, cloudRaffleId);
+    KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + cloudRaffleId;
+    OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + cloudRaffleId;
+    CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + cloudRaffleId;
+
+    if (cloudRaffles.length === 1) {
+      const posterCacheParts = ['_poster_text_offsets','_poster_image','_poster_typography','_poster_custom_color','_poster_text_styles','_poster_text','_poster_free_design'];
+      for (const suffix of posterCacheParts) {
+        const legacyValue = localStorage.getItem(LEGACY_CFG_KEY + suffix);
+        if (legacyValue !== null && localStorage.getItem(CFG_KEY + suffix) === null) {
+          localStorage.setItem(CFG_KEY + suffix, legacyValue);
+        }
+      }
+    }
+
+    if (cloudRaffles.length > 1) {
+      data = {};
+      config = { ...DEFAULT_CONFIG, prizes: [...DEFAULT_CONFIG.prizes] };
+    }
+    try {
+      const cachedData = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (cachedData && typeof cachedData === 'object') data = sanitizeMap(cachedData);
+      else if (cloudRaffles.length > 1) data = {};
+      const cachedConfig = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+      if (cachedConfig && typeof cachedConfig === 'object') config = { ...DEFAULT_CONFIG, ...cachedConfig };
+    } catch (e) {}
+    const localAtStart = sanitizeMap(data);
+    const configAtStart = JSON.stringify(config);
+    updateRaffleManagerUI();
 
     let remoteConfig = { ...DEFAULT_CONFIG };
     if (raffle.config && typeof raffle.config === 'object') {
@@ -904,8 +1174,13 @@ async function initRaffleApp(USER_SCOPE) {
     const appMain = $('appMain');
     if (appMain) appMain.inert = false;
 
-    // Primero muestra la última copia local de ESTA cuenta (la clave incluye su UUID).
-    // Así los compradores y estados aparecen sin esperar la respuesta de Supabase.
+    // Cargar la caché de la rifa seleccionada, si ya se conoce.
+    const savedId = localStorage.getItem(ACTIVE_RAFFLE_KEY);
+    if (savedId) {
+      KEY = 'control_rifa_boletas_v2_' + USER_SCOPE + '_' + savedId;
+      OLD_KEY = 'control_rifa_boletas_v1_' + USER_SCOPE + '_' + savedId;
+      CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + savedId;
+    }
     try { data = sanitizeMap(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e) { data = {}; }
     try {
       const raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
@@ -1381,7 +1656,13 @@ async function initRaffleApp(USER_SCOPE) {
       });
       if (error) throw error;
       if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo confirmar la copia.');
-      showToast('✅ Copia de seguridad guardada en la nube. ' + (result.ticket_count ?? 0) + ' boletas respaldadas.');
+      if (cloudRestoreStatus) {
+        const savedAt = result.created_at ? new Date(result.created_at).toLocaleString('es-CO') : new Date().toLocaleString('es-CO');
+        cloudRestoreStatus.textContent = 'Copia creada el ' + savedAt + ': ' + (result.raffle_count ?? 0) + ' rifas y ' + (result.ticket_count ?? 0) + ' boletas guardadas en la nube. Para comprobar si faltan datos, pulsa «Revisar copia en la nube».';
+      }
+      cloudRestorePreviewReady = false;
+      if (restoreCloudBackupBtn) restoreCloudBackupBtn.disabled = true;
+      showToast('✅ Copia de seguridad guardada en la nube. ' + (result.raffle_count ?? 0) + ' rifas y ' + (result.ticket_count ?? 0) + ' boletas respaldadas.');
     } catch (err) {
       console.error('Error creando respaldo manual:', err);
       showToast('No se pudo crear la copia de seguridad. La copia anterior se conserva. ' + (err.message || ''), true);
@@ -1413,13 +1694,14 @@ async function initRaffleApp(USER_SCOPE) {
       if (error) throw error;
       if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo revisar la copia.');
       cloudRestorePreviewReady = true;
-      restoreCloudBackupBtn.disabled = Number(result.missing_ticket_count || 0) === 0;
+      restoreCloudBackupBtn.disabled = Number(result.missing_ticket_count || 0) === 0 && Number(result.missing_raffle_count || 0) === 0;
       cloudRestoreStatus.textContent =
         'Copia del ' + new Date(result.created_at).toLocaleString('es-CO') +
-        ': ' + result.ticket_count + ' boletas. Ya existen ' + result.existing_ticket_count +
-        ' en esta rifa y faltan ' + result.missing_ticket_count + '. La restauración solo agregará las faltantes.';
-      if (Number(result.missing_ticket_count || 0) === 0) {
-        showToast('La rifa ya tiene todas las boletas de la copia.');
+        ': ' + result.raffle_count + ' rifas y ' + result.ticket_count + ' boletas. Faltan ' +
+        (result.missing_raffle_count || 0) + ' rifas y ' + result.missing_ticket_count +
+        ' boletas. Ya existen ' + (result.existing_raffle_count || 0) + ' rifas de esa copia. No se reemplazará ningún dato existente.';
+      if (Number(result.missing_ticket_count || 0) === 0 && Number(result.missing_raffle_count || 0) === 0) {
+        showToast('Tu cuenta ya tiene todas las rifas y boletas de la copia.');
       }
     } catch (err) {
       cloudRestoreStatus.textContent = 'No se pudo revisar la copia: ' + (err.message || 'Error desconocido.');
@@ -1438,10 +1720,10 @@ async function initRaffleApp(USER_SCOPE) {
       showToast('Espera a que termine la sincronización antes de restaurar.', true);
       return;
     }
-    if (!window.confirm('Se agregarán únicamente las boletas que falten. Las boletas existentes y la configuración no se reemplazarán. ¿Deseas continuar?')) return;
+    if (!window.confirm('Se agregarán únicamente las rifas y boletas que falten. Las rifas, configuraciones y boletas existentes no se reemplazarán. ¿Deseas continuar?')) return;
     restoreCloudBackupBtn.disabled = true;
     reviewCloudBackupBtn.disabled = true;
-    cloudRestoreStatus.textContent = 'Restaurando boletas faltantes…';
+    cloudRestoreStatus.textContent = 'Restaurando rifas y boletas faltantes…';
     try {
       clearTimeout(cloudSaveTimer);
       cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot);
@@ -1456,9 +1738,9 @@ async function initRaffleApp(USER_SCOPE) {
       render();
       chooseSingle(formatNum(0));
       cloudRestorePreviewReady = false;
-      cloudRestoreStatus.textContent = 'Restauración completada: se agregaron ' + result.restored_ticket_count +
-        ' boletas. Se conservaron ' + result.skipped_ticket_count + ' que ya existían.';
-      showToast('✅ Restauración completada. Se agregaron ' + result.restored_ticket_count + ' boletas.');
+      cloudRestoreStatus.textContent = 'Restauración completada: se recuperaron ' + (result.restored_raffle_count || 0) +
+        ' rifas y ' + result.restored_ticket_count + ' boletas. Se conservaron los datos que ya existían.';
+      showToast('✅ Restauración completada: ' + (result.restored_raffle_count || 0) + ' rifas y ' + result.restored_ticket_count + ' boletas.');
     } catch (err) {
       cloudRestoreStatus.textContent = 'No se pudo completar la restauración: ' + (err.message || 'Error desconocido.');
       showToast('La restauración no se completó. Tus boletas existentes no se reemplazaron.', true);
@@ -1472,7 +1754,16 @@ async function initRaffleApp(USER_SCOPE) {
   // Afiche privado de la rifa activa; nunca dibuja nombres ni teléfonos de compradores.
   const posterCanvas=$('posterCanvas'),posterCtx=posterCanvas.getContext('2d'),posterRects=[],posterTextRects=[];
   let posterCaptureMap={};
-  if(!posterCtx.__posterTextPicker){const nativeFillText=posterCtx.fillText.bind(posterCtx);posterCtx.fillText=function(value,x,y,maxWidth){nativeFillText(value,x,y,maxWidth);const key=posterCaptureMap[String(value)];if(!key)return;const measured=this.measureText(String(value)),fontSize=parseFloat(this.font)||24,rawWidth=measured.width,width=Number.isFinite(maxWidth)?Math.min(rawWidth,maxWidth):rawWidth;let left=x;if(this.textAlign==='center')left=x-width/2;else if(this.textAlign==='right'||this.textAlign==='end')left=x-width;let top=y-fontSize*1.15;if(this.textBaseline==='top'||this.textBaseline==='hanging')top=y;else if(this.textBaseline==='middle')top=y-fontSize*.58;else if(this.textBaseline==='bottom'||this.textBaseline==='ideographic')top=y-fontSize*1.05;const m=this.getTransform(),pts=[m.transformPoint(new DOMPoint(left-12,top-10)),m.transformPoint(new DOMPoint(left+width+12,top-10)),m.transformPoint(new DOMPoint(left-12,top+fontSize*1.55+10)),m.transformPoint(new DOMPoint(left+width+12,top+fontSize*1.55+10))],xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);posterTextRects.push({key,x:x0,y:y0,w:x1-x0,h:y1-y0});};posterCtx.__posterTextPicker=true;}
+  const posterTextOffsetsKey=CFG_KEY+'_poster_text_offsets';let posterTextOffsets={};
+  try{posterTextOffsets=JSON.parse(localStorage.getItem(posterTextOffsetsKey)||'{}')||{};}catch(e){posterTextOffsets={};}
+  function savePosterTextOffsets(){try{localStorage.setItem(posterTextOffsetsKey,JSON.stringify(posterTextOffsets));}catch(e){$('posterStatus').textContent='No se pudieron guardar las posiciones de los textos.';}}
+  if(!posterCtx.__posterTextPicker){
+    const nativeFillText=posterCtx.fillText.bind(posterCtx),nativeStrokeText=posterCtx.strokeText.bind(posterCtx);
+    const applyOffset=(value,x,y)=>{const raw=String(value);const key=Object.prototype.hasOwnProperty.call(posterCaptureMap,raw)?posterCaptureMap[raw]:null;const off=key?(posterTextOffsets[key]||{x:0,y:0}):{x:0,y:0};return{x:x+(Number(off.x)||0),y:y+(Number(off.y)||0),key};};
+    posterCtx.fillText=function(value,x,y,maxWidth){const p=applyOffset(value,x,y);nativeFillText(value,p.x,p.y,maxWidth);if(!p.key)return;const tm=this.measureText(String(value)),fs=(String(this.font).match(/(\\d+(?:\\.\\d+)?)px/)||[])[1]*1||24,scale=Number(maxWidth)>0?Math.min(1,Number(maxWidth)/Math.max(1,tm.width)):1,has=Number.isFinite(tm.actualBoundingBoxLeft)&&Number.isFinite(tm.actualBoundingBoxRight)&&Number.isFinite(tm.actualBoundingBoxAscent)&&Number.isFinite(tm.actualBoundingBoxDescent),w=tm.width*scale,l=has?tm.actualBoundingBoxLeft*scale:(this.textAlign==='center'?w/2:this.textAlign==='right'||this.textAlign==='end'?w:0),rr=has?tm.actualBoundingBoxRight*scale:(this.textAlign==='center'?w/2:this.textAlign==='right'||this.textAlign==='end'?0:w),asc=has?tm.actualBoundingBoxAscent:fs*.8,desc=has?tm.actualBoundingBoxDescent:fs*.2;let top=p.y-asc,bottom=p.y+desc;if(this.textBaseline==='top'||this.textBaseline==='hanging'){top=p.y;bottom=p.y+asc+desc;}else if(this.textBaseline==='middle'){top=p.y-(asc+desc)/2;bottom=p.y+(asc+desc)/2;}else if(this.textBaseline==='bottom'||this.textBaseline==='ideographic'){top=p.y-asc-desc;bottom=p.y;}const m=this.getTransform(),pts=[m.transformPoint(new DOMPoint(p.x-l,top)),m.transformPoint(new DOMPoint(p.x+rr,bottom))],x0=Math.min(pts[0].x,pts[1].x),y0=Math.min(pts[0].y,pts[1].y),x1=Math.max(pts[0].x,pts[1].x),y1=Math.max(pts[0].y,pts[1].y);posterTextRects.push({key:p.key,x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)});};
+    posterCtx.strokeText=function(value,x,y,maxWidth){const p=applyOffset(value,x,y);nativeStrokeText(value,p.x,p.y,maxWidth);};
+    posterCtx.__posterTextPicker=true;
+  }
   const posterImageKey=CFG_KEY+'_poster_image';let posterImageData='';let posterImageScale=100;let posterImageObject=null;
   try{const savedPosterImage=JSON.parse(localStorage.getItem(posterImageKey)||'{}');posterImageData=savedPosterImage.data||'';posterImageScale=Number(savedPosterImage.scale)||100;}catch(e){}
   function savePosterImage(){try{localStorage.setItem(posterImageKey,JSON.stringify({data:posterImageData,scale:posterImageScale}));}catch(e){$('posterStatus').textContent='La imagen es demasiado grande para guardarla. Prueba con una imagen más pequeña.';}}
@@ -1551,12 +1842,18 @@ async function initRaffleApp(USER_SCOPE) {
     posterFreeElements.forEach((el,i)=>{ctx.save();ctx.fillStyle=el.color||'#111111';ctx.strokeStyle=el.color||'#111111';if(el.type==='text'||el.type==='ornament'){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=(el.type==='ornament'?'bold ':'')+(el.size||48)+'px "'+(el.font||'Arial')+'",sans-serif';ctx.fillText(el.text||'',el.x,el.y,1000);}else if(el.type==='image'&&posterImageObject){ctx.drawImage(posterImageObject,el.x-(el.width||420)/2,el.y-(el.height||420)/2,el.width||420,el.height||420);}else if(el.type==='grid'){const total=getTotalNumbers(),cols=10,rows=Math.ceil(total/cols),w=(el.width||900)/cols,h=58,x0=el.x-(el.width||900)/2,y0=el.y;ctx.lineWidth=2;ctx.font='bold 24px Arial';for(let n=1;n<=total;n++){const col=(n-1)%cols,row=Math.floor((n-1)/cols),x=x0+col*w,y=y0+row*h;ctx.strokeRect(x,y,w,h);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),x+w/2,y+h/2);}}if(i===posterFreeSelected){ctx.setLineDash([10,7]);ctx.lineWidth=3;const ww=el.type==='grid'?(el.width||900):el.type==='image'?(el.width||420):Math.max(120,(el.size||48)*Math.max(2,(el.text||'✦').length*.6));const hh=el.type==='grid'?Math.ceil(getTotalNumbers()/10)*58:el.type==='image'?(el.height||420):Math.max(70,(el.size||48)*1.5);ctx.strokeStyle='#2563eb';ctx.strokeRect(el.x-ww/2,el.y-hh/2,ww,hh);}ctx.restore();});
   }
   function drawPoster(){if(posterFreeMode){drawFreePoster();return;}
-    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,referenceGold=t.layout==='reference',imageTemplate=!!posterImageObject,cw=99,ch=76,g=2,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=imageTemplate?795:780,ph=Math.max(190,pays.length*38+145),h=imageTemplate?1942:Math.min(32000,y0+gh+ph+300);
+    const ctx=posterCtx,t=posterTemplate(),[c1,c2,c3]=t.colors,total=getTotalNumbers(),cols=10,referenceGold=t.layout==='reference',imageTemplate=!!posterImageObject,cw=99,ch=76,g=2,rows=Math.ceil(total/cols),gh=rows*(ch+g),pays=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8),y0=imageTemplate?795:780,ph=Math.max(240,pays.length*38+195),h=imageTemplate?1942:Math.min(32000,y0+gh+ph+300);
+    const drawPrizeText=(value,x,y,maxWidth)=>{ctx.fillText(value,x,y,maxWidth);};
     posterCanvas.width=1080;posterCanvas.height=h;posterRects.length=0;posterTextRects.length=0;
     posterCaptureMap={};
     const editableTextMap=[['title',posterTextValue('title',config.title||'GRAN RIFA').slice(0,42).toUpperCase()],['prizeLabel',posterTextValue('prizeLabel','PREMIO:').slice(0,35)],['prize',posterTextValue('prize',getPrizesSummary().replace(/^premio\\s*:\\s*/i,'')).slice(0,90)],['priceLabel',posterTextValue('priceLabel','VALOR DE LA BOLETA:').slice(0,45)],['price',posterTextValue('price',money(getPrice())+' por número').slice(0,45)],['drawLabel',posterTextValue('drawLabel','SORTEO:').slice(0,30)],['drawInfo',posterTextValue('drawInfo',(config.lottery?config.lottery+'  ·  ':'')+(config.drawDate||'Por definir')).slice(0,90)],['subtitle',posterTextValue('subtitle','').trim()||'¡Participa y Gana!'],['lotteryResult',posterTextValue('lotteryResult',config.lottery?'Resultado con la '+config.lottery:'Resultado con la Lotería de Boyacá').slice(0,100)],['paymentsTitle','MEDIOS DE PAGO']];
     editableTextMap.forEach(([key,value])=>{if(value)posterCaptureMap[value]=key;});
-    pays.forEach((value,index)=>{posterCaptureMap[value.slice(0,76)]='payment_'+index;});
+    posterCaptureMap['ESCOGE TU NÚMERO']='gridTitle';
+    const prizeSelectionValue=editableTextMap.find(([key])=>key==='prize')?.[1]||'';
+    if(prizeSelectionValue){posterCaptureMap[prizeSelectionValue]='prize';posterCaptureMap[prizeSelectionValue.trim()]='prize';}
+    const subtitleValue=editableTextMap.find(([key])=>key==='subtitle')?.[1]||'';
+    if(subtitleValue){posterCaptureMap['✦  ¡PARTICIPA Y GANA!  ✦']='subtitle';posterCaptureMap['✦  '+subtitleValue.toUpperCase()+'  ✦']='subtitle';}
+    pays.forEach((value,index)=>{const key='payment_'+index;posterCaptureMap[value.slice(0,76)]=key;posterCaptureMap[value.slice(0,75)]=key;posterCaptureMap[value.slice(0,43)]=key;});
     const gold=['#fff4c2','#f6d879','#bd8730','#fff0a6'],metal=t.motif==='crown'||t.id==='dorado'||t.id==='champagne'||t.layout==='luxury'||t.layout==='frame';
     if(imageTemplate){const idx=Math.max(0,posterTemplates.findIndex(v=>v.id===t.id));const hue=posterCustomHue!==null?posterCustomHue:(t.id==='dorado-referencia'?0:idx*37%360);ctx.save();ctx.filter=hue?'hue-rotate('+hue+'deg) saturate(1.12)':'none';ctx.drawImage(posterImageObject,0,0,1080,h);ctx.restore();}else{const bg=ctx.createLinearGradient(0,0,1080,h);bg.addColorStop(0,c1);bg.addColorStop(.38,c2);bg.addColorStop(1,c1);ctx.fillStyle=bg;ctx.fillRect(0,0,1080,h);}
     ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
@@ -1597,25 +1894,22 @@ async function initRaffleApp(USER_SCOPE) {
       ctx.save();ctx.translate(540,170);ctx.shadowColor='#ffca38';ctx.shadowBlur=28;const cg=ctx.createLinearGradient(0,-115,0,50);cg.addColorStop(0,'#fff8bb');cg.addColorStop(.35,'#f7bd22');cg.addColorStop(.7,'#bd7908');cg.addColorStop(1,'#fff0a0');ctx.fillStyle=cg;ctx.strokeStyle='#ffe58a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-150,38);ctx.lineTo(-174,-65);ctx.lineTo(-82,-12);ctx.lineTo(-48,-115);ctx.lineTo(0,-40);ctx.lineTo(48,-115);ctx.lineTo(82,-12);ctx.lineTo(174,-65);ctx.lineTo(150,38);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(-150,35,300,24);for(const [x,y] of [[-174,-65],[-48,-115],[0,-40],[48,-115],[174,-65]]){ctx.fillStyle='#fff2a0';ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#1889d5';for(const x of [-82,0,82]){ctx.beginPath();ctx.arc(x,9,10,0,Math.PI*2);ctx.fill();}ctx.restore();
       // Título metálico blanco con borde dorado.
       ctx.save();ctx.translate(540,330);ctx.font=posterFontString('900',105,'title');ctx.textAlign='center';ctx.lineWidth=24;ctx.strokeStyle='#7c4b00';ctx.shadowColor='#000';ctx.shadowBlur=24;ctx.strokeText(title,0,0,950);const lg=ctx.createLinearGradient(0,-100,0,12);lg.addColorStop(0,'#fff');lg.addColorStop(.48,'#c8c8c8');lg.addColorStop(.72,'#fff');lg.addColorStop(1,'#8a8a8a');ctx.fillStyle=lg;ctx.lineWidth=4;ctx.strokeStyle='#ffe36a';ctx.strokeText(title,0,0,950);ctx.fillText(title,0,0,950);ctx.restore();
-      ctx.fillStyle=posterTextFill('subtitle','#ffd21f');ctx.font=posterFontString('bold',59,'subtitle');ctx.shadowColor='#d18a00';ctx.shadowBlur=12;ctx.fillText(extraText||'¡Participa y Gana!',540,415,940);ctx.shadowBlur=0;
-      const prizeY=510,pg=ctx.createLinearGradient(100,0,980,0);pg.addColorStop(0,'#b97808');pg.addColorStop(.2,'#fff0a0');pg.addColorStop(.5,'#e7a900');pg.addColorStop(.8,'#fff0a0');pg.addColorStop(1,'#b97808');ctx.save();ctx.shadowColor='#ffbd22';ctx.shadowBlur=22;ctx.fillStyle=pg;ctx.strokeStyle='#fff0a0';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(85,prizeY-58,910,112,28);ctx.fill();ctx.stroke();ctx.restore();ctx.textAlign='center';ctx.font='900 48px Arial';ctx.fillStyle=posterTextFill('prizeLabel','#15100a');ctx.font=posterFontString('900',48,'prizeLabel');ctx.fillText(prizeLabel,350,prizeY+12,420);ctx.fillStyle=posterTextFill('prize','#ed1717');ctx.font=posterFontString('900',48,'prize');ctx.shadowColor='#9b0000';ctx.shadowBlur=5;ctx.fillText(prizeText,665,prizeY+12,560);ctx.shadowBlur=0;
+      const prizeY=510,pg=ctx.createLinearGradient(100,0,980,0);pg.addColorStop(0,'#b97808');pg.addColorStop(.2,'#fff0a0');pg.addColorStop(.5,'#e7a900');pg.addColorStop(.8,'#fff0a0');pg.addColorStop(1,'#b97808');ctx.save();ctx.shadowColor='#ffbd22';ctx.shadowBlur=22;ctx.fillStyle=pg;ctx.strokeStyle='#fff0a0';ctx.lineWidth=6;ctx.beginPath();ctx.roundRect(85,prizeY-58,910,112,28);ctx.fill();ctx.stroke();ctx.restore();ctx.textAlign='center';ctx.font='900 48px Arial';ctx.fillStyle=posterTextFill('prizeLabel','#15100a');ctx.font=posterFontString('900',48,'prizeLabel');ctx.fillText(prizeLabel,350,prizeY+12,420);ctx.fillStyle=posterTextFill('prize','#ed1717');ctx.font=posterFontString('900',48,'prize');ctx.shadowColor='#9b0000';ctx.shadowBlur=5;drawPrizeText(prizeText,665,prizeY+12,560);ctx.shadowBlur=0;
       ctx.fillStyle=posterTextFill('priceLabel','#fff');ctx.font=posterFontString('900',39,'priceLabel');ctx.fillText(priceLabel,540,590,980);ctx.fillStyle=posterTextFill('price','#fff');ctx.font=posterFontString('900',39,'price');ctx.fillText(priceText,540,630,980);
       ctx.fillStyle=posterTextFill('drawLabel','#ffd21f');ctx.font=posterFontString('900',37,'drawLabel');ctx.fillText(drawLabel,540,650,980);ctx.fillStyle=posterTextFill('drawInfo','#ffd21f');ctx.font=posterFontString('900',37,'drawInfo');ctx.fillText(drawText,540,690,980);
       ctx.fillStyle=posterTextFill('lotteryResult','#fff');ctx.font=posterFontString('bold',30,'lotteryResult');ctx.fillText(lotteryResultText,540,740,980);
     }else if(!imageTemplate){
       // Encabezado estándar con letras de volumen y brillo.
-      ctx.fillStyle=posterTextFill('subtitle',c3);ctx.font=posterFontString('bold',27,'subtitle');ctx.fillText(extraText||'✦  ¡PARTICIPA Y GANA!  ✦',540,85,980);
       ctx.save();ctx.translate(540,260);ctx.font=posterFontString('900',86,'title');ctx.textAlign='center';ctx.lineWidth=metal?18:13;ctx.strokeStyle=metal?'#3a260e':'#07152e';ctx.shadowColor='#000';ctx.shadowBlur=24;ctx.strokeText(title,0,0,900);
       const tg=ctx.createLinearGradient(0,-100,0,12);tg.addColorStop(0,'#ffffff');tg.addColorStop(.25,metal?'#fff5c9':c3);tg.addColorStop(.58,metal?'#d4a943':'#d7f8ff');tg.addColorStop(1,metal?'#80551b':c2);ctx.fillStyle=tg;ctx.shadowColor=c3;ctx.shadowBlur=metal?22:14;ctx.fillText(title,0,0,900);ctx.restore();ctx.shadowBlur=0;
       const prizeY=390,pg=ctx.createLinearGradient(130,prizeY-65,950,prizeY+55);pg.addColorStop(0,c3);pg.addColorStop(.45,metal?'#fff1bd':c2);pg.addColorStop(1,c3);
       ctx.save();ctx.shadowColor='#000b';ctx.shadowBlur=22;ctx.fillStyle=pg;ctx.strokeStyle=metal?'#fff1bc':'#ffffff';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(115,prizeY-72,850,126,24);ctx.fill();ctx.stroke();ctx.restore();
-      ctx.fillStyle=posterTextFill('prizeLabel',c1);ctx.font=posterFontString('900',48,'prizeLabel');ctx.fillText(prizeLabel,540,prizeY-18,790);ctx.fillStyle=posterTextFill('prize',c1);ctx.font=posterFontString('900',40,'prize');ctx.fillText(prizeText,540,prizeY+28,790);
+      ctx.fillStyle=posterTextFill('prizeLabel',c1);ctx.font=posterFontString('900',48,'prizeLabel');ctx.fillText(prizeLabel,540,prizeY-18,790);ctx.fillStyle=posterTextFill('prize',c1);ctx.font=posterFontString('900',40,'prize');drawPrizeText(prizeText,540,prizeY+28,790);
       ctx.fillStyle=posterTextFill('priceLabel','#fff');ctx.font=posterFontString('bold',30,'priceLabel');ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillText(priceLabel,540,prizeY+100,980);ctx.fillStyle=posterTextFill('price','#fff');ctx.font=posterFontString('bold',35,'price');ctx.fillText(priceText,540,prizeY+140,980);ctx.shadowBlur=0;
       ctx.fillStyle=posterTextFill('drawLabel',c3);ctx.font=posterFontString('bold',25,'drawLabel');ctx.fillText(drawLabel,540,prizeY+180,980);ctx.fillStyle=posterTextFill('drawInfo',c3);ctx.font=posterFontString('bold',27,'drawInfo');ctx.fillText(drawText,540,prizeY+215,980);ctx.fillStyle=posterTextFill('lotteryResult','#fff');ctx.font=posterFontString('bold',24,'lotteryResult');ctx.fillText(lotteryResultText,540,prizeY+250,980);
-      if(extraText){ctx.fillStyle=posterTextFill('subtitle','#fff');ctx.font=posterFontString('bold',25,'subtitle');ctx.fillText(extraText.slice(0,100),540,prizeY+198,900);}
     }
-    if(imageTemplate){ctx.save();const pg=ctx.createLinearGradient(95,493,985,587);pg.addColorStop(0,'#b97808');pg.addColorStop(.2,'#fff0a0');pg.addColorStop(.5,'#e7a900');pg.addColorStop(.8,'#fff0a0');pg.addColorStop(1,'#b97808');ctx.fillStyle=pg;ctx.fillRect(75,480,930,120);ctx.fillStyle='#050505';ctx.fillRect(55,590,970,205);ctx.restore();ctx.textAlign='center';ctx.fillStyle=posterTextFill('prizeLabel',posterTextColor);ctx.font=posterFontString('900',48,'prizeLabel');ctx.fillText(prizeLabel,350,554,420);ctx.fillStyle=posterTextFill('prize',posterTextColor);ctx.font=posterFontString('900',48,'prize');ctx.fillText(prizeText,665,554,560);ctx.fillStyle=posterTextFill('priceLabel',posterTextColor);ctx.font=posterFontString('900',30,'priceLabel');ctx.fillText(priceLabel,540,645,940);ctx.fillStyle=posterTextFill('price',posterTextColor);ctx.font=posterFontString('900',39,'price');ctx.fillText(priceText,540,680,940);ctx.fillStyle=posterTextFill('drawLabel',posterTextColor);ctx.font=posterFontString('900',30,'drawLabel');ctx.fillText(drawLabel,540,720,940);ctx.fillStyle=posterTextFill('drawInfo',posterTextColor);ctx.font=posterFontString('900',37,'drawInfo');ctx.fillText(drawText,540,755,940);ctx.fillStyle=posterTextFill('subtitle',posterTextColor);ctx.font=posterFontString('bold',30,'subtitle');ctx.fillText(extraText||'¡Participa y gana!',540,415,940);ctx.fillStyle=posterTextFill('lotteryResult',posterTextColor);ctx.font=posterFontString('bold',30,'lotteryResult');ctx.fillText(lotteryResultText,540,790,940);ctx.fillStyle=posterTextFill('lotteryResult',posterTextColor);ctx.font=posterFontString('bold',30,'lotteryResult');ctx.fillText(lotteryResultText,540,765,940);}
-    const gridTitleY=y0-30;if(!imageTemplate){ctx.fillStyle='#fff';ctx.font='900 31px system-ui';ctx.fillText('ESCOGE TU NÚMERO',540,gridTitleY);}
+    if(imageTemplate){ctx.save();const pg=ctx.createLinearGradient(95,493,985,587);pg.addColorStop(0,'#b97808');pg.addColorStop(.2,'#fff0a0');pg.addColorStop(.5,'#e7a900');pg.addColorStop(.8,'#fff0a0');pg.addColorStop(1,'#b97808');ctx.fillStyle=pg;ctx.fillRect(75,480,930,120);ctx.fillStyle='#050505';ctx.fillRect(55,590,970,205);ctx.restore();ctx.textAlign='center';ctx.fillStyle=posterTextFill('prizeLabel',posterTextColor);ctx.font=posterFontString('900',48,'prizeLabel');ctx.fillText(prizeLabel,350,554,420);ctx.fillStyle=posterTextFill('prize',posterTextColor);ctx.font=posterFontString('900',48,'prize');drawPrizeText(prizeText,665,554,560);ctx.fillStyle=posterTextFill('priceLabel',posterTextColor);ctx.font=posterFontString('900',30,'priceLabel');ctx.fillText(priceLabel,540,645,940);ctx.fillStyle=posterTextFill('price',posterTextColor);ctx.font=posterFontString('900',39,'price');ctx.fillText(priceText,540,680,940);ctx.fillStyle=posterTextFill('drawLabel',posterTextColor);ctx.font=posterFontString('900',30,'drawLabel');ctx.fillText(drawLabel,540,720,940);ctx.fillStyle=posterTextFill('drawInfo',posterTextColor);ctx.font=posterFontString('900',37,'drawInfo');ctx.fillText(drawText,540,755,940);ctx.fillStyle=posterTextFill('lotteryResult',posterTextColor);ctx.font=posterFontString('bold',30,'lotteryResult');ctx.fillText(lotteryResultText,540,790,940);ctx.fillStyle=posterTextFill('lotteryResult',posterTextColor);ctx.font=posterFontString('bold',30,'lotteryResult');ctx.fillText(lotteryResultText,540,765,940);}
+    const gridTitleY=y0-30;if(!imageTemplate){ctx.fillStyle=posterTextFill('gridTitle','#fff');ctx.font=posterFontString('900',31,'gridTitle');ctx.fillText('ESCOGE TU NÚMERO',540,gridTitleY);}
     const x0=imageTemplate?40:(1080-(cols*cw+(cols-1)*g))/2,gridY=imageTemplate?810:y0,gridW=imageTemplate?94:cw,gridH=imageTemplate?76:ch,gridGap=imageTemplate?6.5:g,manual=new Set((config.posterUnavailableNumbers||[]).map(Number)),assigned=new Set(Object.keys(data).filter(n=>data[n]&&VALID_STATUSES.has(data[n].status)).map(Number)),all=new Set([...manual,...assigned]);
     for(let i=0;i<total;i++){const x=x0+(i%cols)*(gridW+gridGap),y=gridY+Math.floor(i/cols)*(gridH+gridGap),off=all.has(i);if(imageTemplate){ctx.fillStyle='#050505';ctx.fillRect(x,y,gridW,gridH);}else{ctx.save();ctx.shadowColor=off?'#65000055':'#0005';ctx.shadowBlur=off?4:9;ctx.fillStyle=(referenceGold)?'#080808':(off?'#d71920':'#ffffff');ctx.beginPath();ctx.roundRect(x,y,gridW,gridH,referenceGold?3:9);ctx.fill();ctx.restore();ctx.strokeStyle=referenceGold?c3:(off?'#ff7777':'#d8e2ef');ctx.lineWidth=referenceGold?4:2;ctx.stroke();}ctx.fillStyle=(referenceGold||imageTemplate)?'#ffffff':(off?'#ffffff':'#10213d');ctx.font=posterFontString('900',imageTemplate?39:(referenceGold?39:25));ctx.fillText(formatNum(i),x+gridW/2,y+(imageTemplate?51:(referenceGold?51:35)));if((referenceGold||imageTemplate)&&off){ctx.save();ctx.strokeStyle='#f01818';ctx.lineWidth=imageTemplate?9:(referenceGold?10:8);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+18,y+10);ctx.lineTo(x+gridW-18,y+gridH-10);ctx.moveTo(x+gridW-18,y+10);ctx.lineTo(x+18,y+gridH-10);ctx.stroke();ctx.restore();}posterRects.push({number:i,x,y,w:gridW,h:gridH,assigned:assigned.has(i)});}
     const py=y0+gh+35,payY=referenceGold?py+175:py;if(imageTemplate){}else if(referenceGold){ctx.fillStyle='#ffd21f';ctx.font='italic bold 82px Georgia';ctx.shadowColor='#b87800';ctx.shadowBlur=12;ctx.fillText('¡Buena Suerte!',540,py+105);ctx.shadowBlur=0;ctx.save();ctx.strokeStyle='#e9ad16';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(220,py+140);ctx.quadraticCurveTo(540,py+195,860,py+140);ctx.stroke();ctx.restore();}if(!imageTemplate){ctx.save();ctx.shadowColor='#0009';ctx.shadowBlur=18;ctx.fillStyle=c1;ctx.beginPath();ctx.roundRect(45,payY,990,ph,24);ctx.fill();ctx.restore();ctx.strokeStyle=c3;ctx.lineWidth=4;ctx.stroke();}
@@ -1631,10 +1925,83 @@ async function initRaffleApp(USER_SCOPE) {
       if(pays.length<=4){pays.forEach((v,i)=>{const k=posterPaymentStyleKey(i);ctx.fillStyle=posterTextFill(k,posterTextFill('payments',posterTextColor));ctx.font=posterFontString('bold',24,k);ctx.fillText(v.slice(0,76),540,boxY+105+i*34,870);});}
       else{pays.forEach((v,i)=>{const col=i<4?0:1,row=i%4,x=col===0?300:780,k=posterPaymentStyleKey(i);ctx.fillStyle=posterTextFill(k,posterTextFill('payments',posterTextColor));ctx.font=posterFontString('bold',24,k);ctx.fillText(v.slice(0,43),x,boxY+105+row*34,420);});}
     }
+    {const subtitleDrawText=extraText||'¡Participa y Gana!';const subtitleAnchorKey=CFG_KEY+'_poster_payment_overlay_anchor_v2';if(!localStorage.getItem(subtitleAnchorKey)){posterTextOffsets.subtitle={x:0,y:0};savePosterTextOffsets();try{localStorage.setItem(subtitleAnchorKey,'1');}catch(e){}}const subtitleOffset=posterTextOffsets.subtitle||{x:0,y:0},subtitleX=540+(Number(subtitleOffset.x)||0),subtitleY=(imageTemplate?1845:(payY+ph-100))+(Number(subtitleOffset.y)||0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=posterFontString('bold',34,'subtitle');ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#080808';ctx.strokeText(subtitleDrawText,subtitleX,subtitleY,900);ctx.fillStyle=posterTextFill('subtitle','#ffe16b');ctx.shadowColor='#000000';ctx.shadowBlur=7;ctx.fillText(subtitleDrawText,subtitleX,subtitleY,900);const subtitleMetrics=ctx.measureText(subtitleDrawText),subtitleScale=Math.min(1,900/Math.max(1,subtitleMetrics.width)),subtitleWidth=subtitleMetrics.width*subtitleScale,subtitleHeight=50;posterTextRects.push({key:'subtitle',x:subtitleX-subtitleWidth/2-12,y:subtitleY-subtitleHeight+5,w:subtitleWidth+24,h:subtitleHeight+16});ctx.restore();}
+    if(posterTemplateTextActiveKey){const selected=posterTextRects.find(box=>box.key===posterTemplateTextActiveKey);if(selected){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle='#19a7ff';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.shadowColor='#ffffff';ctx.shadowBlur=5;ctx.strokeRect(selected.x,selected.y,selected.w,selected.h);ctx.setLineDash([]);const hs=12;ctx.fillStyle='#19a7ff';for(const [hx,hy] of [[selected.x,selected.y],[selected.x+selected.w,selected.y],[selected.x,selected.y+selected.h],[selected.x+selected.w,selected.y+selected.h]])ctx.fillRect(hx-hs/2,hy-hs/2,hs,hs);ctx.restore();}}
     $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Blanco: disponible. Rojo: no disponible.';
   }
   function savePosterConfig(){config.paymentMethods=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);try{localStorage.setItem(CFG_KEY,JSON.stringify(config));}catch(e){}queueCloudSave();}
-  function openPoster(){$('posterPayments').value=(config.paymentMethods||[]).join('\n');$('posterTitle').value=posterTextValue('title',config.title||'GRAN RIFA');$('posterPrizeLabel').value=posterTextValue('prizeLabel','PREMIO:');$('posterPrize').value=posterTextValue('prize',getPrizesSummary());$('posterPriceLabel').value=posterTextValue('priceLabel','VALOR DE LA BOLETA:');$('posterPrice').value=posterTextValue('price',money(getPrice())+' por número');$('posterDrawLabel').value=posterTextValue('drawLabel','SORTEO:');$('posterDrawInfo').value=posterTextValue('drawInfo',(config.lottery?config.lottery+'  ·  ':'')+(config.drawDate||'Por definir'));$('posterSubtitle').value=posterTextValue('subtitle','');$('posterLotteryResult').value=posterTextValue('lotteryResult',config.lottery?'Resultado con la '+config.lottery:'Resultado con la Lotería de Boyacá');$('posterStyleTarget').value=posterStyleTarget;loadPosterTypographyControls();$('posterCustomColor').value=posterCustomHex;$('posterImageScale').value=String(posterImageScale);$('posterImageScaleValue').textContent=posterImageScale+'%';$('posterOverlay').classList.add('open');if(posterImageData&&!posterImageObject)loadPosterImage();else drawPoster();}
+  async function refreshPosterCanvaAiAccess(){
+    const button=$('posterCanvaAiBtn'),status=$('posterCanvaAiStatus');
+    if(!button||!status)return;
+    button.disabled=true;
+    status.textContent='Comprobando si tu cuenta de Canva permite generar imágenes…';
+    try{
+      const client=window.controlRifasSupabase;
+      if(!client)throw new Error('Inicia sesión en Control de Rifas.');
+      const {data,error}=await client.auth.getSession();
+      if(error||!data.session)throw new Error('Inicia sesión nuevamente.');
+      const response=await fetch('/api/canva/capabilities',{headers:{Authorization:'Bearer '+data.session.access_token},cache:'no-store'});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'No se pudo consultar Canva.');
+      if(!result.connected)throw new Error('Conecta tu cuenta de Canva en Cuenta y administración.');
+      if(!result.features||!result.features.imageGeneration){
+        status.textContent='La generación de imágenes con IA no está habilitada para esta cuenta. Puedes usar las plantillas y el editor incluidos gratis.';
+        return;
+      }
+      button.disabled=false;
+      status.textContent='IA de Canva disponible para esta cuenta. La imagen generada se añadirá al afiche y se guardará en tus archivos de Canva.';
+    }catch(error){status.textContent=error.message||'No se pudo comprobar Canva.';}
+  }
+  async function generatePosterCanvaImage(){
+    const button=$('posterCanvaAiBtn'),status=$('posterCanvaAiStatus');
+    if(!button||button.disabled)return;
+    const prompt=$('posterCanvaAiPrompt').value.trim();
+    if(!prompt){status.textContent='Describe la imagen que quieres generar.';return;}
+    button.disabled=true;
+    try{
+      const client=window.controlRifasSupabase;
+      const {data,error}=await client.auth.getSession();
+      if(error||!data.session)throw new Error('Tu sesión expiró. Inicia sesión nuevamente.');
+      const headers={Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'};
+      status.textContent='Enviando la solicitud a Canva…';
+      const createController=new AbortController();
+      const createTimeout=setTimeout(()=>createController.abort(),45000);
+      let createResponse;
+      try {
+        createResponse=await fetch('/api/canva/image-generation',{method:'POST',headers,body:JSON.stringify({action:'create',prompt:'Crea únicamente una ilustración vertical para servir como imagen decorativa de un afiche de rifa. No incluyas texto, letras, números, precios, marcas de agua ni logotipos. Dirección visual: '+prompt}),cache:'no-store',signal:createController.signal});
+      } catch(fetchError) {
+        if(fetchError&&fetchError.name==='AbortError') throw new Error('El servidor de Control de Rifas tardó más de 45 segundos en responder a Canva. La solicitud quedó sin respuesta; no vuelvas a pulsar varias veces.');
+        throw new Error('No se pudo comunicar con el servidor de generación: '+(fetchError.message||'error de red'));
+      } finally { clearTimeout(createTimeout); }
+      let created;
+      try { created=await createResponse.json(); }
+      catch { throw new Error('El servidor respondió, pero no envió una respuesta válida.'); }
+      if(!createResponse.ok)throw new Error(created.error||'Canva no pudo iniciar la generación.');
+      const jobId=created.jobId;
+      if(!jobId)throw new Error('Canva no devolvió el trabajo de generación.');
+      let finished=null;
+      for(let attempt=0;attempt<30;attempt++){
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        status.textContent='Canva está creando tu imagen… ('+(attempt+1)+'/30)';
+        const poll=await fetch('/api/canva/image-generation',{method:'POST',headers,body:JSON.stringify({action:'status',jobId}),cache:'no-store'});
+        const result=await poll.json();
+        if(!poll.ok)throw new Error(result.error||'No se pudo consultar la generación.');
+        if(result.status==='success'){finished=result;break;}
+        if(result.status==='failed')throw new Error(result.error||'Canva no pudo generar la imagen.');
+      }
+      if(!finished)throw new Error('La generación está tardando más de lo esperado. Abre Canva más tarde; no se inició otra generación.');
+      posterImageData=finished.dataUrl;
+      posterImageObject=null;
+      posterImageScale=100;
+      $('posterImageScale').value='100';
+      $('posterImageScaleValue').textContent='100%';
+      savePosterImage();
+      loadPosterImage();
+      status.textContent='Imagen creada y guardada en tus archivos de Canva. Ya está añadida al afiche; puedes ajustar su tamaño o quitarla.'+(Number.isInteger(created.remaining)?' Te quedan '+created.remaining+' de 3 generaciones de hoy.':'');
+    }catch(error){status.textContent=error.message||'No se pudo generar la imagen.';}
+    finally{button.disabled=false;}
+  }
+  function openPoster(){$('posterPayments').value=(config.paymentMethods||[]).join('\n');$('posterTitle').value=posterTextValue('title',config.title||'GRAN RIFA');$('posterPrizeLabel').value=posterTextValue('prizeLabel','PREMIO:');$('posterPrize').value=posterTextValue('prize',getPrizesSummary());$('posterPriceLabel').value=posterTextValue('priceLabel','VALOR DE LA BOLETA:');$('posterPrice').value=posterTextValue('price',money(getPrice())+' por número');$('posterDrawLabel').value=posterTextValue('drawLabel','SORTEO:');$('posterDrawInfo').value=posterTextValue('drawInfo',(config.lottery?config.lottery+'  ·  ':'')+(config.drawDate||'Por definir'));$('posterSubtitle').value=posterTextValue('subtitle','');$('posterLotteryResult').value=posterTextValue('lotteryResult',config.lottery?'Resultado con la '+config.lottery:'Resultado con la Lotería de Boyacá');$('posterStyleTarget').value=posterStyleTarget;loadPosterTypographyControls();$('posterCustomColor').value=posterCustomHex;if(!$('posterCanvaAiPrompt').value.trim())$('posterCanvaAiPrompt').value='Ilustración vertical elegante y llamativa inspirada en '+(config.title||'una gran rifa')+' y en '+getPrizesSummary()+'. Paleta '+(selectedPosterStyle||'negro y dorado')+'. Composición 2:3 con espacio visual para textos superpuestos, sin letras, números ni logotipos.';$('posterImageScale').value=String(posterImageScale);$('posterImageScaleValue').textContent=posterImageScale+'%';$('posterOverlay').classList.add('open');if(posterImageData&&!posterImageObject)loadPosterImage();else drawPoster();refreshPosterCanvaAiAccess();}
   function closePoster(){$('posterOverlay').classList.remove('open');}
   $('posterFreeModeBtn').addEventListener('click',()=>setPosterFreeMode(true));$('posterTemplateModeBtn').addEventListener('click',()=>setPosterFreeMode(false));
   $('posterAddText').addEventListener('click',()=>addPosterFreeElement('text'));$('posterAddGrid').addEventListener('click',()=>addPosterFreeElement('grid'));$('posterAddOrnament').addEventListener('click',()=>addPosterFreeElement('ornament'));
@@ -1645,15 +2012,19 @@ async function initRaffleApp(USER_SCOPE) {
   $('posterFreeFont').addEventListener('change',e=>{const el=posterFreeElements[posterFreeSelected];if(el){el.font=e.target.value;savePosterFree();drawPoster();}});
   $('posterDeleteElement').addEventListener('click',()=>{if(posterFreeSelected>=0){posterFreeElements.splice(posterFreeSelected,1);posterFreeSelected=-1;savePosterFree();drawPoster();}});
   $('posterClearFree').addEventListener('click',()=>{if(confirm('¿Vaciar todo el lienzo?')){posterFreeElements=[];posterFreeSelected=-1;savePosterFree();drawPoster();}});
-  posterCanvas.addEventListener('pointerdown',e=>{if(!posterFreeMode)return;const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height;let hit=-1;for(let i=posterFreeElements.length-1;i>=0;i--){const el=posterFreeElements[i],w=el.type==='grid'?(el.width||900):el.type==='image'?(el.width||420):Math.max(120,(el.size||48)*Math.max(2,(el.text||'✦').length*.6)),h=el.type==='grid'?Math.ceil(getTotalNumbers()/10)*58:el.type==='image'?(el.height||420):Math.max(70,(el.size||48)*1.5);if(x>=el.x-w/2&&x<=el.x+w/2&&y>=el.y-h/2&&y<=el.y+h/2){hit=i;break;}}posterFreeSelected=hit;if(hit>=0){const el=posterFreeElements[hit];posterFreeDrag={dx:x-el.x,dy:y-el.y};loadPosterFreeControls();}else posterFreeDrag=null;drawPoster();});
-  posterCanvas.addEventListener('pointermove',e=>{if(!posterFreeMode||!posterFreeDrag)return;const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,el=posterFreeElements[posterFreeSelected];if(el){el.x=Math.max(0,Math.min(1080,x-posterFreeDrag.dx));el.y=Math.max(0,Math.min(1350,y-posterFreeDrag.dy));drawPoster();}});
-  posterCanvas.addEventListener('pointerup',()=>{if(posterFreeDrag){posterFreeDrag=null;savePosterFree();}});posterCanvas.addEventListener('pointercancel',()=>{posterFreeDrag=null;});
+  let posterTemplateTextActiveKey=null,posterTemplateSuppressClick=false,posterTemplateDrag=null;
+  posterCanvas.addEventListener('pointerdown',e=>{if(posterFreeMode)return;const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,boxes=[...posterTextRects].reverse();let box=boxes.find(b=>x>=b.x-14&&x<=b.x+b.w+14&&y>=b.y-14&&y<=b.y+b.h+14);if(!box&&boxes.length){let best=null,bestD=Infinity;for(const b of boxes){const cx=Math.max(b.x,Math.min(x,b.x+b.w)),cy=Math.max(b.y,Math.min(y,b.y+b.h)),d=Math.hypot(x-cx,y-cy);if(d<bestD){bestD=d;best=b;}}if(bestD<=90)box=best;}if(box){posterTemplateTextActiveKey=box.key;posterStyleTarget=box.key;$('posterStyleTarget').value=box.key;loadPosterTypographyControls();const off=posterTextOffsets[box.key]||{x:0,y:0};posterTemplateDrag={key:box.key,startX:x,startY:y,baseX:Number(off.x)||0,baseY:Number(off.y)||0,moved:false};posterCanvas.setPointerCapture?.(e.pointerId);posterCanvas.style.cursor='grabbing';$('posterStatus').textContent='Moviendo: '+$('posterStyleTarget').selectedOptions[0].text+'.';}else{$('posterStatus').textContent='No se detectó texto en ese punto ('+posterTextRects.length+' textos detectados). Prueba sobre las letras.';}});
+  $('posterCenterText').addEventListener('click',()=>{const key=$('posterStyleTarget').value;if(!key)return;posterTextOffsets[key]={x:0,y:0};posterTemplateTextActiveKey=key;savePosterTextOffsets();drawPoster();$('posterStatus').textContent='Texto centrado. Los demás elementos permanecen fijos.';});
+  document.querySelectorAll('[data-poster-move]').forEach(btn=>btn.addEventListener('click',()=>{const key=$('posterStyleTarget').value;if(!key)return;const step=10,off=posterTextOffsets[key]||{x:0,y:0},dir=btn.dataset.posterMove;posterTextOffsets[key]={x:(Number(off.x)||0)+(dir==='left'?-step:dir==='right'?step:0),y:(Number(off.y)||0)+(dir==='up'?-step:dir==='down'?step:0)};posterTemplateTextActiveKey=key;savePosterTextOffsets();drawPoster();$('posterStatus').textContent='Se movió únicamente: '+$('posterStyleTarget').selectedOptions[0].text+'.';}));
+  posterCanvas.addEventListener('pointermove',e=>{if(!posterFreeMode&&posterTemplateDrag){const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,d=posterTemplateDrag;posterTextOffsets[d.key]={x:d.baseX+x-d.startX,y:d.baseY+y-d.startY};d.moved=true;drawPoster();return;}if(posterFreeMode&&posterFreeDrag){const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,el=posterFreeElements[posterFreeSelected];if(el){el.x=Math.max(0,Math.min(1080,x-posterFreeDrag.dx));el.y=Math.max(0,Math.min(posterCanvas.height,y-posterFreeDrag.dy));drawPoster();}}});
+  const finishPosterDrag=()=>{if(posterTemplateDrag){posterTemplateDrag=null;posterCanvas.style.cursor='crosshair';savePosterTextOffsets();$('posterStatus').textContent='Posición guardada. Solo se movió ese texto.';}if(posterFreeDrag){posterFreeDrag=null;savePosterFree();}};posterCanvas.addEventListener('pointerup',finishPosterDrag);posterCanvas.addEventListener('pointercancel',finishPosterDrag);
     $('posterFab').addEventListener('click',openPoster);$('closePosterBtn').addEventListener('click',closePoster);$('posterOverlay').addEventListener('click',e=>{if(e.target===$('posterOverlay'))closePoster();});
   renderPosterGallery();$('posterGallery').addEventListener('click',e=>{const btn=e.target.closest('[data-poster-style]');if(!btn)return;selectedPosterStyle=btn.dataset.posterStyle;posterCustomHue=null;try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:null,textColor:posterTextColor}));}catch(e){}renderPosterGallery();drawPoster();});$('posterCustomColor').addEventListener('input',savePosterCustomColor);['posterTitle','posterPrizeLabel','posterPrize','posterPriceLabel','posterPrice','posterDrawLabel','posterDrawInfo','posterSubtitle','posterLotteryResult'].forEach(id=>$(id).addEventListener('input',savePosterText));$('posterStyleTarget').addEventListener('change',()=>{posterStyleTarget=$('posterStyleTarget').value;loadPosterTypographyControls();});$('posterFont').addEventListener('change',savePosterTypography);$('posterFontSize').addEventListener('input',savePosterTypography);$('posterTextColor').addEventListener('input',savePosterTypography);
+  $('posterCanvaAiBtn').addEventListener('click',generatePosterCanvaImage);
   $('posterImageInput').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)){e.target.value='';$('posterStatus').textContent='Selecciona una imagen PNG, JPG o WEBP.';return;}if(file.size>8*1024*1024){e.target.value='';$('posterStatus').textContent='La imagen debe pesar menos de 8 MB.';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);posterImageData=c.toDataURL('image/jpeg',.86);posterImageObject=null;savePosterImage();loadPosterImage();};img.src=reader.result;};reader.readAsDataURL(file);});
   $('posterImageScale').addEventListener('input',()=>{posterImageScale=Number($('posterImageScale').value);$('posterImageScaleValue').textContent=posterImageScale+'%';savePosterImage();drawPoster();});
   $('removePosterImageBtn').addEventListener('click',()=>{posterImageData='';posterImageObject=null;$('posterImageInput').value='';savePosterImage();drawPoster();$('posterStatus').textContent='Imagen quitada del afiche.';});$('posterPayments').addEventListener('input',()=>{savePosterConfig();drawPoster();});$('refreshPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();});
-  posterCanvas.addEventListener('click',e=>{const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,textHit=[...posterTextRects].reverse().find(v=>x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h);if(textHit){posterStyleTarget=textHit.key;$('posterStyleTarget').value=textHit.key;loadPosterTypographyControls();const fieldByKey={title:'posterTitle',prizeLabel:'posterPrizeLabel',prize:'posterPrize',priceLabel:'posterPriceLabel',price:'posterPrice',drawLabel:'posterDrawLabel',drawInfo:'posterDrawInfo',subtitle:'posterSubtitle',lotteryResult:'posterLotteryResult'};const field=fieldByKey[textHit.key];if(field){$(field).scrollIntoView({behavior:'smooth',block:'center'});$(field).focus({preventScroll:true});}else if(textHit.key.startsWith('payment_')){$('posterPayments').scrollIntoView({behavior:'smooth',block:'center'});$('posterPayments').focus({preventScroll:true});} $('posterStatus').textContent='Texto seleccionado: '+$('posterStyleTarget').selectedOptions[0].text+'. Ahora puedes editarlo y cambiar fuente, tamaño y color.';return;}const hit=posterRects.find(v=>x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h);if(!hit)return;if(hit.assigned){$('posterStatus').textContent='Este número ya tiene una boleta asignada y se marca automáticamente.';return;}const marks=new Set((config.posterUnavailableNumbers||[]).map(Number));if(marks.has(hit.number))marks.delete(hit.number);else marks.add(hit.number);config.posterUnavailableNumbers=[...marks].sort((a,b)=>a-b);savePosterConfig();drawPoster();});
+  posterCanvas.addEventListener('click',e=>{if(posterTemplateSuppressClick){posterTemplateSuppressClick=false;e.preventDefault();e.stopPropagation();return;}const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,textHit=[...posterTextRects].reverse().find(v=>x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h);if(textHit){posterStyleTarget=textHit.key;$('posterStyleTarget').value=textHit.key;loadPosterTypographyControls();const fieldByKey={title:'posterTitle',prizeLabel:'posterPrizeLabel',prize:'posterPrize',priceLabel:'posterPriceLabel',price:'posterPrice',drawLabel:'posterDrawLabel',drawInfo:'posterDrawInfo',subtitle:'posterSubtitle',lotteryResult:'posterLotteryResult'};const field=fieldByKey[textHit.key];if(field){$(field).scrollIntoView({behavior:'smooth',block:'center'});$(field).focus({preventScroll:true});}else if(textHit.key.startsWith('payment_')){$('posterPayments').scrollIntoView({behavior:'smooth',block:'center'});$('posterPayments').focus({preventScroll:true});} $('posterStatus').textContent='Texto seleccionado: '+$('posterStyleTarget').selectedOptions[0].text+'. Ahora puedes editarlo y cambiar fuente, tamaño y color.';return;}const hit=posterRects.find(v=>x>=v.x&&x<=v.x+v.w&&y>=v.y&&y<=v.y+v.h);if(!hit)return;if(hit.assigned){$('posterStatus').textContent='Este número ya tiene una boleta asignada y se marca automáticamente.';return;}const marks=new Set((config.posterUnavailableNumbers||[]).map(Number));if(marks.has(hit.number))marks.delete(hit.number);else marks.add(hit.number);config.posterUnavailableNumbers=[...marks].sort((a,b)=>a-b);savePosterConfig();drawPoster();});
   $('clearPosterMarksBtn').addEventListener('click',()=>{if(!confirm('¿Quitar todas las marcas manuales? Las boletas asignadas seguirán marcadas.'))return;config.posterUnavailableNumbers=[];savePosterConfig();drawPoster();});
   $('downloadPosterBtn').addEventListener('click',()=>{savePosterConfig();drawPoster();posterCanvas.toBlob(blob=>{if(!blob){$('posterStatus').textContent='No se pudo generar la imagen. Prueba con menos números.';return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='afiche-rifa.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('posterStatus').textContent='Afiche descargado en PNG.';},'image/png');});
   $('sharePosterBtn').addEventListener('click',async()=>{savePosterConfig();drawPoster();try{const blob=await new Promise(resolve=>posterCanvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('No se pudo generar la imagen.');const file=new File([blob],'afiche-rifa.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:config.title||'Afiche de rifa'});else{$('downloadPosterBtn').click();$('posterStatus').textContent='Afiche descargado para compartirlo.';}}catch(err){if(err.name!=='AbortError')$('posterStatus').textContent='No se pudo compartir: '+(err.message||'error');}});
@@ -1835,13 +2206,73 @@ async function initRaffleApp(USER_SCOPE) {
 
   window.addEventListener('DOMContentLoaded', renderNumbers);
   await initStorage();
+
+  async function flushCurrentRaffle() {
+    clearTimeout(cloudSaveTimer);
+    if (!cloudReady || !cloudRaffleId) throw new Error('La rifa aún no terminó de sincronizarse.');
+    cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot);
+    await cloudSaveChain;
+    if (cloudSaveError) throw new Error(cloudSaveError);
+  }
+
+  const raffleSelect = $('raffleSelect');
+  if (raffleSelect) raffleSelect.addEventListener('change', async () => {
+    const nextId = raffleSelect.value;
+    if (!nextId || nextId === cloudRaffleId) return;
+    raffleSelect.disabled = true;
+    try {
+      await flushCurrentRaffle();
+      localStorage.setItem(ACTIVE_RAFFLE_KEY, nextId);
+      location.reload();
+    } catch (error) {
+      raffleSelect.disabled = false;
+      showToast('No se cambió de rifa porque no se pudo guardar la actual: ' + error.message, true);
+    }
+  });
+
+  const createRaffleBtn = $('createRaffleBtn');
+  if (createRaffleBtn) createRaffleBtn.addEventListener('click', async () => {
+    if (cloudRaffles.length >= 3) { showToast('Cada cuenta puede tener máximo 3 rifas.', true); return; }
+    createRaffleBtn.disabled = true;
+    try {
+      await flushCurrentRaffle();
+      const nextConfig = { ...DEFAULT_CONFIG, title: 'Rifa ' + (cloudRaffles.length + 1), prizes: [...DEFAULT_CONFIG.prizes] };
+      const created = await supabaseClient.from('raffles')
+        .insert({ owner_id: USER_SCOPE, title: nextConfig.title, config: nextConfig })
+        .select('id').single();
+      if (created.error) throw created.error;
+      localStorage.setItem(ACTIVE_RAFFLE_KEY, created.data.id);
+      location.reload();
+    } catch (error) {
+      createRaffleBtn.disabled = false;
+      showToast(error.message.includes('raffle_limit_reached') ? 'Ya alcanzaste el límite de 3 rifas.' : 'No se pudo crear la rifa: ' + error.message, true);
+    }
+  });
+
+  const deleteRaffleBtn = $('deleteRaffleBtn');
+  if (deleteRaffleBtn) deleteRaffleBtn.addEventListener('click', async () => {
+    if (cloudRaffles.length <= 1) { showToast('Debes conservar al menos una rifa en tu cuenta.', true); return; }
+    if (!window.confirm('¿Eliminar esta rifa y todas sus boletas? Esta acción no se puede deshacer.')) return;
+    deleteRaffleBtn.disabled = true;
+    try {
+      await flushCurrentRaffle();
+      const deleted = await supabaseClient.from('raffles').delete().eq('id', cloudRaffleId).eq('owner_id', USER_SCOPE);
+      if (deleted.error) throw deleted.error;
+      const nextRaffle = cloudRaffles.find(item => item.id !== cloudRaffleId);
+      localStorage.setItem(ACTIVE_RAFFLE_KEY, nextRaffle.id);
+      location.reload();
+    } catch (error) {
+      deleteRaffleBtn.disabled = false;
+      showToast('No se pudo eliminar la rifa: ' + error.message, true);
+    }
+  });
 }
 </script>
 <script>
 (() => {
   const menu = document.getElementById("appMenuSelect");
   if (!menu) return;
-  const views = ["buyersSection","recordsSection","backupSection","configSection","accountMenuSection"];
+  const views = ["buyersSection","recordsSection","backupSection","configSection"];
   menu.addEventListener("change", () => {
     const targetId = menu.value;
     if (!targetId) return;
@@ -1856,5 +2287,127 @@ async function initRaffleApp(USER_SCOPE) {
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
+
+<script>
+(() => {
+  const connectButton = document.getElementById("connectCanvaBtn");
+  const statusText = document.getElementById("canvaConnectionStatus");
+  if (!connectButton || !statusText) return;
+
+  async function currentSession() {
+    const client = window.controlRifasSupabase;
+    if (!client) throw new Error("Inicia sesión en Control de Rifas.");
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) throw new Error("Tu sesión no está activa. Vuelve a iniciar sesión.");
+    return data.session;
+  }
+
+  async function refreshCanvaCapabilities(session, connected) {
+    const capabilityText = document.getElementById("canvaCapabilitiesStatus");
+    if (!capabilityText) return;
+    if (!connected) {
+      capabilityText.textContent = "Conecta tu cuenta de Canva para consultar las funciones disponibles.";
+      return;
+    }
+    capabilityText.textContent = "Consultando las funciones disponibles en tu cuenta de Canva…";
+    try {
+      const response = await fetch("/api/canva/capabilities", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudieron consultar las funciones de Canva.");
+      if (data.reconnectRequired) {
+        capabilityText.textContent = data.error || "Vuelve a conectar Canva para consultar sus funciones.";
+        return;
+      }
+      if (!data.connected) {
+        capabilityText.textContent = "Conecta tu cuenta de Canva para consultar las funciones disponibles.";
+        return;
+      }
+      const available = [];
+      const unavailable = [];
+      const labels = [
+        ["autofill", "Autofill de diseños"],
+        ["brandTemplates", "Plantillas de marca"],
+        ["resize", "Redimensionar diseños"],
+        ["designGeneration", "Generación de diseños con IA"],
+        ["imageGeneration", "Generación de imágenes con IA"]
+      ];
+      for (const [key, label] of labels) (data.features && data.features[key] ? available : unavailable).push(label);
+      capabilityText.textContent = "Funciones detectadas en tu cuenta: " +
+        (available.length ? "Disponibles: " + available.join(", ") + ". " : "") +
+        (unavailable.length ? "No disponibles: " + unavailable.join(", ") + "." : "");
+    } catch (error) {
+      capabilityText.textContent = error.message || "No se pudieron consultar las funciones de Canva.";
+    }
+  }
+
+  async function refreshCanvaStatus() {
+    if (statusText.dataset.oauthDiagnostic === "true" && canvaResult !== "connected") return;
+    try {
+      const session = await currentSession();
+      const response = await fetch("/api/canva/status", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "No se pudo consultar Canva.");
+      statusText.textContent = data.connected
+        ? "Canva está conectado a esta cuenta de Control de Rifas."
+        : "Canva todavía no está conectado a esta cuenta.";
+      connectButton.textContent = data.connected ? "Volver a conectar Canva" : "Conectar mi Canva";
+      await refreshCanvaCapabilities(session, data.connected);
+    } catch (error) {
+      statusText.textContent = error.message || "No se pudo consultar la conexión de Canva.";
+    }
+  }
+
+  connectButton.addEventListener("click", async () => {
+    connectButton.disabled = true;
+    statusText.textContent = "Preparando conexión segura con Canva…";
+    try {
+      const session = await currentSession();
+      const response = await fetch("/api/canva/connect", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store",
+        credentials: "include"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.authorizationUrl) {
+        const detail = data.diagnostic ? "\nDominio configurado: " + data.diagnostic.dominioConfigurado + "\nDominio recibido: " + data.diagnostic.dominioRecibido : "";
+        throw new Error((data.error || "No se pudo iniciar la conexión con Canva.") + detail);
+      }
+      window.location.assign(data.authorizationUrl);
+    } catch (error) {
+      statusText.textContent = error.message || "No se pudo conectar con Canva.";
+      connectButton.disabled = false;
+    }
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const canvaResult = params.get("canva");
+  if (!canvaResult) window.addEventListener("controlrifas:authenticated", refreshCanvaStatus);
+  const canvaReason = params.get("canva_reason");
+  const canvaRedirectUri = params.get("canva_redirect_uri");
+  if (canvaResult) {
+    statusText.dataset.oauthDiagnostic = "true";
+    statusText.textContent = canvaResult === "connected"
+      ? "Tu cuenta de Canva se conectó correctamente."
+      : canvaResult === "denied"
+        ? "Cancelaste la autorización de Canva."
+        : "Canva rechazó la solicitud. Diagnóstico: " + (canvaReason || "sin_detalle") + (canvaRedirectUri ? ". Redirect URI enviada por el servidor: " + canvaRedirectUri : "") + ".";
+    params.delete("canva");
+    params.delete("canva_reason");
+    params.delete("canva_redirect_uri");
+    const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+    history.replaceState({}, "", cleanUrl);
+  }
+  if (window.controlRifasSupabase && !canvaResult) refreshCanvaStatus();
+  if (window.controlRifasSupabase && canvaResult === "connected") refreshCanvaStatus();
+})();
+</script>
+
 </body>
 </html>

@@ -1,47 +1,90 @@
 CONTROL DE RIFAS
+================
 
-Aplicación web instalable (PWA) para administrar una rifa por cuenta.
+Aplicación web instalable (PWA) para administrar hasta 3 rifas por cuenta.
 
-FUNCIONES ACTUALES
-- Registro e inicio de sesión con Supabase.
-- Una rifa principal por usuario.
-- Configuración de título, cantidad de números, precio, fechas, lotería y premios.
-- Cuadrícula de boletas con estados Disponible, Reservada, Pendiente y Pagada.
-- Indicadores de asignadas, pagadas, dinero recibido y disponibles.
-- Consulta y búsqueda de compradores y registros.
-- Mensajes de confirmación y recordatorio para copiar o abrir en WhatsApp.
-- Respaldo manual mediante código y restauración.
-- Copia local por cuenta y sincronización con Supabase.
-- Instalación como aplicación desde un navegador compatible.
+FUNCIONES
+- Registro, inicio de sesión y gestión de cuenta con Supabase.
+- Hasta 3 rifas independientes por usuario.
+- Configuración individual de cada rifa: título, cantidad de números, precio, fechas, lotería y premios.
+- Boletas disponibles, reservadas, pendientes y pagadas.
+- Indicadores de boletas asignadas/pagadas, dinero recibido y disponibles.
+- Búsqueda de compradores y consulta de registros.
+- Mensajes de confirmación y recordatorio para copiar o enviar por WhatsApp.
+- Afiche editable por rifa, con descarga y opciones para compartir.
+- Sincronización privada con Supabase.
+- Copia de seguridad privada en la nube y respaldo manual en texto.
+- Recuperación de rifas y boletas faltantes sin sobrescribir datos existentes.
+- Instalación como aplicación desde un navegador compatible con PWA.
 
-ARCHIVOS
-- index.html: aplicación.
-- manifest.webmanifest e icon.svg: identidad e instalación PWA.
-- sw.js: caché del shell y modo sin conexión.
-- MIGRACION_SUPABASE.sql: agrega la columna reminder a tickets si todavía no existe.
-- supabase/functions/admin-users: funciones administrativas invocadas por la aplicación.
+ARCHIVOS PRINCIPALES
+- index.html: aplicación web.
+- manifest.webmanifest e icon.svg: identidad e instalación.
+- sw.js: caché de la aplicación y respaldo de navegación sin conexión.
+- MIGRACION_SUPABASE.sql: columna reminder de tickets (si aún no existe).
+- supabase/functions/manual-backup/index.ts: crea la copia privada de la cuenta.
+- supabase/functions/restore-backup/index.ts: revisa y recupera rifas/boletas faltantes.
+- supabase/functions/admin-users/index.ts: operaciones de cuenta y eliminación con archivo privado de recuperación de 30 días.
+- supabase/functions/daily-backup/index.ts: copia diaria y eliminación de archivos de recuperación vencidos.
+- supabase/restore-backup-permissions.sql: permisos mínimos para las Edge Functions.
 
-CONFIGURACIÓN Y PUBLICACIÓN
-1. Publica la rama principal (main) en Cloudflare Pages.
-2. Configura en Supabase Authentication > URL Configuration la URL pública del sitio y sus Redirect URLs.
-3. La aplicación utiliza una clave publishable pública en el navegador. Nunca pongas una clave secret o service_role en index.html.
-4. Mantén activas las políticas RLS de Supabase para que cada usuario solo pueda consultar y modificar sus propios datos.
-5. La función Edge admin-users debe estar desplegada y configurada en Supabase para que funcionen las operaciones administrativas y la eliminación de cuenta.
+PUBLICACIÓN DE ESTA VERSIÓN
+- Repositorio: cristian1382010-netizen/control-de-rifas.
+- Rama de trabajo autorizada: feat/canva-oauth-isolated.
+- Publicar esta rama únicamente en el entorno de prueba asociado a esa rama de Cloudflare Pages.
+- No publicar estos cambios en la rama principal ni en producción sin autorización expresa.
+- La publicación de Cloudflare Pages no despliega automáticamente las Edge Functions de Supabase.
+- Las Edge Functions de Supabase comparten el proyecto con producción; cualquier despliegue afecta preview y producción.
+- Estado verificado el 17-12-2026: admin-users ACTIVE v8; daily-backup v5; manual-backup v4; restore-backup v2. No asumir que la publicación de Pages actualiza estas funciones.
+
+SUPABASE
+1. Mantener configurada la URL del sitio de prueba y sus Redirect URLs en Authentication > URL Configuration.
+2. La clave publishable puede estar en el navegador. Nunca incluir claves secret o service_role en index.html.
+3. Mantener RLS habilitado y las políticas por propietario.
+4. Las Edge Functions usan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY como secretos del entorno de Supabase. No exponerlos al navegador.
+5. manual-backup, restore-backup y admin-users tienen verify_jwt=false y validan manualmente el Bearer token con Supabase Auth dentro del código. No cambiar esta opción sin adaptar y probar la validación interna.
+6. Ejecutar supabase/restore-backup-permissions.sql en el Editor SQL de Supabase para conceder a service_role los permisos SELECT e INSERT necesarios. No concede DELETE ni UPDATE.
+7. admin-users debe estar desplegada para las operaciones de cuenta; versión verificada: v8. daily-backup debe estar desplegada para ejecutar la purga diaria; versión verificada: v5. manual-backup v4 y restore-backup v2.
+8. El Cron existente debe mantenerse activo.
+9. Las funciones Edge son compartidas por preview y producción; desplegar una actualización afecta ambos entornos.
+
+CANVA OAUTH (CLOUDFLARE PAGES)
+- Estado Preview confirmado por el usuario el 17-12-2026: secretos/variables de Canva y Supabase configurados y conexión OAuth con Canva realizada. No volver a solicitar ni repetir esta configuración. Production permanece fuera de alcance.
+- CANVA_REDIRECT_URI debe coincidir exactamente con la URL registrada en la aplicación de Canva y con el dominio donde se ejecuta el flujo, por ejemplo https://feat-canva-oauth-isolated.control-de-rifas.pages.dev/api/canva/callback.
+- CANVA_OAUTH_STATE_SECRET debe ser aleatorio y privado. CANVA_TOKEN_ENCRYPTION_KEY debe ser Base64 de exactamente 32 bytes aleatorios. No reutilizar ni publicar estos valores.
+- En el portal de desarrolladores de Canva se debe habilitar OAuth y registrar el redirect URI exacto, con los permisos requeridos por la integración.
+- La tabla user_canva_connections debe existir mediante la migración 202612140001_user_canva_connections.sql; sus tokens cifrados son accesibles solo desde servidor.
+- Estado de pruebas: conexión OAuth confirmada en Preview y consulta de capacidades integrada. Pendiente validar aislamiento entre dos cuentas distintas y ciclo de renovación/desconexión. La generación real de imágenes no se considera probada en esta revisión; no ejecutarla sin autorización porque consume cuota.
 
 BASE DE DATOS
-La migración MIGRACION_SUPABASE.sql añade la columna reminder de forma idempotente (ADD COLUMN IF NOT EXISTS). Si ya ejecutaste la migración y la columna existe, no necesitas volver a ejecutarla. No borra ni importa boletas.
+MIGRACION_SUPABASE.sql agrega reminder con ADD COLUMN IF NOT EXISTS. Si la columna ya existe, no es necesario repetirla.
+Las migraciones de recuperación deben estar en este orden: 202612150001_restore_admin_role.sql, 202612150002_account_recovery_30_days.sql y 202612150003_recovery_choice_and_three_raffles.sql. La primera restaura el rol autorizado, la segunda crea los archivos privados y las funciones de guardar/restaurar, y la tercera agrega la decisión de recuperar o empezar desde cero y el límite de 3 rifas. Si ya están aplicadas en Supabase, no volver a ejecutarlas.
 
-RESPALDOS
-La sincronización en la nube no sustituye un respaldo independiente. Antes de restaurar un código, conserva una copia del estado actual. La restauración combina los registros del respaldo con los existentes y puede reemplazar datos del mismo número.
+COPIAS Y RESTAURACIÓN
+- La copia en la nube es privada y se guarda por identificador de usuario.
+- El respaldo incluye todas las rifas de la cuenta y sus boletas.
+- La revisión previa informa cuántas rifas y boletas se recuperarían.
+- La recuperación tras eliminar la cuenta usa un archivo privado en PostgreSQL asociado al correo verificado y vence a los 30 días.
+- Al volver a registrarse con el mismo correo verificado, la aplicación consulta si hay datos recuperables y permite restaurarlos o empezar desde cero.
+- La restauración de recuperación es transaccional y de un solo uso; no sobrescribe datos de una cuenta que ya tenga rifas.
+- La purga diaria elimina únicamente archivos de recuperación cuyo plazo ya venció.
+- La restauración de copias de seguridad ordinarias crea solo rifas ausentes y agrega solo boletas ausentes.
+- Si una rifa ya existe, se conserva su configuración actual.
+- Las boletas existentes nunca se reemplazan ni se eliminan.
+- El máximo permitido por cuenta es de 3 rifas.
+- Conserva también un respaldo manual en un lugar privado. El código de texto no está cifrado.
 
-ALCANCE ACTUAL
-La aplicación administra una rifa principal por cuenta. La administración de varias rifas por usuario y la creación de afiches con IA no forman parte de esta versión.
+SEGURIDAD
+- No compartir claves secretas ni service_role.
+- No desactivar RLS.
+- La Edge Function determina el propietario desde una sesión Supabase validada; el cliente no puede elegir el propietario.
+- Los datos de cada usuario deben permanecer aislados.
+- La eliminación de cuenta es irreversible para los datos activos asociados. Guardar un respaldo antes de solicitarla.
 
-SEGURIDAD Y PRIVACIDAD
-- No compartas claves secretas ni service_role.
-- RLS debe permanecer habilitado y con políticas por propietario.
-- Los nombres, teléfonos y notas se muestran como texto; no se interpretan como HTML.
-- La eliminación de una cuenta es irreversible y elimina los datos asociados en la nube. Utilízala solo después de guardar un respaldo.
+INSTALACIÓN EN ANDROID
+1. Abrir la URL publicada en Chrome.
+2. Abrir el menú de Chrome y elegir Instalar aplicación o Añadir a pantalla de inicio (el texto puede variar).
+3. Confirmar la instalación. La aplicación aparecerá como Control de Rifas.
 
-PRUEBAS
-Antes de usar una publicación nueva, verifica inicio de sesión, carga de la rifa, estados de boletas, sincronización, indicadores y restauración con un respaldo de prueba. No pruebes la eliminación de cuenta con una cuenta que contenga datos que quieras conservar.
+VERIFICACIÓN ANTES DE PRODUCCIÓN
+Comprobar registro e inicio de sesión, separación de cuentas, creación/cambio de las 3 rifas, persistencia de configuración y boletas, sincronización, copia manual, revisión/restauración y funcionamiento PWA. Probar restauración únicamente con una copia controlada o una cuenta de prueba. Nunca usar la eliminación de cuenta como prueba con datos que se quieran conservar.

@@ -53,6 +53,11 @@ Deno.serve(async (req: Request) => {
   });
 
   try {
+    // Purge account-recovery archives only after their 30-day retention window.
+    const { error: purgeError } = await admin.from("account_recovery_archives")
+      .delete().lte("expires_at", new Date().toISOString());
+    if (purgeError) throw purgeError;
+
     const raffles = await fetchAll((from, to) =>
       admin.from("raffles").select("*").order("created_at", { ascending: true }).range(from, to)
     );
