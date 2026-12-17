@@ -1656,7 +1656,13 @@ async function initRaffleApp(USER_SCOPE) {
       });
       if (error) throw error;
       if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo confirmar la copia.');
-      showToast('✅ Copia de seguridad guardada en la nube. ' + (result.ticket_count ?? 0) + ' boletas respaldadas.');
+      if (cloudRestoreStatus) {
+        const savedAt = result.created_at ? new Date(result.created_at).toLocaleString('es-CO') : new Date().toLocaleString('es-CO');
+        cloudRestoreStatus.textContent = 'Copia creada el ' + savedAt + ': ' + (result.raffle_count ?? 0) + ' rifas y ' + (result.ticket_count ?? 0) + ' boletas guardadas en la nube. Para comprobar si faltan datos, pulsa «Revisar copia en la nube».';
+      }
+      cloudRestorePreviewReady = false;
+      if (restoreCloudBackupBtn) restoreCloudBackupBtn.disabled = true;
+      showToast('✅ Copia de seguridad guardada en la nube. ' + (result.raffle_count ?? 0) + ' rifas y ' + (result.ticket_count ?? 0) + ' boletas respaldadas.');
     } catch (err) {
       console.error('Error creando respaldo manual:', err);
       showToast('No se pudo crear la copia de seguridad. La copia anterior se conserva. ' + (err.message || ''), true);
