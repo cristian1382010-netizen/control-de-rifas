@@ -401,8 +401,8 @@ header .wrap{max-width:1600px}
     <div class="actions">
       <button type="button" class="action" id="createCloudBackupBtn">Crear copia de seguridad ahora</button>
       <button type="button" class="action secondary" id="reviewCloudBackupBtn">Revisar copia en la nube</button>
-      <button type="button" class="action" id="restoreCloudBackupBtn" disabled>Restaurar boletas faltantes</button>
-      <p class="hint" id="cloudRestoreStatus" role="status" aria-live="polite">La restauración agrega únicamente boletas faltantes. No reemplaza las boletas existentes ni cambia la configuración.</p>
+      <button type="button" class="action" id="restoreCloudBackupBtn" disabled>Restaurar rifas y boletas faltantes</button>
+      <p class="hint" id="cloudRestoreStatus" role="status" aria-live="polite">La restauración agrega únicamente rifas y boletas que falten. No reemplaza rifas, configuraciones ni boletas existentes.</p>
       <button type="button" class="action whatsapp" id="sendBackupWa">Enviar respaldo a mi WhatsApp</button>
       <button type="button" class="action secondary" id="copyBackupCode">Copiar texto respaldo</button>
     </div>
@@ -1688,13 +1688,14 @@ async function initRaffleApp(USER_SCOPE) {
       if (error) throw error;
       if (!result || result.success !== true) throw new Error((result && result.message) || 'No se pudo revisar la copia.');
       cloudRestorePreviewReady = true;
-      restoreCloudBackupBtn.disabled = Number(result.missing_ticket_count || 0) === 0;
+      restoreCloudBackupBtn.disabled = Number(result.missing_ticket_count || 0) === 0 && Number(result.missing_raffle_count || 0) === 0;
       cloudRestoreStatus.textContent =
         'Copia del ' + new Date(result.created_at).toLocaleString('es-CO') +
-        ': ' + result.ticket_count + ' boletas. Ya existen ' + result.existing_ticket_count +
-        ' en esta rifa y faltan ' + result.missing_ticket_count + '. La restauración solo agregará las faltantes.';
-      if (Number(result.missing_ticket_count || 0) === 0) {
-        showToast('La rifa ya tiene todas las boletas de la copia.');
+        ': ' + result.raffle_count + ' rifas y ' + result.ticket_count + ' boletas. Faltan ' +
+        (result.missing_raffle_count || 0) + ' rifas y ' + result.missing_ticket_count +
+        ' boletas. Ya existen ' + (result.existing_raffle_count || 0) + ' rifas de esa copia. No se reemplazará ningún dato existente.';
+      if (Number(result.missing_ticket_count || 0) === 0 && Number(result.missing_raffle_count || 0) === 0) {
+        showToast('Tu cuenta ya tiene todas las rifas y boletas de la copia.');
       }
     } catch (err) {
       cloudRestoreStatus.textContent = 'No se pudo revisar la copia: ' + (err.message || 'Error desconocido.');
@@ -1713,10 +1714,10 @@ async function initRaffleApp(USER_SCOPE) {
       showToast('Espera a que termine la sincronización antes de restaurar.', true);
       return;
     }
-    if (!window.confirm('Se agregarán únicamente las boletas que falten. Las boletas existentes y la configuración no se reemplazarán. ¿Deseas continuar?')) return;
+    if (!window.confirm('Se agregarán únicamente las rifas y boletas que falten. Las rifas, configuraciones y boletas existentes no se reemplazarán. ¿Deseas continuar?')) return;
     restoreCloudBackupBtn.disabled = true;
     reviewCloudBackupBtn.disabled = true;
-    cloudRestoreStatus.textContent = 'Restaurando boletas faltantes…';
+    cloudRestoreStatus.textContent = 'Restaurando rifas y boletas faltantes…';
     try {
       clearTimeout(cloudSaveTimer);
       cloudSaveChain = cloudSaveChain.then(saveCloudSnapshot);
@@ -1731,9 +1732,9 @@ async function initRaffleApp(USER_SCOPE) {
       render();
       chooseSingle(formatNum(0));
       cloudRestorePreviewReady = false;
-      cloudRestoreStatus.textContent = 'Restauración completada: se agregaron ' + result.restored_ticket_count +
-        ' boletas. Se conservaron ' + result.skipped_ticket_count + ' que ya existían.';
-      showToast('✅ Restauración completada. Se agregaron ' + result.restored_ticket_count + ' boletas.');
+      cloudRestoreStatus.textContent = 'Restauración completada: se recuperaron ' + (result.restored_raffle_count || 0) +
+        ' rifas y ' + result.restored_ticket_count + ' boletas. Se conservaron los datos que ya existían.';
+      showToast('✅ Restauración completada: ' + (result.restored_raffle_count || 0) + ' rifas y ' + result.restored_ticket_count + ' boletas.');
     } catch (err) {
       cloudRestoreStatus.textContent = 'No se pudo completar la restauración: ' + (err.message || 'Error desconocido.');
       showToast('La restauración no se completó. Tus boletas existentes no se reemplazaron.', true);
