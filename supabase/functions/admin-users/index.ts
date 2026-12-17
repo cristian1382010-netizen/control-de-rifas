@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
     return response({
       success: true,
       message: "Cuenta eliminada. Las rifas y boletas se conservarán en un respaldo privado durante 30 días para recuperarlas si vuelves a registrarte con el mismo correo verificado.",
-    });
+    }, 200, origin);
   }
 
   if (body.action === "list_users") {
