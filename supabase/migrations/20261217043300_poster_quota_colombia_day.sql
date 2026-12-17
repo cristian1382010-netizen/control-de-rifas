@@ -1,5 +1,6 @@
--- Prepared for the Control de Rifas preview branch only.
--- This migration has NOT been applied to Supabase.
+-- Source snapshot for the Colombia-local daily poster quota.
+-- Applied to the shared Supabase project as migration 20261217044700 (poster_quota_colombia_day).
+-- The deployed function was verified read-only; do not reapply this SQL.
 -- Changes the daily quota boundary from UTC midnight to Colombia local midnight.
 CREATE OR REPLACE FUNCTION public.consume_poster_generation()
  RETURNS jsonb
