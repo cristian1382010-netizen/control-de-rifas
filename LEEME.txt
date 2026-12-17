@@ -34,18 +34,27 @@ PUBLICACIÓN DE ESTA VERSIÓN
 - Publicar esta rama únicamente en el entorno de prueba asociado a esa rama de Cloudflare Pages.
 - No publicar estos cambios en la rama principal ni en producción sin autorización expresa.
 - La publicación de Cloudflare Pages no despliega automáticamente las Edge Functions de Supabase.
-- Las funciones admin-users y daily-backup comparten el proyecto Supabase con producción. No desplegarlas hasta autorizar expresamente el cambio y confirmar que se desea afectar ambos entornos.
+- Las Edge Functions de Supabase comparten el proyecto con producción; cualquier despliegue afecta preview y producción.
+- Estado verificado el 17-12-2026: admin-users ACTIVE v8; daily-backup v5; manual-backup v4; restore-backup v2. No asumir que la publicación de Pages actualiza estas funciones.
 
 SUPABASE
 1. Mantener configurada la URL del sitio de prueba y sus Redirect URLs en Authentication > URL Configuration.
 2. La clave publishable puede estar en el navegador. Nunca incluir claves secret o service_role en index.html.
 3. Mantener RLS habilitado y las políticas por propietario.
 4. Las Edge Functions usan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY como secretos del entorno de Supabase. No exponerlos al navegador.
-5. Desplegar manual-backup y restore-backup con verificación JWT habilitada.
+5. manual-backup, restore-backup y admin-users tienen verify_jwt=false y validan manualmente el Bearer token con Supabase Auth dentro del código. No cambiar esta opción sin adaptar y probar la validación interna.
 6. Ejecutar supabase/restore-backup-permissions.sql en el Editor SQL de Supabase para conceder a service_role los permisos SELECT e INSERT necesarios. No concede DELETE ni UPDATE.
-7. admin-users debe estar desplegada para las operaciones de cuenta.
-8. daily-backup debe estar desplegada para ejecutar la purga diaria de archivos vencidos. El Cron existente debe mantenerse activo.
+7. admin-users debe estar desplegada para las operaciones de cuenta; versión verificada: v8. daily-backup debe estar desplegada para ejecutar la purga diaria; versión verificada: v5. manual-backup v4 y restore-backup v2.
+8. El Cron existente debe mantenerse activo.
 9. Las funciones Edge son compartidas por preview y producción; desplegar una actualización afecta ambos entornos.
+
+CANVA OAUTH (CLOUDFLARE PAGES)
+- La integración requiere configurar estos secretos/variables en Cloudflare Pages para el entorno Preview (y por separado Production solo cuando se autorice): CANVA_CLIENT_ID, CANVA_CLIENT_SECRET, CANVA_REDIRECT_URI, CANVA_OAUTH_STATE_SECRET, CANVA_TOKEN_ENCRYPTION_KEY, SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY.
+- CANVA_REDIRECT_URI debe coincidir exactamente con la URL registrada en la aplicación de Canva y con el dominio donde se ejecuta el flujo, por ejemplo https://feat-canva-oauth-isolated.control-de-rifas.pages.dev/api/canva/callback.
+- CANVA_OAUTH_STATE_SECRET debe ser aleatorio y privado. CANVA_TOKEN_ENCRYPTION_KEY debe ser Base64 de exactamente 32 bytes aleatorios. No reutilizar ni publicar estos valores.
+- En el portal de desarrolladores de Canva se debe habilitar OAuth y registrar el redirect URI exacto, con los permisos requeridos por la integración.
+- La tabla user_canva_connections debe existir mediante la migración 202612140001_user_canva_connections.sql; sus tokens cifrados son accesibles solo desde servidor.
+- La integración no se considera probada hasta completar autorización OAuth con una cuenta Canva de prueba, confirmar conexión/desconexión/renovación y comprobar aislamiento entre dos usuarios. No realizar generación de imágenes durante esta prueba sin autorización porque puede consumir cuota.
 
 BASE DE DATOS
 MIGRACION_SUPABASE.sql agrega reminder con ADD COLUMN IF NOT EXISTS. Si la columna ya existe, no es necesario repetirla.
