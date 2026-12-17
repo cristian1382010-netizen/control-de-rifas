@@ -49,12 +49,12 @@ SUPABASE
 9. Las funciones Edge son compartidas por preview y producción; desplegar una actualización afecta ambos entornos.
 
 CANVA OAUTH (CLOUDFLARE PAGES)
-- La integración requiere configurar estos secretos/variables en Cloudflare Pages para el entorno Preview (y por separado Production solo cuando se autorice): CANVA_CLIENT_ID, CANVA_CLIENT_SECRET, CANVA_REDIRECT_URI, CANVA_OAUTH_STATE_SECRET, CANVA_TOKEN_ENCRYPTION_KEY, SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY.
+- Estado Preview confirmado por el usuario el 17-12-2026: secretos/variables de Canva y Supabase configurados y conexión OAuth con Canva realizada. No volver a solicitar ni repetir esta configuración. Production permanece fuera de alcance.
 - CANVA_REDIRECT_URI debe coincidir exactamente con la URL registrada en la aplicación de Canva y con el dominio donde se ejecuta el flujo, por ejemplo https://feat-canva-oauth-isolated.control-de-rifas.pages.dev/api/canva/callback.
 - CANVA_OAUTH_STATE_SECRET debe ser aleatorio y privado. CANVA_TOKEN_ENCRYPTION_KEY debe ser Base64 de exactamente 32 bytes aleatorios. No reutilizar ni publicar estos valores.
 - En el portal de desarrolladores de Canva se debe habilitar OAuth y registrar el redirect URI exacto, con los permisos requeridos por la integración.
 - La tabla user_canva_connections debe existir mediante la migración 202612140001_user_canva_connections.sql; sus tokens cifrados son accesibles solo desde servidor.
-- La integración no se considera probada hasta completar autorización OAuth con una cuenta Canva de prueba, confirmar conexión/desconexión/renovación y comprobar aislamiento entre dos usuarios. No realizar generación de imágenes durante esta prueba sin autorización porque puede consumir cuota.
+- Estado de pruebas: conexión OAuth confirmada en Preview y consulta de capacidades integrada. Pendiente validar aislamiento entre dos cuentas distintas y ciclo de renovación/desconexión. La generación real de imágenes no se considera probada en esta revisión; no ejecutarla sin autorización porque consume cuota.
 
 BASE DE DATOS
 MIGRACION_SUPABASE.sql agrega reminder con ADD COLUMN IF NOT EXISTS. Si la columna ya existe, no es necesario repetirla.
