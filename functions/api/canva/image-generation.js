@@ -106,53 +106,20 @@ async function refreshCanvaAccessToken(user, env) {
 }
 async function getCanvaToken(user, env) {
   const base = env.SUPABASE_URL.replace(/\/$/, "");
-  const rowResponse = await fetch(base + "/rest/v1/user_canva_connections?select=access_token_ciphertext,refresh_token_ciphertext,token_expires_at,scopes&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
+  const rowResponse = await fetch(base + "/rest/v1/user_canva_connections?select=access_token_ciphertext,token_expires_at&user_id=eq." + encodeURIComponent(user.id) + "&limit=1", {
     headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY }
   });
   if (!rowResponse.ok) throw new Error("No se pudo consultar tu conexión de Canva.");
   const rows = await rowResponse.json();
   if (!Array.isArray(rows) || rows.length !== 1) throw new Error("Conecta tu cuenta de Canva desde Cuenta y administración.");
   const keyBytes = decodeKey(env.CANVA_TOKEN_ENCRYPTION_KEY);
-  let accessToken = await decrypt(rows[0].access_token_ciphertext, keyBytes);
-  const refreshToken = await decrypt(rows[0].refresh_token_ciphertext, keyBytes);
   const expiresAt = Date.parse(rows[0].token_expires_at || "");
   if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() + 60000) {
-    const response = await fetch("https://api.canva.com/rest/v1/oauth/token", {
-      method: "POST",
-      headers: {
-        Authorization: "Basic " + btoa(env.CANVA_CLIENT_ID + ":" + env.CANVA_CLIENT_SECRET),
-        "Content-Type": "application/x-www-form-urlencoded",
-        Accept: "application/json"
-      },
-      body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: refreshToken })
-    });
-    if (!response.ok) throw new Error("Vuelve a conectar tu cuenta de Canva para continuar.");
-    const refreshed = await response.json();
-    if (!refreshed.access_token || !Number.isFinite(Number(refreshed.expires_in))) throw new Error("Vuelve a conectar tu cuenta de Canva para continuar.");
-    accessToken = refreshed.access_token;
-    const nextRefresh = refreshed.refresh_token || refreshToken;
-    const nextExpiry = Date.now() + Number(refreshed.expires_in) * 1000;
-    const [accessCipher, refreshCipher] = await Promise.all([encrypt(accessToken, keyBytes), encrypt(nextRefresh, keyBytes)]);
-    const save = await fetch(base + "/rest/v1/user_canva_connections?on_conflict=user_id", {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-        Authorization: "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY,
-        "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates,return=minimal"
-      },
-      body: JSON.stringify({
-        user_id: user.id,
-        access_token_ciphertext: accessCipher,
-        refresh_token_ciphertext: refreshCipher,
-        token_expires_at: new Date(nextExpiry).toISOString(),
-        scopes: Array.isArray(rows[0].scopes) ? rows[0].scopes : [],
-        connected_at: new Date().toISOString()
-      })
-    });
-    if (!save.ok) throw new Error("No se pudo renovar de forma segura la conexión de Canva.");
+    // Reutiliza la renovación con recuperación ante refresh tokens de un solo uso
+    // para evitar fallos cuando dos solicitudes del mismo usuario coinciden.
+    return refreshCanvaAccessToken(user, env);
   }
-  return accessToken;
+  return decrypt(rows[0].access_token_ciphertext, keyBytes);
 }
 async function canvaError(response) {
   let body = {};
