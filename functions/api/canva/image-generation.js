@@ -175,7 +175,7 @@ export async function onRequestPost({ request, env }) {
     const user = await getUser(request, env);
     if (!user) return json({ error: "Inicia sesión nuevamente en Control de Rifas." }, 401);
     const body = await request.json();
-    const token = await getCanvaToken(user, env);
+    let token = await getCanvaToken(user, env);
     if (body.action === "create") {
       const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
       if (!prompt || prompt.length > 4000) return json({ error: "Escribe una descripción de imagen de hasta 4.000 caracteres." }, 400);
@@ -183,9 +183,9 @@ export async function onRequestPost({ request, env }) {
         headers: { Authorization: "Bearer " + token, Accept: "application/json" }
       });
       if (capResponse.status === 401) {
-        const renewedToken = await refreshCanvaAccessToken(user, env);
+        token = await refreshCanvaAccessToken(user, env);
         capResponse = await fetch("https://api.canva.com/rest/v1/users/me/capabilities", {
-          headers: { Authorization: "Bearer " + renewedToken, Accept: "application/json" }
+          headers: { Authorization: "Bearer " + token, Accept: "application/json" }
         });
       }
       if (!capResponse.ok) {
