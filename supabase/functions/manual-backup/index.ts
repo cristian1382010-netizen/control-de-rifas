@@ -64,6 +64,9 @@ Deno.serve(async (req: Request) => {
     if (!raffles.length) {
       return json({ success: false, message: "No hay rifas en esta cuenta para respaldar." }, 404);
     }
+    if (raffles.length > 3) {
+      return json({ success: false, message: "La cuenta tiene más de 3 rifas y la copia se canceló por seguridad." }, 409);
+    }
 
     const raffleSnapshots = [];
     for (const raffle of raffles) {
