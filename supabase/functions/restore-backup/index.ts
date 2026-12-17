@@ -1,10 +1,14 @@
-// Restore missing tickets from the signed-in user's private cloud backup.
-// Existing tickets are never updated or deleted. Deploy with JWT verification enabled.
+// Restore missing raffles and tickets from the signed-in user's private cloud backup.
+// Existing raffle settings and tickets are never overwritten or deleted.
+// Deploy with JWT verification enabled.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const BUCKET = "control-rifas-backups";
 const PAGE_SIZE = 1000;
+const MAX_RAFFLES = 3;
+const MAX_TICKET_NUMBER = 5000;
+const VALID_STATUSES = new Set(["pending", "reserved", "paid"]);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -61,111 +65,148 @@ Deno.serve(async (req: Request) => {
     const { data: file, error: downloadError } = await admin.storage.from(BUCKET).download(`${ownerId}/latest.json`);
     if (downloadError || !file) return json({ success: false, message: "No se encontró una copia de seguridad para esta cuenta." }, 404);
 
-    const snapshot = JSON.parse(await file.text());
+    let snapshot: any;
+    try { snapshot = JSON.parse(await file.text()); }
+    catch { return json({ success: false, message: "La copia está dañada y no se modificó ningún dato." }, 422); }
+
     if (
       snapshot?.format !== "CONTROL_RIFAS_BACKUP_V1" ||
       snapshot?.owner_id !== ownerId ||
       !Array.isArray(snapshot?.raffles) ||
-      snapshot.raffles.length !== 1 ||
-      !Array.isArray(snapshot.raffles[0]?.tickets)
+      snapshot.raffles.length < 1 ||
+      snapshot.raffles.length > MAX_RAFFLES
     ) {
-      return json({ success: false, message: "La copia no tiene un formato válido o contiene varias rifas. No se modificó ningún dato." }, 422);
+      return json({ success: false, message: "La copia no tiene un formato válido o no corresponde a esta cuenta. No se modificó ningún dato." }, 422);
     }
 
-    const backupRaffle = snapshot.raffles[0].raffle;
-    const backupTickets = snapshot.raffles[0].tickets;
-    if (!backupRaffle?.id || backupRaffle.owner_id !== ownerId) {
-      return json({ success: false, message: "La copia no pertenece a esta cuenta. No se modificó ningún dato." }, 403);
+    const backupIds = new Set<string>();
+    let totalBackupTickets = 0;
+    for (const entry of snapshot.raffles) {
+      const raffle = entry?.raffle;
+      const tickets = entry?.tickets;
+      if (!raffle?.id || raffle.owner_id !== ownerId || !Array.isArray(tickets) || backupIds.has(String(raffle.id))) {
+        return json({ success: false, message: "La copia contiene rifas duplicadas o datos que no pertenecen a esta cuenta. No se modificó ningún dato." }, 422);
+      }
+      backupIds.add(String(raffle.id));
+      const numbers = new Set<number>();
+      for (const ticket of tickets) {
+        const number = Number(ticket?.number);
+        if (
+          String(ticket?.raffle_id) !== String(raffle.id) ||
+          !Number.isInteger(number) || number < 0 || number >= MAX_TICKET_NUMBER ||
+          !VALID_STATUSES.has(String(ticket?.status)) ||
+          !String(ticket?.buyer_name || "").trim() ||
+          numbers.has(number)
+        ) {
+          return json({ success: false, message: "La copia contiene boletas inválidas o duplicadas. No se modificó ningún dato." }, 422);
+        }
+        numbers.add(number);
+      }
+      totalBackupTickets += tickets.length;
     }
 
-    const { data: activeRaffle, error: raffleError } = await admin.from("raffles")
-      .select("id,owner_id")
-      .eq("owner_id", ownerId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (raffleError) throw raffleError;
-    if (!activeRaffle) {
-      return json({ success: false, message: "No hay una rifa activa en esta cuenta. Abre primero la aplicación para inicializarla." }, 409);
-    }
-
-    const { data: sameBackupRaffle, error: backupRaffleError } = await admin.from("raffles")
-      .select("id,owner_id")
-      .eq("id", backupRaffle.id)
-      .maybeSingle();
-    if (backupRaffleError) throw backupRaffleError;
-    if (sameBackupRaffle && sameBackupRaffle.owner_id !== ownerId) {
-      return json({ success: false, message: "La rifa de la copia no pertenece a esta cuenta." }, 403);
-    }
-    if (sameBackupRaffle && sameBackupRaffle.id !== activeRaffle.id) {
-      return json({ success: false, message: "La copia corresponde a otra rifa de esta cuenta. No se modificó ningún dato." }, 409);
-    }
-
-    const targetRaffleId = sameBackupRaffle ? backupRaffle.id : activeRaffle.id;
-    const existingNumbers = await fetchAll((from, to) =>
-      admin.from("tickets").select("number").eq("raffle_id", targetRaffleId).range(from, to)
+    const currentRaffles = await fetchAll((from, to) =>
+      admin.from("raffles").select("id,owner_id").eq("owner_id", ownerId).range(from, to)
     );
-    if (!sameBackupRaffle && existingNumbers.length > 0) {
-      return json({ success: false, message: "La rifa actual ya tiene boletas y no coincide con la rifa de la copia. No se modificó ningún dato." }, 409);
-    }
-    const existingSet = new Set(existingNumbers.map((row: { number: number }) => Number(row.number)));
+    const currentById = new Map(currentRaffles.map((r: any) => [String(r.id), r]));
+    const missingRaffles = snapshot.raffles.filter((entry: any) => !currentById.has(String(entry.raffle.id)));
 
-    const validTickets = backupTickets.filter((ticket: Record<string, unknown>) =>
-      Number.isInteger(Number(ticket.number)) &&
-      Number(ticket.number) >= 0 &&
-      Number(ticket.number) < 5000 &&
-      ["pending", "reserved", "paid"].includes(String(ticket.status)) &&
-      String(ticket.buyer_name || "").trim().length > 0
-    );
-    if (validTickets.length !== backupTickets.length) {
-      return json({ success: false, message: "La copia contiene boletas con datos inválidos. No se modificó ningún dato." }, 422);
+    // Detect an ID collision owned by another account before changing anything.
+    for (const entry of missingRaffles) {
+      const { data: collision, error } = await admin.from("raffles")
+        .select("id,owner_id").eq("id", entry.raffle.id).maybeSingle();
+      if (error) throw error;
+      if (collision && collision.owner_id !== ownerId) {
+        return json({ success: false, message: "Una rifa de la copia está asociada a otra cuenta. No se modificó ningún dato." }, 403);
+      }
     }
 
-    const missingTickets = validTickets.filter((ticket: Record<string, unknown>) =>
-      !existingSet.has(Number(ticket.number))
-    );
+    if (currentRaffles.length + missingRaffles.length > MAX_RAFFLES) {
+      return json({
+        success: false,
+        message: `La cuenta ya tiene ${currentRaffles.length} rifas y la copia necesita recuperar ${missingRaffles.length} más. El máximo permitido es 3. No se modificó ningún dato.`,
+      }, 409);
+    }
+
+    const perRaffle = [];
+    let existingTicketCount = 0;
+    let missingTicketCount = 0;
+    for (const entry of snapshot.raffles) {
+      const raffleId = String(entry.raffle.id);
+      const existing = await fetchAll((from, to) =>
+        admin.from("tickets").select("number").eq("raffle_id", raffleId).range(from, to)
+      );
+      const existingSet = new Set(existing.map((row: any) => Number(row.number)));
+      const missing = entry.tickets.filter((ticket: any) => !existingSet.has(Number(ticket.number)));
+      existingTicketCount += entry.tickets.length - missing.length;
+      missingTicketCount += missing.length;
+      perRaffle.push({
+        raffle_id: raffleId,
+        raffle_title: String(entry.raffle.title || "Rifa"),
+        ticket_count: entry.tickets.length,
+        existing_ticket_count: entry.tickets.length - missing.length,
+        missing_ticket_count: missing.length,
+        missing_tickets: missing,
+      });
+    }
 
     if (action === "preview") {
       return json({
         success: true,
         created_at: snapshot.created_at,
-        ticket_count: validTickets.length,
-        existing_ticket_count: validTickets.length - missingTickets.length,
-        missing_ticket_count: missingTickets.length,
+        raffle_count: snapshot.raffles.length,
+        existing_raffle_count: currentRaffles.filter((r: any) => backupIds.has(String(r.id))).length,
+        missing_raffle_count: missingRaffles.length,
+        ticket_count: totalBackupTickets,
+        existing_ticket_count: existingTicketCount,
+        missing_ticket_count: missingTicketCount,
+        can_restore: missingRaffles.length > 0 || missingTicketCount > 0,
       });
     }
 
-    let restoredCount = 0;
-    for (let i = 0; i < missingTickets.length; i += 200) {
-      const rows = missingTickets.slice(i, i + 200).map((ticket: Record<string, unknown>) => ({
-        raffle_id: targetRaffleId,
-        number: Number(ticket.number),
-        status: ticket.status,
-        buyer_name: String(ticket.buyer_name).trim(),
-        phone: ticket.phone == null ? null : String(ticket.phone),
-        notes: ticket.notes == null ? null : String(ticket.notes),
-        reminder: ticket.reminder == null ? null : String(ticket.reminder),
-        created_at: ticket.created_at || new Date().toISOString(),
-        updated_at: ticket.updated_at || new Date().toISOString(),
-      }));
-      const { data: inserted, error: insertError } = await admin.from("tickets")
-        .upsert(rows, { onConflict: "raffle_id,number", ignoreDuplicates: true })
-        .select("number");
-      if (insertError) throw insertError;
-      restoredCount += inserted?.length || 0;
+    // Create only missing raffle records. Existing raffle configuration is preserved.
+    if (missingRaffles.length) {
+      const rows = missingRaffles.map((entry: any) => ({ ...entry.raffle, owner_id: ownerId }));
+      const { error: insertRafflesError } = await admin.from("raffles").insert(rows);
+      if (insertRafflesError) throw insertRafflesError;
+    }
+
+    let restoredTicketCount = 0;
+    for (const item of perRaffle) {
+      const raffleEntry = snapshot.raffles.find((entry: any) => String(entry.raffle.id) === item.raffle_id);
+      const missing = item.missing_tickets as any[];
+      for (let i = 0; i < missing.length; i += 200) {
+        const rows = missing.slice(i, i + 200).map((ticket: any) => ({
+          raffle_id: item.raffle_id,
+          number: Number(ticket.number),
+          status: ticket.status,
+          buyer_name: String(ticket.buyer_name).trim(),
+          phone: ticket.phone == null ? null : String(ticket.phone),
+          notes: ticket.notes == null ? null : String(ticket.notes),
+          reminder: ticket.reminder == null ? null : String(ticket.reminder),
+          created_at: ticket.created_at || new Date().toISOString(),
+          updated_at: ticket.updated_at || new Date().toISOString(),
+        }));
+        const { data: inserted, error: insertError } = await admin.from("tickets")
+          .upsert(rows, { onConflict: "raffle_id,number", ignoreDuplicates: true })
+          .select("number");
+        if (insertError) throw insertError;
+        restoredTicketCount += inserted?.length || 0;
+      }
     }
 
     return json({
       success: true,
-      restored_ticket_count: restoredCount,
-      skipped_ticket_count: validTickets.length - restoredCount,
-      message: "Se agregaron las boletas faltantes sin reemplazar las existentes.",
+      restored_raffle_count: missingRaffles.length,
+      restored_ticket_count: restoredTicketCount,
+      skipped_ticket_count: totalBackupTickets - restoredTicketCount,
+      message: "Se recuperaron las rifas y boletas faltantes sin reemplazar los datos existentes.",
     });
   } catch (error) {
     console.error("Cloud backup restore failed:", error instanceof Error ? error.message : "unknown error");
     return json({
       success: false,
-      message: "No se pudo completar la restauración. Las boletas existentes no se reemplazaron.",
+      message: "No se pudo completar la restauración. Los datos existentes no se reemplazaron.",
     }, 500);
   }
 });
