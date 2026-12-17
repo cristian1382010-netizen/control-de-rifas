@@ -108,6 +108,7 @@ Deno.serve(async (req: Request) => {
 
     return json({
       success: true,
+      created_at: snapshot.created_at,
       raffle_count: snapshot.raffle_count,
       ticket_count: snapshot.ticket_count,
       message: "Copia manual completada.",
