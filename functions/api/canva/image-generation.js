@@ -205,6 +205,37 @@ export async function onRequestPost({ request, env }) {
       if (!Array.isArray(caps.capabilities) || !caps.capabilities.includes("image_generation")) {
         return json({ error: "La generación de imágenes con IA no está habilitada en esta cuenta. Puedes usar los estilos y el editor incluidos gratis." }, 403);
       }
+      // Consume el cupo en el servidor antes de iniciar cualquier generación facturable.
+      // El RPC usa el JWT validado del usuario: auth.uid() determina la identidad y los límites se aplican atómicamente en Postgres.
+      const authorization = request.headers.get("Authorization") || "";
+      const quotaResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/consume_poster_generation", {
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_ANON_KEY,
+          Authorization: authorization,
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: "{}"
+      });
+      if (!quotaResponse.ok) {
+        return json({ error: "No fue posible comprobar tu límite diario de generación. No se inició ninguna solicitud a Canva; inténtalo más tarde." }, 503);
+      }
+      let quota;
+      try { quota = await quotaResponse.json(); }
+      catch { return json({ error: "No fue posible comprobar tu límite diario. No se inició ninguna solicitud a Canva." }, 503); }
+      if (!quota || quota.allowed !== true) {
+        const globalLimit = quota && quota.reason === "global_limit";
+        return json({
+          error: globalLimit
+            ? "Se alcanzó el límite diario de generación de imágenes de Control de Rifas. Inténtalo mañana."
+            : "Alcanzaste tu límite de 3 generaciones de imágenes por día. Inténtalo mañana.",
+          code: globalLimit ? "daily_global_limit" : "daily_user_limit",
+          remaining: Number.isInteger(quota && quota.remaining) ? quota.remaining : 0,
+          dailyLimit: 3
+        }, 429);
+      }
+
       const createResponse = await fetch("https://api.canva.com/rest/v1/image-generations", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", Accept: "application/json" },
@@ -218,7 +249,7 @@ export async function onRequestPost({ request, env }) {
       if (!createResponse.ok) return json({ error: await canvaError(createResponse) }, createResponse.status === 403 ? 403 : 502);
       const result = await createResponse.json();
       if (!result.job || !result.job.id) return json({ error: "Canva no devolvió el identificador de generación." }, 502);
-      return json({ status: result.job.status || "in_progress", jobId: result.job.id });
+      return json({ status: result.job.status || "in_progress", jobId: result.job.id, remaining: Number.isInteger(quota.remaining) ? quota.remaining : null, dailyLimit: 3 });
     }
     if (body.action === "status") {
       const jobId = typeof body.jobId === "string" ? body.jobId : "";
