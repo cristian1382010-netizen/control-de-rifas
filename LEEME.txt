@@ -24,7 +24,8 @@ ARCHIVOS PRINCIPALES
 - MIGRACION_SUPABASE.sql: columna reminder de tickets (si aún no existe).
 - supabase/functions/manual-backup/index.ts: crea la copia privada de la cuenta.
 - supabase/functions/restore-backup/index.ts: revisa y recupera rifas/boletas faltantes.
-- supabase/functions/admin-users/index.ts: operaciones de cuenta.
+- supabase/functions/admin-users/index.ts: operaciones de cuenta y eliminación con archivo privado de recuperación de 30 días.
+- supabase/functions/daily-backup/index.ts: copia diaria y eliminación de archivos de recuperación vencidos.
 - supabase/restore-backup-permissions.sql: permisos mínimos para las Edge Functions.
 
 PUBLICACIÓN DE ESTA VERSIÓN
@@ -32,7 +33,8 @@ PUBLICACIÓN DE ESTA VERSIÓN
 - Rama de trabajo autorizada: feat/canva-oauth-isolated.
 - Publicar esta rama únicamente en el entorno de prueba asociado a esa rama de Cloudflare Pages.
 - No publicar estos cambios en la rama principal ni en producción sin autorización expresa.
-- La publicación de Cloudflare Pages no despliega automáticamente las Edge Functions de Supabase: manual-backup y restore-backup deben desplegarse en el proyecto Supabase correcto.
+- La publicación de Cloudflare Pages no despliega automáticamente las Edge Functions de Supabase.
+- Las funciones admin-users y daily-backup comparten el proyecto Supabase con producción. No desplegarlas hasta autorizar expresamente el cambio y confirmar que se desea afectar ambos entornos.
 
 SUPABASE
 1. Mantener configurada la URL del sitio de prueba y sus Redirect URLs en Authentication > URL Configuration.
@@ -41,17 +43,23 @@ SUPABASE
 4. Las Edge Functions usan SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY como secretos del entorno de Supabase. No exponerlos al navegador.
 5. Desplegar manual-backup y restore-backup con verificación JWT habilitada.
 6. Ejecutar supabase/restore-backup-permissions.sql en el Editor SQL de Supabase para conceder a service_role los permisos SELECT e INSERT necesarios. No concede DELETE ni UPDATE.
-7. La función admin-users debe estar desplegada para las operaciones de cuenta.
+7. admin-users debe estar desplegada para las operaciones de cuenta.
+8. daily-backup debe estar desplegada para ejecutar la purga diaria de archivos vencidos. El Cron existente debe mantenerse activo.
+9. Las funciones Edge son compartidas por preview y producción; desplegar una actualización afecta ambos entornos.
 
 BASE DE DATOS
 MIGRACION_SUPABASE.sql agrega reminder con ADD COLUMN IF NOT EXISTS. Si la columna ya existe, no es necesario repetirla.
-La migración 202612150003_recovery_choice_and_three_raffles.sql agrega la recuperación de cuenta y el límite de 3 rifas. Si ya fue aplicada correctamente, no volver a modificarla.
+Las migraciones de recuperación deben estar en este orden: 202612150001_restore_admin_role.sql, 202612150002_account_recovery_30_days.sql y 202612150003_recovery_choice_and_three_raffles.sql. La primera restaura el rol autorizado, la segunda crea los archivos privados y las funciones de guardar/restaurar, y la tercera agrega la decisión de recuperar o empezar desde cero y el límite de 3 rifas. Si ya están aplicadas en Supabase, no volver a ejecutarlas.
 
 COPIAS Y RESTAURACIÓN
 - La copia en la nube es privada y se guarda por identificador de usuario.
 - El respaldo incluye todas las rifas de la cuenta y sus boletas.
 - La revisión previa informa cuántas rifas y boletas se recuperarían.
-- La restauración crea solo rifas ausentes y agrega solo boletas ausentes.
+- La recuperación tras eliminar la cuenta usa un archivo privado en PostgreSQL asociado al correo verificado y vence a los 30 días.
+- Al volver a registrarse con el mismo correo verificado, la aplicación consulta si hay datos recuperables y permite restaurarlos o empezar desde cero.
+- La restauración de recuperación es transaccional y de un solo uso; no sobrescribe datos de una cuenta que ya tenga rifas.
+- La purga diaria elimina únicamente archivos de recuperación cuyo plazo ya venció.
+- La restauración de copias de seguridad ordinarias crea solo rifas ausentes y agrega solo boletas ausentes.
 - Si una rifa ya existe, se conserva su configuración actual.
 - Las boletas existentes nunca se reemplazan ni se eliminan.
 - El máximo permitido por cuenta es de 3 rifas.
