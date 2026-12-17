@@ -1997,7 +1997,7 @@ async function initRaffleApp(USER_SCOPE) {
       $('posterImageScaleValue').textContent='100%';
       savePosterImage();
       loadPosterImage();
-      status.textContent='Imagen creada y guardada en tus archivos de Canva. Ya está añadida al afiche; puedes ajustar su tamaño o quitarla.';
+      status.textContent='Imagen creada y guardada en tus archivos de Canva. Ya está añadida al afiche; puedes ajustar su tamaño o quitarla.'+(Number.isInteger(created.remaining)?' Te quedan '+created.remaining+' de 3 generaciones de hoy.':'');
     }catch(error){status.textContent=error.message||'No se pudo generar la imagen.';}
     finally{button.disabled=false;}
   }
