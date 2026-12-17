@@ -208,7 +208,7 @@ export async function onRequestPost({ request, env }) {
       // Consume el cupo en el servidor antes de iniciar cualquier generación facturable.
       // El RPC usa el JWT validado del usuario: auth.uid() determina la identidad y los límites se aplican atómicamente en Postgres.
       const authorization = request.headers.get("Authorization") || "";
-      const quotaResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/rest/v1/rpc/consume_poster_generation", {
+      const quotaResponse = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/rpc/consume_poster_generation", {
         method: "POST",
         headers: {
           apikey: env.SUPABASE_ANON_KEY,
