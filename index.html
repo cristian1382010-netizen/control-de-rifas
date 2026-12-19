@@ -596,6 +596,23 @@ header .wrap{max-width:1600px}
     z-index: 7999;
   }
 }
+
+/* Acción destacada: confirmar el envío real del recordatorio. */
+#appMain #confirmReminderSend,
+#appMain .confirm-reminder-btn,
+.confirm-reminder-btn{
+  background:linear-gradient(135deg,#facc15,#f97316)!important;
+  color:#241300!important;
+  border:2px solid #fde68a!important;
+  font-weight:900!important;
+  box-shadow:0 0 0 2px #f59e0b55,0 5px 16px #f9731666!important;
+  text-shadow:none!important;
+}
+#appMain #confirmReminderSend:not([hidden]),
+#appMain .confirm-reminder-btn:not([hidden]),
+.confirm-reminder-btn:not([hidden]){animation:confirmReminderPulse 1.8s ease-in-out infinite}
+@keyframes confirmReminderPulse{0%,100%{box-shadow:0 0 0 2px #f59e0b55,0 5px 16px #f9731666}50%{box-shadow:0 0 0 5px #facc1544,0 7px 22px #f9731688}}
+
 </style>
 </head>
 <body>
@@ -767,7 +784,7 @@ header .wrap{max-width:1600px}
       <button type="button" class="action secondary" id="buildReminderMsgBtn">Mensaje recordatorio de pago</button>
       <button type="button" class="action secondary" id="copyMessage" disabled>Copiar mensaje</button>
       <button type="button" class="action whatsapp" id="sendWhatsApp" disabled>Enviar por WhatsApp</button>
-      <button type="button" class="action secondary" id="confirmReminderSend" hidden>Confirmar que lo envié</button>
+      <button type="button" class="action confirm-reminder-btn" id="confirmReminderSend" hidden>✓ Confirmar que lo envié</button>
     </div>
   </section>
 
@@ -1675,7 +1692,7 @@ async function initRaffleApp(USER_SCOPE) {
     countBtn.addEventListener('click', () => showReminderHistory(buyer));
     actions.appendChild(countBtn);
     const confirmBtn = document.createElement('button');
-    confirmBtn.type = 'button'; confirmBtn.className = 'mini-btn'; confirmBtn.textContent = 'Confirmar envío'; confirmBtn.hidden = true;
+    confirmBtn.type = 'button'; confirmBtn.className = 'mini-btn confirm-reminder-btn'; confirmBtn.textContent = '✓ Confirmar envío'; confirmBtn.hidden = true;
     confirmBtn.addEventListener('click', () => { confirmBuyerReminder(buyer); confirmBtn.hidden = true; });
     actions.appendChild(confirmBtn);
     return confirmBtn;
