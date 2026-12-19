@@ -1316,6 +1316,7 @@ async function initRaffleApp(USER_SCOPE) {
       if (!updateRaffle.data) throw new Error('La rifa cambió en otro dispositivo. No se sobrescribieron esos cambios; vuelve a sincronizar.');
       config = { ...configToSave };
       applyConfigToUI();
+      render();
     }
 
     const rows = Object.entries(data).filter(([n, d]) => VALID_STATUSES.has(d.status) && String(d.name || '').trim()).map(([n, d]) => ({
