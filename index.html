@@ -597,6 +597,15 @@ header .wrap{max-width:1600px}
   }
 }
 
+/* En móviles se conserva únicamente la barra inferior de navegación. */
+@media (max-width: 700px) {
+  .app-menu-toggle,
+  .app-primary-nav,
+  body.app-menu-open .app-primary-nav {
+    display: none !important;
+  }
+}
+
 /* Acción destacada: confirmar el envío real del recordatorio. */
 #appMain #confirmReminderSend,
 #appMain .confirm-reminder-btn,
