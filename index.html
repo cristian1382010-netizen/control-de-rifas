@@ -1940,9 +1940,6 @@ async function initRaffleApp(USER_SCOPE) {
 
   loadConfig();
   renderNumbers();
-  if ($('availableOnlyToggle')) {
-    $('availableOnlyToggle').addEventListener('change', renderNumbers);
-  }
 
   if ($('toggleConfigBtn') && $('configBody')) {
     $('toggleConfigBtn').addEventListener('click', () => {
