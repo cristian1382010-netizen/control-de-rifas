@@ -706,14 +706,16 @@ header .wrap{max-width:1600px}
   #appMain .buyer-card:hover{transform:translateY(-2px)}
 }
 
-/* Fondo temático de rifas personales: boletos y números, sin estética de casino. */
+/* Identidad visual más expresiva para rifas personales: boletos, folios y destellos. */
 #appShell{
   position:relative;
   isolation:isolate;
+  overflow:hidden;
   background:
-    radial-gradient(ellipse at 12% 18%,rgba(20,112,82,.16),transparent 34%),
-    radial-gradient(ellipse at 88% 38%,rgba(184,139,54,.13),transparent 36%),
-    linear-gradient(145deg,#080f1d 0%,#0b1724 48%,#0a1420 100%);
+    radial-gradient(ellipse at 8% 8%,rgba(20,150,103,.34),transparent 31%),
+    radial-gradient(ellipse at 94% 30%,rgba(218,166,65,.24),transparent 34%),
+    radial-gradient(ellipse at 48% 95%,rgba(17,100,76,.24),transparent 42%),
+    linear-gradient(135deg,#071a19 0%,#0b201f 42%,#101b24 100%);
 }
 #appShell::before{
   content:"";
@@ -721,19 +723,64 @@ header .wrap{max-width:1600px}
   inset:0;
   z-index:-1;
   pointer-events:none;
-  opacity:.42;
+  opacity:.52;
   background-image:
-    radial-gradient(circle at 1px 1px,rgba(225,185,100,.22) 1px,transparent 1.7px),
-    repeating-linear-gradient(135deg,transparent 0 42px,rgba(225,185,100,.035) 43px 44px,transparent 45px 86px);
-  background-size:28px 28px,auto;
+    radial-gradient(circle,rgba(245,197,104,.42) 1px,transparent 1.8px),
+    repeating-linear-gradient(135deg,transparent 0 70px,rgba(230,184,91,.075) 71px 73px,transparent 74px 142px);
+  background-size:34px 34px,auto;
+}
+#appShell::after{
+  content:"RIFA  •  007  •  SUERTE  •  025  •  RIFA  •  100";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  top:210px;
+  right:-150px;
+  width:min(54vw,720px);
+  min-width:370px;
+  height:170px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px dashed rgba(231,190,111,.27);
+  border-radius:24px;
+  outline:1px solid rgba(231,190,111,.13);
+  outline-offset:9px;
+  color:rgba(245,207,137,.13);
+  font-size:clamp(18px,3vw,34px);
+  font-weight:950;
+  letter-spacing:5px;
+  transform:rotate(-13deg);
+  box-shadow:0 0 70px rgba(202,157,72,.10),inset 0 0 45px rgba(202,157,72,.07);
 }
 #appShell>header{
+  position:relative;
   background:
-    radial-gradient(ellipse at 82% -20%,rgba(191,151,69,.18),transparent 48%),
-    linear-gradient(115deg,#0b1723 0%,#102b2b 55%,#18352c 100%);
-  border-bottom:1px solid #66532f;
+    radial-gradient(ellipse at 82% -20%,rgba(232,184,91,.28),transparent 48%),
+    linear-gradient(115deg,#09231f 0%,#124638 54%,#183d32 100%);
+  border-bottom:1px solid #94713a;
+  box-shadow:0 16px 48px rgba(0,0,0,.38);
 }
-#appMain{background:transparent}
+#appShell>header::after{
+  content:"🎟";
+  position:absolute;
+  right:clamp(18px,5vw,76px);
+  top:18px;
+  color:rgba(245,202,120,.14);
+  font-size:clamp(76px,12vw,150px);
+  line-height:1;
+  transform:rotate(15deg);
+  pointer-events:none;
+}
+#appShell>header .wrap{position:relative;z-index:1}
+#appMain{position:relative;z-index:1;background:transparent}
+@media(max-width:700px){
+  #appShell::after{
+    top:190px;right:-235px;opacity:.7;
+    width:430px;height:112px;font-size:17px;
+  }
+  #appShell>header::after{right:10px;top:14px;font-size:76px}
+}
 
 </style>
 </head>
