@@ -84,6 +84,8 @@ jobs:
           cd android-wrapper/android
           chmod +x gradlew
           ./gradlew assembleRelease
+      - name: Prepare APK with download filename
+        run: cp android-wrapper/android/app/build/outputs/apk/release/app-release.apk android-wrapper/android/app/build/outputs/apk/release/Control-de-Rifas.apk
       - name: Publish APK with direct download link
         uses: softprops/action-gh-release@v2
         with:
@@ -95,8 +97,7 @@ jobs:
 
             **Página web:**
             https://feat-canva-oauth-isolated.control-de-rifas.pages.dev/
-          files: android-wrapper/android/app/build/outputs/apk/release/app-release.apk
-          name: Control-de-Rifas.apk
+          files: android-wrapper/android/app/build/outputs/apk/release/Control-de-Rifas.apk
           fail_on_unmatched_files: true
       - name: Show download links
         run: |
