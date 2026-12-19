@@ -782,6 +782,60 @@ header .wrap{max-width:1600px}
   #appShell>header::after{right:10px;top:14px;font-size:76px}
 }
 
+
+/* Fondo más vivo y festivo: identidad de rifas personales, sin estética de casino. */
+#appShell{
+  background:
+    radial-gradient(ellipse at 7% 12%,rgba(255,91,145,.34),transparent 28%),
+    radial-gradient(ellipse at 92% 16%,rgba(41,211,190,.28),transparent 30%),
+    radial-gradient(ellipse at 78% 72%,rgba(131,91,255,.34),transparent 34%),
+    radial-gradient(ellipse at 14% 88%,rgba(255,177,66,.24),transparent 30%),
+    linear-gradient(135deg,#10152f 0%,#1b2143 48%,#142c3b 100%);
+}
+#appShell::before{
+  opacity:.78;
+  background-image:
+    radial-gradient(circle,rgba(255,213,123,.72) 1.4px,transparent 2px),
+    radial-gradient(circle,rgba(255,111,157,.55) 2px,transparent 3px),
+    radial-gradient(circle,rgba(74,225,205,.5) 1.5px,transparent 2.5px),
+    repeating-linear-gradient(135deg,transparent 0 86px,rgba(255,255,255,.045) 87px 89px,transparent 90px 172px);
+  background-size:31px 31px,83px 83px,117px 117px,auto;
+}
+#appShell::after{
+  content:"✦  BOLETA  025  ✦  RIFA  100  ✦";
+  top:245px;
+  right:-115px;
+  width:min(58vw,780px);
+  min-width:390px;
+  height:190px;
+  border:3px dashed rgba(255,209,116,.58);
+  border-radius:28px;
+  outline:2px solid rgba(255,255,255,.16);
+  outline-offset:10px;
+  color:rgba(255,224,157,.34);
+  background:linear-gradient(110deg,rgba(255,91,145,.11),rgba(255,191,91,.12),rgba(53,214,195,.10));
+  font-size:clamp(22px,3.2vw,40px);
+  letter-spacing:6px;
+  box-shadow:0 18px 70px rgba(0,0,0,.16),inset 0 0 55px rgba(255,255,255,.07);
+}
+#appShell>header{
+  background:
+    radial-gradient(ellipse at 85% 0%,rgba(255,194,102,.30),transparent 38%),
+    linear-gradient(112deg,#211b50 0%,#30316b 48%,#145b65 100%);
+  border-bottom:1px solid rgba(255,211,133,.62);
+}
+#appShell>header::after{
+  content:"🎟️";
+  color:rgba(255,226,164,.28);
+  filter:drop-shadow(0 8px 18px rgba(255,176,91,.22));
+}
+@media(max-width:700px){
+  #appShell::after{
+    top:205px;right:-235px;width:440px;height:122px;
+    font-size:19px;opacity:.9;letter-spacing:3px;
+  }
+}
+
 </style>
 </head>
 <body>
