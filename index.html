@@ -269,6 +269,14 @@ header .wrap{max-width:1600px}
 .app-primary-nav button:hover,.app-mobile-nav button:hover{background:#eef4fc;color:#174a86}
 .app-primary-nav button[aria-current="page"],.app-mobile-nav button[aria-current="page"]{background:#e8f1ff;color:#1556a0}
 .app-mobile-nav{display:none}
+.nav-number-dropdown{position:relative;display:flex;align-items:center}
+.nav-number-dropdown>summary{list-style:none;cursor:pointer;border-radius:11px;padding:10px 16px;color:#53647b;font:700 13px/1.2 system-ui;white-space:nowrap}
+.nav-number-dropdown>summary::-webkit-details-marker{display:none}
+.nav-number-dropdown[open]>summary,.nav-number-dropdown>summary:hover{background:#e8f1ff;color:#1556a0}
+.nav-number-options{position:absolute;top:calc(100% + 7px);left:0;z-index:8100;min-width:190px;display:grid;gap:5px;padding:8px;background:#fff;border:1px solid #dbe5f2;border-radius:12px;box-shadow:0 12px 28px #102a5626}
+.nav-number-options button{width:100%;justify-content:flex-start!important;text-align:left;background:#f4f7fc!important;color:#233c5d!important;padding:10px 12px!important;border-radius:8px!important}
+.nav-number-options button:hover{background:#e5efff!important;color:#164f91!important}
+.available-count{font-size:13px;font-weight:750;color:#285d43;background:#eaf7ef;border:1px solid #cdebd7;border-radius:10px;padding:9px 12px;width:max-content;max-width:100%}
 @media(max-width:700px){
   body{padding-bottom:76px}
   #appShell>header{padding:17px 0 16px;border-radius:0 0 20px 20px}
@@ -277,6 +285,10 @@ header .wrap{max-width:1600px}
   .app-mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:8000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));background:#fffffff2;border-top:1px solid #dfe7f2;box-shadow:0 -8px 25px #102a5618;backdrop-filter:blur(16px)}
   .app-mobile-nav button{min-width:0;flex-direction:column;gap:3px;padding:7px 3px;font-size:10px;border-radius:10px}
   .app-mobile-nav button .nav-icon{font-size:19px;line-height:1.1}
+  .nav-number-dropdown.mobile-number-dropdown{min-width:0;display:flex;justify-content:center}
+  .nav-number-dropdown.mobile-number-dropdown>summary{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 3px;font:700 10px/1.2 system-ui;color:#53647b}
+  .nav-number-dropdown.mobile-number-dropdown>summary .nav-icon{font-size:19px;line-height:1.1}
+  .nav-number-dropdown.mobile-number-dropdown .nav-number-options{position:fixed;left:50%;top:auto;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:min(240px,calc(100vw - 24px))}
   #appMain{padding-bottom:12px}
 }
 @media(min-width:701px){
@@ -1290,14 +1302,26 @@ header .wrap{max-width:1600px}
 <button type="button" id="appMenuToggle" class="app-menu-toggle" aria-expanded="false" aria-controls="appPrimaryNav">☰ Menú</button>
 <nav id="appPrimaryNav" class="app-primary-nav" aria-label="Navegación principal">
   <button type="button" data-app-target="summarySection" aria-current="page">⌂ Inicio</button>
-  <button type="button" data-app-target="gridSection">▦ Números</button>
+  <details class="nav-number-dropdown">
+    <summary>▦ Números</summary>
+    <div class="nav-number-options">
+      <button type="button" data-app-target="gridSection">Cuadrícula completa</button>
+      <button type="button" data-app-target="availableNumbersSection">Solo disponibles</button>
+    </div>
+  </details>
   <button type="button" data-app-target="buyersSection">♙ Compradores</button>
 
   <button type="button" data-app-target="configSection">⚙ Configuración</button>
 </nav>
 <nav class="app-mobile-nav" aria-label="Navegación móvil">
   <button type="button" data-app-target="summarySection" aria-current="page"><span class="nav-icon">⌂</span><span>Inicio</span></button>
-  <button type="button" data-app-target="gridSection"><span class="nav-icon">▦</span><span>Números</span></button>
+  <details class="nav-number-dropdown mobile-number-dropdown">
+    <summary><span class="nav-icon">▦</span><span>Números</span></summary>
+    <div class="nav-number-options">
+      <button type="button" data-app-target="gridSection">Cuadrícula completa</button>
+      <button type="button" data-app-target="availableNumbersSection">Solo disponibles</button>
+    </div>
+  </details>
   <button type="button" data-app-target="buyersSection"><span class="nav-icon">♙</span><span>Compradores</span></button>
   <button type="button" data-app-target="configSection"><span class="nav-icon">☰</span><span>Más</span></button>
 </nav>
@@ -1332,16 +1356,20 @@ header .wrap{max-width:1600px}
       <button type="button" class="mini-btn" id="clearSelectionBtn">Dejar solo uno</button>
     </div>
     <div class="legend">🟢 Pagada · 🟡 Reservada · 🟣 Pendiente · ⚪ Disponible</div>
-    <label class="available-only-control" for="availableOnlyToggle">
-      <input type="checkbox" id="availableOnlyToggle">
-      Ver solo los números disponibles
-    </label>
     <div class="grid" id="numbers"></div>
     <div class="selected-box">
       <p class="hint" id="selectionSummary" style="margin-top:0">Marcados: <b>00</b> (1 boleta · $10.000)</p>
       <div class="selected-chips" id="selectedChips"></div>
       <p class="hint">Toca varios números en la cuadrícula para marcarlos o desmarcarlos. Toca una etiqueta <b>#XX</b> abajo para enfocar ese número.</p>
     </div>
+  </section>
+
+  <section class="grid-section" id="availableNumbersSection">
+    <h2>2. Números disponibles</h2>
+    <p class="hint" style="margin-top:0">Esta cuadrícula muestra únicamente las boletas libres. Se actualiza automáticamente cuando cambia el estado de un número.</p>
+    <div class="legend">⚪ Disponible</div>
+    <p class="available-count" id="availableNumbersCount" aria-live="polite">Cargando números disponibles…</p>
+    <div class="grid" id="availableNumbers"></div>
   </section>
 
   <section id="assignSection">
@@ -1877,27 +1905,36 @@ async function initRaffleApp(USER_SCOPE) {
     applyConfigToUI();
   }
 
+  function renderNumberGrid(gridId, onlyAvailable) {
+    const grid = $(gridId);
+    if (!grid) return 0;
+    grid.textContent = '';
+    const selSet = new Set(selectedList);
+    const total = getTotalNumbers();
+    let shown = 0;
+    for (let i = 0; i < total; i++) {
+      const n = formatNum(i);
+      const d = data[n] || {};
+      const s = d.status || 'Disponible';
+      if (onlyAvailable && s !== 'Disponible') continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'num ' + statusClass(s) + (selSet.has(n) ? ' selected' : '');
+      b.textContent = n;
+      if (d.name) b.title = n + ' - ' + d.name + ' (' + s + ')';
+      b.addEventListener('click', () => onNumberTap(n));
+      grid.appendChild(b);
+      shown++;
+    }
+    return shown;
+  }
+
   function renderNumbers() {
     try {
-      const grid = $('numbers');
-      if (!grid) return;
-      grid.textContent = '';
-      const selSet = new Set(selectedList);
-      const total = getTotalNumbers();
-      for (let i = 0; i < total; i++) {
-        const n = formatNum(i);
-        const d = data[n] || {};
-        const s = d.status || 'Disponible';
-        const onlyAvailable = $('availableOnlyToggle')?.checked;
-        if (onlyAvailable && s !== 'Disponible') continue;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'num ' + statusClass(s) + (selSet.has(n) ? ' selected' : '');
-        b.textContent = n;
-        if (d.name) b.title = n + ' - ' + d.name + ' (' + s + ')';
-        b.addEventListener('click', () => onNumberTap(n));
-        grid.appendChild(b);
-      }
+      renderNumberGrid('numbers', false);
+      const availableCount = renderNumberGrid('availableNumbers', true);
+      const countLabel = $('availableNumbersCount');
+      if (countLabel) countLabel.textContent = availableCount + ' número(s) disponible(s)';
     } catch (e) {}
   }
 
@@ -3488,7 +3525,7 @@ async function initRaffleApp(USER_SCOPE) {
     const targetId=button.dataset.appTarget;
     const target=document.getElementById(targetId);
     // Cerrar siempre los desplegables superiores al usar la navegación inferior o principal.
-    document.querySelectorAll("#appShell>header .header-dropdown[open]").forEach(item=>item.open=false);
+    document.querySelectorAll("#appShell>header .header-dropdown[open], .nav-number-dropdown[open]").forEach(item=>{if(!item.contains(button))item.open=false;});
     const menuToggle=document.getElementById("appMenuToggle");
     if(menuToggle && document.body.classList.contains("app-menu-open")){
       document.body.classList.remove("app-menu-open");
