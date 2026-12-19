@@ -331,6 +331,190 @@ header .wrap{max-width:1600px}
 }
 @media(max-width:1100px){.app-menu-toggle{display:none}}
 
+
+/* Renovación inspirada en las cuatro referencias: dashboard dark, accesos claros y cuadrícula visual.
+   Alcance exclusivo de la interfaz principal; login y editor de afiches quedan fuera. */
+#appShell{
+  --dash-bg:#080f1d;
+  --dash-panel:#111c2e;
+  --dash-panel-soft:#152238;
+  --dash-border:#263750;
+  --dash-text:#e8eef8;
+  --dash-muted:#91a2bb;
+  --dash-blue:#4c8dff;
+  --dash-cyan:#32c5d2;
+  background:var(--dash-bg);
+  color:var(--dash-text);
+  min-height:100vh;
+}
+#appShell>header{
+  background:radial-gradient(ellipse at 82% -20%,#254d80 0%,transparent 48%),linear-gradient(115deg,#0b1425 0%,#101f36 58%,#142c4b 100%);
+  border-bottom:1px solid #263b58;
+  border-radius:0 0 24px 24px;
+  box-shadow:0 14px 40px #0005;
+  padding:25px 0 22px;
+}
+#appShell>header h1{font-size:clamp(25px,2.5vw,34px);font-weight:850;letter-spacing:-.8px;color:#f7faff}
+#appShell>header #appSubtitle{color:#9fb4d0;font-size:14px}
+#appShell>header .account-strip{color:#a9bdd7}
+#appShell>header .account-strip button{
+  background:#1a2b43;border:1px solid #38506f;color:#e8f1ff;
+  border-radius:10px;padding:9px 13px;
+}
+#appShell>header .header-account-tools>h2{color:#eaf2ff}
+#appShell>header .app-menu-select{
+  background:#111f34;color:#e8eef8;border:1px solid #344a67;
+  box-shadow:none;border-radius:11px;
+}
+#appMain{
+  color:var(--dash-text);
+  padding-top:24px;padding-bottom:48px;
+}
+#appMain>section{
+  background:linear-gradient(145deg,#142137 0%,#101b2d 100%);
+  border:1px solid var(--dash-border);
+  border-radius:19px;
+  box-shadow:0 12px 30px #0003;
+  color:var(--dash-text);
+  padding:21px;
+}
+#appMain>section h2{
+  color:#f0f5ff;font-size:18px;font-weight:800;letter-spacing:-.25px;
+}
+#appMain #summarySection{
+  background:radial-gradient(ellipse at 100% 0%,#1d3c62 0%,transparent 48%),linear-gradient(125deg,#172942,#111d30);
+  border-color:#304b6d;
+}
+#appMain #summarySection:before{
+  content:"PANEL DE CONTROL";
+  display:block;color:#6fb5ff;font-size:10px;font-weight:900;
+  letter-spacing:1.8px;margin-bottom:8px;
+}
+#appMain #summarySection h2{font-size:23px;margin-bottom:17px}
+#appMain #summarySection .metrics{gap:13px}
+#appMain #summarySection .metric{
+  min-height:112px;position:relative;overflow:hidden;
+  background:linear-gradient(145deg,#1a2c45,#142238);
+  border:1px solid #314762;border-radius:15px;padding:17px;
+  box-shadow:0 7px 18px #0002;
+}
+#appMain #summarySection .metric:after{
+  content:"";position:absolute;right:-18px;bottom:-35px;
+  width:92px;height:92px;border-radius:50%;
+  background:#3e83ff18;border:1px solid #6da8ff18;
+}
+#appMain #summarySection .metric:nth-child(2):after{background:#28c99518;border-color:#28c99522}
+#appMain #summarySection .metric:nth-child(3):after{background:#f2b84b18;border-color:#f2b84b22}
+#appMain #summarySection .metric:nth-child(4):after{background:#9a7cff18;border-color:#9a7cff22}
+#appMain #summarySection .metric small{position:relative;z-index:1;color:#a9bad1;font-size:12px;font-weight:700}
+#appMain #summarySection .metric strong{
+  position:relative;z-index:1;display:block;margin-top:10px;
+  color:#f4f8ff;font-size:clamp(25px,2.4vw,33px);font-weight:850;letter-spacing:-.7px;
+}
+#appMain #gridSection{border-top:3px solid #4c8dff}
+#appMain #assignSection{border-top:3px solid #27bd91}
+#appMain #messageSection{border-top:3px solid #8d75ed}
+#appMain #buyersSection,#appMain #recordsSection{border-top:3px solid #32b8d0}
+#appMain #configSection{border-top:3px solid #7187a8}
+#appMain .legend,#appMain .hint,#appMain label{color:#9eafc6}
+#appMain .prizes-list{color:#c5d2e3}
+#appMain .multi-bar{color:#c5d2e3}
+#appMain .selected-box{
+  background:#0d192b;border:1px solid #2b405d;border-radius:14px;color:#e4edf9;
+}
+#appMain .selected-box .hint{color:#9eafc6}
+#appMain .sel-tag{background:#19365a;color:#cfe4ff;border-color:#355b85}
+#appMain .sel-tag.active-tag{background:#2563c7;color:#fff;border-color:#5b9aff}
+#appMain input,#appMain select,#appMain textarea{
+  background:#0b1728;color:#e8eef8;border:1px solid #344862;border-radius:11px;
+  color-scheme:dark;
+}
+#appMain input::placeholder,#appMain textarea::placeholder{color:#70839e}
+#appMain input:focus,#appMain select:focus,#appMain textarea:focus{
+  outline:3px solid #4c8dff26;border-color:#5b9cff;
+}
+#appMain button.action{
+  background:linear-gradient(135deg,#3478e5,#245bb5);color:#fff;
+  border:1px solid #5794f4;border-radius:11px;box-shadow:0 5px 14px #0003;
+}
+#appMain button.secondary,#appMain .mini-btn{
+  background:#1c2c43;color:#d8e7fb;border:1px solid #3a506d;
+}
+#appMain button.danger{background:#3b202b;color:#ffb9c2;border:1px solid #713744}
+#appMain button.whatsapp,#appMain .mini-btn.wa{background:#087d5c;color:#fff;border:1px solid #19a879}
+#appMain button:disabled{filter:saturate(.5)}
+#appMain .record,#appMain .buyer-card{
+  background:#0e1a2b;border:1px solid #2a3e59;border-radius:14px;
+  color:#e4edf9;padding:14px;box-shadow:0 4px 14px #0002;
+}
+#appMain .record:hover,#appMain .buyer-card:hover{
+  border-color:#4b719e;background:#13233a;
+}
+#appMain .buyer-card strong,#appMain .record strong{color:#f2f6ff}
+#appMain .chip{background:#1b2b42;color:#dbe8fa;border-color:#3a506d}
+#appMain .chip.pagada{background:#123c35;color:#8be3c2;border-color:#236c59}
+#appMain .chip.reservada{background:#45351b;color:#ffd58a;border-color:#82632c}
+#appMain .chip.pendiente{background:#30294d;color:#c9b9ff;border-color:#5b4a91}
+#appMain .pill{background:#24354c;color:#c7d5e8}
+#appMain .pill.pagada{background:#123c35;color:#8be3c2}
+#appMain .pill.reservada{background:#45351b;color:#ffd58a}
+#appMain .pill.pendiente{background:#30294d;color:#c9b9ff}
+#appMain .message,#appMain .backup-box{
+  background:#0b1728;color:#dbe7f6;border-color:#344862;
+}
+#appMain .toast{background:#123c35;color:#9be8c8}
+#appMain .toast.warn{background:#45351b;color:#ffdb9a}
+#appMain .num{
+  background:#1a2a40;color:#e6effc;border:1px solid #344a65;
+  border-radius:10px;min-height:49px;box-shadow:inset 0 1px #ffffff08;
+}
+#appMain .num:hover{background:#243a57;border-color:#5b83b4}
+#appMain .num.selected{background:#1d4f91;color:#fff;border-color:#70aaff;box-shadow:0 0 0 3px #4c8dff35}
+#appMain .num.pagada{background:#123e35;color:#9cebd0;border-color:#26765f}
+#appMain .num.reservada{background:#493719;color:#ffdc9a;border-color:#8b6a2e}
+#appMain .num.pendiente{background:#33294f;color:#d0c2ff;border-color:#66549e}
+#appMain .num:active{transform:scale(.96)}
+.app-primary-nav{
+  background:#101b2c;border:1px solid #2c405b;border-radius:17px;
+  box-shadow:0 16px 38px #0006;backdrop-filter:blur(16px);
+}
+.app-primary-nav:before{color:#8197b5}
+.app-primary-nav button,.app-mobile-nav button{
+  color:#a9bad1;background:transparent;
+}
+.app-primary-nav button:hover,.app-mobile-nav button:hover{
+  background:#1c2d45;color:#eaf3ff;
+}
+.app-primary-nav button[aria-current="page"],.app-mobile-nav button[aria-current="page"]{
+  background:linear-gradient(100deg,#1b3d68,#1a3150);color:#83baff;
+}
+.app-menu-toggle{
+  background:#14243a!important;color:#eaf3ff!important;
+  border:1px solid #3c5879!important;box-shadow:0 7px 20px #0005!important;
+}
+@media(min-width:1101px){
+  body.app-menu-open .app-primary-nav{background:#101b2c;border-color:#2c405b}
+}
+@media(min-width:701px) and (max-width:1100px){
+  .app-primary-nav{background:#101b2cf2;border-color:#2c405b}
+}
+@media(max-width:700px){
+  body{background:#080f1d}
+  #appShell>header{padding:18px 0 17px}
+  #appMain{padding-top:13px}
+  #appMain>section{padding:16px;border-radius:16px}
+  #appMain #summarySection .metric{min-height:96px;padding:14px}
+  .app-mobile-nav{
+    background:#101b2cf5;border-top:1px solid #2b405c;
+    box-shadow:0 -10px 28px #0006;backdrop-filter:blur(18px);
+  }
+  .app-mobile-nav button{color:#9eafc6}
+  .app-mobile-nav button[aria-current="page"]{background:#1c3b63;color:#8fc1ff}
+}
+@media(prefers-reduced-motion:no-preference){
+  #appMain>section{transition:border-color .18s ease,box-shadow .18s ease}
+}
+
 </style>
 </head>
 <body>
