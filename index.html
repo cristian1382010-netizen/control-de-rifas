@@ -651,6 +651,13 @@ header .wrap{max-width:1600px}
   #summarySection .metric:hover{transform:none}
 }
 
+
+/* Quinta métrica del panel: saldo pendiente de recaudo. */
+#appMain #summarySection .metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+#appMain #summarySection .metric-outstanding{border-color:#765a32;background:linear-gradient(145deg,#302719,#241f19)}
+#appMain #summarySection .metric-outstanding small{color:#e8c58b}
+#appMain #summarySection .metric-outstanding strong{color:#ffd58a}
+@media(max-width:900px){#appMain #summarySection .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -755,6 +762,7 @@ header .wrap{max-width:1600px}
     <div class="metric"><small>Vendidas / reservadas</small><strong id="countAssigned">0</strong></div>
     <div class="metric"><small>Pagadas</small><strong id="countPaid">0</strong></div>
     <div class="metric"><small>Dinero recibido</small><strong id="money">$0</strong></div>
+    <div class="metric metric-outstanding"><small>Dinero por cobrar</small><strong id="moneyPending">$0</strong></div>
     <div class="metric"><small>Disponibles</small><strong id="countFree">100</strong></div>
     </div>
     <div class="raffle-progress" aria-label="Progreso de la rifa">
@@ -2026,6 +2034,9 @@ async function initRaffleApp(USER_SCOPE) {
       $('countAssigned').textContent = String(assigned);
       $('countPaid').textContent = String(paid);
       $('money').textContent = money(paid * getPrice());
+      const unpaid = Math.max(0, assigned - paid);
+      const pendingMoney = $('moneyPending');
+      if (pendingMoney) pendingMoney.textContent = money(unpaid * getPrice());
       $('countFree').textContent = String(Math.max(0, totalCapacity - assigned));
       const progress = totalCapacity > 0 ? Math.min(100, Math.round((assigned / totalCapacity) * 100)) : 0;
       const progressFill = $('raffleProgressFill');
