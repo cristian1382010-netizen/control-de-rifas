@@ -1048,6 +1048,62 @@ header .wrap{max-width:1600px}
 #appMain .buyer-finance-paid span{color:#a8f0d0!important}
 #appMain .buyer-finance-debt span{color:#ffdda9!important}
 
+
+/* Móvil: encabezado compacto para liberar espacio vertical al contenido. */
+@media(max-width:700px){
+  #appShell>header{
+    padding:9px 0 10px!important;
+    border-radius:0 0 15px 15px;
+  }
+  #appShell>header .wrap{padding-left:12px;padding-right:12px}
+  #appShell>header h1{
+    font-size:19px!important;line-height:1.15;margin:0 0 2px;
+    max-width:calc(100% - 86px);
+  }
+  #appShell>header #appSubtitle{display:none!important}
+  #appShell>header .account-strip{
+    display:flex;align-items:center;gap:7px;
+    margin-top:5px!important;min-height:27px;flex-wrap:nowrap;
+  }
+  #appShell>header .account-strip #accountEmail{display:none}
+  #appShell>header .account-strip #cloudStatus{
+    flex:1 1 auto;min-width:0;font-size:10px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  #appShell>header .account-strip button{
+    flex:0 0 auto;padding:5px 8px!important;
+    border-radius:8px;font-size:10px;min-height:27px;
+  }
+  #appShell>header .header-quick-menus{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;margin-top:8px!important;align-items:start;
+  }
+  #appShell>header .header-dropdown{
+    position:relative;min-width:0;width:100%;flex:none;
+  }
+  #appShell>header .header-dropdown>summary{
+    min-height:39px;padding:6px 5px!important;
+    justify-content:center;gap:3px;
+    text-align:center;font-size:9px!important;line-height:1.15;
+    border-radius:9px;overflow-wrap:anywhere;
+  }
+  #appShell>header .header-dropdown>summary:after{font-size:11px;flex:0 0 auto}
+  #appShell>header .header-dropdown-content{
+    position:absolute;top:100%;left:0;right:auto;
+    width:min(290px,calc(100vw - 24px));
+    z-index:8600;margin-top:5px;padding:10px;
+    max-height:60vh;overflow-y:auto;
+    box-shadow:0 14px 30px #0009;
+  }
+  #appShell>header .header-dropdown:nth-child(3) .header-dropdown-content{
+    left:auto;right:0;
+  }
+  #appShell>header::after{top:7px!important;right:8px!important;font-size:42px!important;opacity:.35}
+  #appMenuToggle{top:8px!important;right:8px!important;padding:5px 7px!important;font-size:10px}
+  #appMain{padding-top:9px!important}
+}
+
 </style>
 </head>
 <body>
