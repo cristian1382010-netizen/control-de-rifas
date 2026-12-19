@@ -620,7 +620,36 @@ header .wrap{max-width:1600px}
 #appMain #confirmReminderSend:not([hidden]),
 #appMain .confirm-reminder-btn:not([hidden]),
 .confirm-reminder-btn:not([hidden]){animation:confirmReminderPulse 1.8s ease-in-out infinite}
-@keyframes confirmReminderPulse{0%,100%{box-shadow:0 0 0 2px #f59e0b55,0 5px 16px #f9731666}50%{box-shadow:0 0 0 5px #facc1544,0 7px 22px #f9731688}}
+
+/* Dashboard dinámico: tarjetas interactivas y progreso actualizado desde los datos de la rifa. */
+#summarySection .metric{
+  position:relative;
+  overflow:hidden;
+  border:1px solid #dce7f5;
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+#summarySection .metric:hover{
+  transform:translateY(-3px);
+  border-color:#8bb8ee;
+  box-shadow:0 10px 24px #173f7220;
+}
+#summarySection .metric strong{transition:color .2s ease}
+#summarySection .raffle-progress{
+  margin-top:14px;
+  padding:16px 18px;
+  border:1px solid #dce7f5;
+  border-radius:16px;
+  background:linear-gradient(115deg,#fff 0%,#f1f6ff 100%);
+}
+#summarySection .raffle-progress-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#17365d;font-size:13px}
+#summarySection .raffle-progress-heading span{font-weight:850;color:#2563eb;font-variant-numeric:tabular-nums}
+#summarySection .raffle-progress-track{height:12px;margin-top:12px;overflow:hidden;border-radius:99px;background:#dce7f5}
+#summarySection .raffle-progress-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563eb,#06b6d4);transition:width .65s cubic-bezier(.2,.8,.2,1)}
+#summarySection .raffle-progress p{margin:8px 0 0;color:#64748b;font-size:12px}
+@media(prefers-reduced-motion:reduce){
+  #summarySection .metric,#summarySection .raffle-progress-fill{transition:none}
+  #summarySection .metric:hover{transform:none}
+}
 
 </style>
 </head>
@@ -727,6 +756,13 @@ header .wrap{max-width:1600px}
     <div class="metric"><small>Pagadas</small><strong id="countPaid">0</strong></div>
     <div class="metric"><small>Dinero recibido</small><strong id="money">$0</strong></div>
     <div class="metric"><small>Disponibles</small><strong id="countFree">100</strong></div>
+    </div>
+    <div class="raffle-progress" aria-label="Progreso de la rifa">
+      <div class="raffle-progress-heading"><strong>Progreso de la rifa</strong><span id="raffleProgressText">0% ocupado</span></div>
+      <div class="raffle-progress-track" role="progressbar" aria-label="Números vendidos o reservados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="raffleProgressBar">
+        <div class="raffle-progress-fill" id="raffleProgressFill"></div>
+      </div>
+      <p id="raffleProgressDetail">0 de 100 números asignados</p>
     </div>
   </section>
 
@@ -1991,6 +2027,15 @@ async function initRaffleApp(USER_SCOPE) {
       $('countPaid').textContent = String(paid);
       $('money').textContent = money(paid * getPrice());
       $('countFree').textContent = String(Math.max(0, totalCapacity - assigned));
+      const progress = totalCapacity > 0 ? Math.min(100, Math.round((assigned / totalCapacity) * 100)) : 0;
+      const progressFill = $('raffleProgressFill');
+      const progressBar = $('raffleProgressBar');
+      const progressText = $('raffleProgressText');
+      const progressDetail = $('raffleProgressDetail');
+      if (progressFill) progressFill.style.width = progress + '%';
+      if (progressBar) progressBar.setAttribute('aria-valuenow', String(progress));
+      if (progressText) progressText.textContent = progress + '% ocupado';
+      if (progressDetail) progressDetail.textContent = assigned + ' de ' + totalCapacity + ' números asignados';
 
       const buyers = groupBuyers();
       renderBuyersDatalist(buyers);
