@@ -1281,6 +1281,65 @@ header .wrap{max-width:1600px}
   }
 }
 
+
+/* Corrección de contraste del editor de afiches: aislarlo del tema oscuro global. */
+#appMain .poster-dialog{
+  color:#17263c!important;
+  background:#f8fafc!important;
+}
+#appMain .poster-dialog h2,
+#appMain .poster-dialog h3,
+#appMain .poster-dialog strong{
+  color:#172b49!important;
+}
+#appMain .poster-dialog p,
+#appMain .poster-dialog .hint,
+#appMain .poster-dialog label,
+#appMain .poster-dialog .legend{
+  color:#475569!important;
+}
+#appMain .poster-dialog label{
+  display:block;
+  margin:10px 0 5px;
+  font-weight:750;
+  line-height:1.4;
+}
+#appMain .poster-dialog input:not([type="color"]):not([type="range"]),
+#appMain .poster-dialog select,
+#appMain .poster-dialog textarea{
+  background:#fff!important;
+  color:#17263c!important;
+  border:1px solid #cbd5e1!important;
+  color-scheme:light!important;
+}
+#appMain .poster-dialog input::placeholder,
+#appMain .poster-dialog textarea::placeholder{
+  color:#64748b!important;
+  opacity:1;
+}
+#appMain .poster-dialog .poster-controls{
+  background:#fff!important;
+  color:#17263c!important;
+  border-color:#dce5f1!important;
+}
+#appMain .poster-dialog .poster-preview-wrap{
+  background:#e8edf5!important;
+}
+#appMain .poster-dialog .poster-template{
+  color:#17263c!important;
+  background:#fff!important;
+}
+#appMain .poster-dialog #posterCanvaAiPanel p,
+#appMain .poster-dialog #posterCanvaAiPanel label{
+  color:#334155!important;
+}
+#appMain .poster-dialog #posterCanvaAiPanel h3{
+  color:#45218a!important;
+}
+#appMain .poster-dialog button.mini-btn{
+  color:#233c5d;
+}
+
 </style>
 <style>
 
