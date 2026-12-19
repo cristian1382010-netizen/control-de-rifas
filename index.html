@@ -516,6 +516,60 @@ header .wrap{max-width:1600px}
 }
 
 
+/* Menú móvil desplegable: oculto por defecto y flotante al abrirse. */
+@media (max-width: 700px) {
+  .app-menu-toggle {
+    display: block !important;
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 8501;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #14243a;
+    color: #eaf3ff;
+    border: 1px solid #3c5879;
+    box-shadow: 0 7px 20px #0007;
+  }
+  .app-primary-nav { display: none !important; }
+  body.app-menu-open .app-primary-nav {
+    display: flex !important;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: min(280px, calc(100vw - 24px));
+    max-height: none;
+    overflow-y: auto;
+    z-index: 8500;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 7px;
+    padding: 16px 12px;
+    background: #101b2c;
+    border: 1px solid #2c405b;
+    border-radius: 17px;
+    box-shadow: 0 0 0 100vmax #0009, 0 16px 38px #0008;
+  }
+  body.app-menu-open .app-primary-nav:before {
+    content: "MENÚ PRINCIPAL";
+    display: block;
+    padding: 5px 10px 10px;
+    color: #8197b5;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.4px;
+  }
+  body.app-menu-open .app-primary-nav button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 13px 14px;
+    color: #a9bad1;
+  }
+}
+
 /* Ajuste puntual: mantener el acceso a Crear afiche por encima de la barra móvil */
 @media (max-width: 700px) {
   .poster-fab {
