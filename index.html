@@ -1129,6 +1129,26 @@ header .wrap{max-width:1600px}
   }
 }
 
+
+/* Recuperar el fondo ilustrado en móviles: el body tenía un fondo sólido que lo ocultaba. */
+@media(max-width:700px){
+  html,body{min-height:100%;background-color:#10152f!important}
+  body{
+    background-image:
+      radial-gradient(ellipse at 8% 8%,rgba(255,91,145,.28),transparent 32%),
+      radial-gradient(ellipse at 92% 22%,rgba(41,211,190,.25),transparent 34%),
+      radial-gradient(ellipse at 75% 78%,rgba(131,91,255,.28),transparent 36%),
+      radial-gradient(ellipse at 12% 94%,rgba(255,177,66,.2),transparent 30%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='250' viewBox='0 0 300 250'%3E%3Cg fill='none' stroke='%23ffd98c' stroke-width='2.6' opacity='.58'%3E%3Cpath d='M22 28h68a8 8 0 0 1 8 8v8a8 8 0 0 0 0 16v8a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8v-8a8 8 0 0 0 0-16v-8a8 8 0 0 1 8-8z'/%3E%3Cpath d='M38 41h40M38 51h29M38 61h36' stroke-dasharray='3 4'/%3E%3Ccircle cx='245' cy='45' r='23'/%3E%3Ccircle cx='245' cy='45' r='16' stroke-dasharray='2 4'/%3E%3Cpath d='M238 45h14m-7-7v14'/%3E%3Cpath d='M175 150l7 13 14 2-10 10 2 14-13-7-13 7 2-14-10-10 14-2z'/%3E%3C/g%3E%3Cg fill='none' stroke='%236ce6d1' stroke-width='2.5' opacity='.6'%3E%3Cpath d='M32 174h53v43H32zM58 174v43M32 188h53M58 174c-19-5-17-22-7-19 7 2 7 11 7 19zm0 0c19-5 17-22 7-19-7 2-7 11-7 19z'/%3E%3C/g%3E%3Cg fill='%23ff91b4' opacity='.72'%3E%3Ccircle cx='139' cy='31' r='3'/%3E%3Ccircle cx='278' cy='132' r='4'/%3E%3Ccircle cx='112' cy='224' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat,no-repeat,no-repeat,no-repeat,repeat;
+    background-size: auto,auto,auto,auto,300px 250px;
+    background-position: center,center,center,center,0 0;
+    background-attachment:fixed;
+  }
+  #appShell{background:transparent!important;min-height:100vh}
+  #appShell::before{opacity:.72!important;background-size:300px 250px!important}
+}
+
 </style>
 </head>
 <body>
