@@ -1150,6 +1150,27 @@ header .wrap{max-width:1600px}
 }
 
 
+/* Móvil: mantener los menús superiores por encima de los paneles. */
+@media(max-width:700px){
+  #appShell>header{
+    position:relative!important;
+    z-index:8601!important;
+    overflow:visible!important;
+  }
+  #appShell>header .header-quick-menus{
+    position:relative!important;
+    z-index:8602!important;
+  }
+  #appShell>header .header-dropdown[open]{
+    position:relative!important;
+    z-index:8603!important;
+  }
+  #appMain{
+    position:relative!important;
+    z-index:1!important;
+  }
+}
+
 /* Paneles translúcidos: dejar visible el fondo ilustrado sin perder legibilidad. */
 #appMain>section{
   background:linear-gradient(145deg,rgba(20,33,55,.76),rgba(16,29,49,.70) 58%,rgba(23,37,59,.74)) !important;
