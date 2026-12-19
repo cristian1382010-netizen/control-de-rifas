@@ -1104,6 +1104,31 @@ header .wrap{max-width:1600px}
   #appMain{padding-top:9px!important}
 }
 
+
+/* Mostrar nuevamente el correo en móvil sin recuperar la altura anterior del encabezado. */
+@media(max-width:700px){
+  #appShell>header .account-strip{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"email email" "status logout";
+    align-items:center;column-gap:8px;row-gap:3px;
+    margin-top:6px!important;min-height:0;
+  }
+  #appShell>header .account-strip #accountEmail{
+    display:block!important;grid-area:email;
+    min-width:0;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:10px!important;line-height:1.25;color:#e4efff!important;
+  }
+  #appShell>header .account-strip #cloudStatus{
+    grid-area:status;min-width:0;font-size:9px!important;
+  }
+  #appShell>header .account-strip #logoutBtn{
+    grid-area:logout;padding:4px 7px!important;
+    min-height:24px;font-size:9px!important;
+  }
+}
+
 </style>
 </head>
 <body>
