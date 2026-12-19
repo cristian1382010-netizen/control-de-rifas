@@ -1149,6 +1149,39 @@ header .wrap{max-width:1600px}
   #appShell::before{opacity:.72!important;background-size:300px 250px!important}
 }
 
+
+/* Paneles translúcidos: dejar visible el fondo ilustrado sin perder legibilidad. */
+#appMain>section{
+  background:linear-gradient(145deg,rgba(20,33,55,.76),rgba(16,29,49,.70) 58%,rgba(23,37,59,.74)) !important;
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+#appMain #summarySection{
+  background:radial-gradient(ellipse at 100% 0%,rgba(29,60,98,.48),transparent 48%),linear-gradient(125deg,rgba(23,41,66,.78),rgba(17,29,48,.72)) !important;
+}
+#appMain .metric,
+#appMain #summarySection .metric{
+  background:linear-gradient(145deg,rgba(31,50,75,.78),rgba(20,34,56,.76)) !important;
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+}
+#appMain .record,#appMain .buyer-card{
+  background:rgba(20,34,54,.78) !important;
+}
+@media(max-width:700px){
+  #appMain>section{
+    background:linear-gradient(145deg,rgba(20,33,55,.62),rgba(16,29,49,.56) 58%,rgba(23,37,59,.60)) !important;
+    -webkit-backdrop-filter:blur(2px);
+    backdrop-filter:blur(2px);
+  }
+  #appMain #summarySection{
+    background:linear-gradient(125deg,rgba(23,41,66,.66),rgba(17,29,48,.60)) !important;
+  }
+  #appMain .metric,#appMain #summarySection .metric{
+    background:rgba(25,43,67,.70) !important;
+  }
+}
+
 </style>
 </head>
 <body>
