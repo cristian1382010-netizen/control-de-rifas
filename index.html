@@ -67,6 +67,8 @@ h2{font-size:17px;margin:0 0 10px}
 .num.reservada{background:#fff2d6;border-color:#f0cf8d;color:var(--amber)}
 .num.pendiente{background:#e9e3ff;border-color:#c9b9ff;color:var(--purple)}
 .num.pagada{background:#dff5e9;border-color:#9dd9b8;color:var(--green)}
+.available-only-control{display:flex;align-items:center;gap:9px;width:max-content;max-width:100%;margin:10px 0 12px;padding:9px 12px;border:1px solid #b9cbe2;border-radius:11px;background:#eef5ff;color:#18385e;font-size:13px;font-weight:750;cursor:pointer}
+.available-only-control input{width:18px;height:18px;accent-color:#168454}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
 .multi-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-start;background:transparent;border:0;border-radius:0;padding:0;margin:0 0 7px;font-size:12px}
 .multi-toggle{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
@@ -1330,6 +1332,10 @@ header .wrap{max-width:1600px}
       <button type="button" class="mini-btn" id="clearSelectionBtn">Dejar solo uno</button>
     </div>
     <div class="legend">🟢 Pagada · 🟡 Reservada · 🟣 Pendiente · ⚪ Disponible</div>
+    <label class="available-only-control" for="availableOnlyToggle">
+      <input type="checkbox" id="availableOnlyToggle">
+      Ver solo los números disponibles
+    </label>
     <div class="grid" id="numbers"></div>
     <div class="selected-box">
       <p class="hint" id="selectionSummary" style="margin-top:0">Marcados: <b>00</b> (1 boleta · $10.000)</p>
@@ -1882,6 +1888,8 @@ async function initRaffleApp(USER_SCOPE) {
         const n = formatNum(i);
         const d = data[n] || {};
         const s = d.status || 'Disponible';
+        const onlyAvailable = $('availableOnlyToggle')?.checked;
+        if (onlyAvailable && s !== 'Disponible') continue;
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'num ' + statusClass(s) + (selSet.has(n) ? ' selected' : '');
@@ -1895,6 +1903,9 @@ async function initRaffleApp(USER_SCOPE) {
 
   loadConfig();
   renderNumbers();
+  if ($('availableOnlyToggle')) {
+    $('availableOnlyToggle').addEventListener('change', renderNumbers);
+  }
 
   if ($('toggleConfigBtn') && $('configBody')) {
     $('toggleConfigBtn').addEventListener('click', () => {
@@ -3468,19 +3479,32 @@ async function initRaffleApp(USER_SCOPE) {
 (() => {
   const menu=document.getElementById("appMenuSelect");
   const buttons=[...document.querySelectorAll("[data-app-target]")];
-  if(!menu||!buttons.length)return;
   const updateActive=(target)=>buttons.forEach(button=>{
     const active=button.dataset.appTarget===target;
     if(active)button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });
   buttons.forEach(button=>button.addEventListener("click",()=>{
-    const target=button.dataset.appTarget;
-    menu.value=target;
-    menu.dispatchEvent(new Event("change",{bubbles:true}));
-    updateActive(target);
+    const targetId=button.dataset.appTarget;
+    const target=document.getElementById(targetId);
+    // Cerrar siempre los desplegables superiores al usar la navegación inferior o principal.
+    document.querySelectorAll("#appShell>header .header-dropdown[open]").forEach(item=>item.open=false);
+    const menuToggle=document.getElementById("appMenuToggle");
+    if(menuToggle && document.body.classList.contains("app-menu-open")){
+      document.body.classList.remove("app-menu-open");
+      menuToggle.setAttribute("aria-expanded","false");
+      menuToggle.textContent="☰ Menú";
+    }
+    // Solo ejecutar el selector de secciones cuando existe una opción para ese destino.
+    if(menu && [...menu.options].some(option=>option.value===targetId)){
+      menu.value=targetId;
+      menu.dispatchEvent(new Event("change",{bubbles:true}));
+    } else if(target) {
+      target.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    updateActive(targetId);
   }));
-  menu.addEventListener("change",()=>{if(menu.value)updateActive(menu.value);});
+  if(menu) menu.addEventListener("change",()=>{if(menu.value)updateActive(menu.value);});
 })();
 </script>
 
