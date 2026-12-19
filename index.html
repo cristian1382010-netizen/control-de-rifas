@@ -317,6 +317,20 @@ header .wrap{max-width:1600px}
   @keyframes crSectionIn{from{opacity:.72;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 }
 
+
+/* Menú lateral plegable: nunca ocupa el contenido cuando está cerrado. */
+@media(min-width:1101px){
+  .app-menu-toggle{position:fixed;top:16px;right:18px;z-index:7100;border:1px solid #cbd8e8;border-radius:12px;background:#fff;color:#173b66;padding:10px 15px;font-weight:800;box-shadow:0 5px 18px #102a561c;cursor:pointer}
+  .app-primary-nav{display:none}
+  body.app-menu-open .app-primary-nav{display:flex;position:fixed;top:76px;left:18px;bottom:20px;width:218px;max-height:calc(100vh - 96px);overflow-y:auto;z-index:7000;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:7px;padding:14px 11px;background:#fff;border:1px solid #e1e9f4;border-radius:19px;box-shadow:0 12px 34px #102a5617}
+  body.app-menu-open .app-primary-nav:before{content:"MENÚ PRINCIPAL";display:block;padding:5px 10px 10px;color:#8a9bb1;font-size:10px;font-weight:850;letter-spacing:1.4px}
+  body.app-menu-open .app-primary-nav button{width:100%;justify-content:flex-start;text-align:left;padding:13px 14px;border-radius:12px;font-size:13px;color:#53657d}
+  body.app-menu-open .app-primary-nav button[aria-current="page"]{background:linear-gradient(100deg,#e8f1ff,#f2f7ff);color:#1556a0;box-shadow:inset 3px 0 #2563eb}
+  #appMain{width:100%;max-width:1600px;margin:0 auto}
+  body.app-menu-open #appMain{width:calc(100% - 270px);max-width:1600px;margin:0 22px 0 260px}
+}
+@media(max-width:1100px){.app-menu-toggle{display:none}}
+
 </style>
 </head>
 <body>
@@ -389,7 +403,8 @@ header .wrap{max-width:1600px}
   </div>
 </header>
 
-<nav class="app-primary-nav" aria-label="Navegación principal">
+<button type="button" id="appMenuToggle" class="app-menu-toggle" aria-expanded="false" aria-controls="appPrimaryNav">☰ Menú</button>
+<nav id="appPrimaryNav" class="app-primary-nav" aria-label="Navegación principal">
   <button type="button" data-app-target="summarySection" aria-current="page">⌂ Inicio</button>
   <button type="button" data-app-target="gridSection">▦ Números</button>
   <button type="button" data-app-target="buyersSection">♙ Compradores</button>
@@ -2641,6 +2656,25 @@ async function initRaffleApp(USER_SCOPE) {
   }
   if (window.controlRifasSupabase && !canvaResult) refreshCanvaStatus();
   if (window.controlRifasSupabase && canvaResult === "connected") refreshCanvaStatus();
+})();
+</script>
+
+
+<script>
+(() => {
+  const toggle=document.getElementById("appMenuToggle");
+  const nav=document.getElementById("appPrimaryNav");
+  if(!toggle||!nav)return;
+  const setOpen=(open)=>{
+    document.body.classList.toggle("app-menu-open",open);
+    toggle.setAttribute("aria-expanded",String(open));
+    toggle.textContent=open?"✕ Cerrar menú":"☰ Menú";
+  };
+  toggle.addEventListener("click",()=>setOpen(!document.body.classList.contains("app-menu-open")));
+  nav.addEventListener("click",event=>{
+    if(event.target.closest("[data-app-target]"))setOpen(false);
+  });
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")setOpen(false);});
 })();
 </script>
 
