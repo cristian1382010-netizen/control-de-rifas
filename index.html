@@ -2042,6 +2042,11 @@ async function initRaffleApp(USER_SCOPE) {
   let posterRealtimeChannel = null;
 
   const $ = id => document.getElementById(id);
+  function saveLocalRaffleConfig(source=config) {
+    const snapshot = { ...source };
+    delete snapshot.posterDesign;
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(snapshot)); } catch (e) {}
+  }
   function setCloudStatus(message, state='') {
     const el = $('cloudStatus');
     if (!el) return;
@@ -2117,7 +2122,7 @@ async function initRaffleApp(USER_SCOPE) {
     try {
       localStorage.setItem(CFG_KEY + '_poster_design_v1', JSON.stringify(design));
       localStorage.setItem(posterTextOffsetsKey, JSON.stringify(posterTextOffsets));
-      localStorage.setItem(posterImageKey, JSON.stringify(design.image));
+      
       localStorage.setItem(posterTypographyKey, JSON.stringify(posterTypography));
       localStorage.setItem(CFG_KEY + '_poster_custom_color', JSON.stringify(design.customColor));
       localStorage.setItem(CFG_KEY + '_poster_text_styles', JSON.stringify(posterTextStyles));
@@ -2126,7 +2131,7 @@ async function initRaffleApp(USER_SCOPE) {
       localStorage.setItem(CFG_KEY + '_poster_selected_style', selectedPosterStyle);
       localStorage.setItem(CFG_KEY + '_poster_free_mode', String(!!posterFreeMode));
       config.posterDesign = design;
-      localStorage.setItem(CFG_KEY, JSON.stringify(config));
+      saveLocalRaffleConfig(config);
       queueCloudSave();
     } catch (e) {
       $('posterStatus').textContent = 'El diseño quedó guardado localmente, pero no se pudo preparar para sincronizar.';
@@ -2152,7 +2157,7 @@ async function initRaffleApp(USER_SCOPE) {
     try {
       localStorage.setItem(CFG_KEY + '_poster_design_v1', JSON.stringify(design));
       localStorage.setItem(posterTextOffsetsKey, JSON.stringify(posterTextOffsets));
-      localStorage.setItem(posterImageKey, JSON.stringify({data:posterImageData,scale:posterImageScale}));
+      
       localStorage.setItem(posterTypographyKey, JSON.stringify(posterTypography));
       localStorage.setItem(CFG_KEY + '_poster_custom_color', JSON.stringify({hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor}));
       localStorage.setItem(CFG_KEY + '_poster_text_styles', JSON.stringify(posterTextStyles));
@@ -2201,7 +2206,7 @@ async function initRaffleApp(USER_SCOPE) {
         if (remoteDesign && remoteTime > localTime) {
           config.posterDesign = remoteDesign;
           applyPosterDesign(remoteDesign);
-          try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+          try { saveLocalRaffleConfig(config); } catch (e) {}
         }
         let remoteBaseline = {};
         try { remoteBaseline = JSON.parse(cloudRemoteConfig || '{}'); } catch (e) {}
@@ -2577,7 +2582,7 @@ async function initRaffleApp(USER_SCOPE) {
     subscribePosterRealtime();
     console.info('[Control de Rifas] Sincronización completa:', Math.round(performance.now() - cloudInitStartedAt), 'ms');
     setCloudStatus('☁️ Sincronizado', 'ok');
-    try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch(e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(data)); saveLocalRaffleConfig(config); } catch(e) {}
     applyConfigToUI();
     if (localDataChangedDuringLoad || localConfigChangedDuringLoad || posterDesignNeedsUpload) queueCloudSave();
   }
@@ -2615,7 +2620,7 @@ async function initRaffleApp(USER_SCOPE) {
         configToSave.posterDesign = remoteDesign;
         config.posterDesign = remoteDesign;
         applyPosterDesign(remoteDesign);
-        try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+        try { saveLocalRaffleConfig(config); } catch (e) {}
       }
       const updateRaffle = await client.from('raffles')
         .update({ title: configToSave.title, config: configToSave, updated_at: now })
@@ -2663,7 +2668,7 @@ async function initRaffleApp(USER_SCOPE) {
     cloudRemoteNumbers = currentNumbers;
     cloudRemoteData = sanitizeMap(data);
     cloudRemoteConfig = JSON.stringify(configToSave);
-    try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(configToSave)); } catch(e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(data)); saveLocalRaffleConfig(configToSave); } catch(e) {}
     cloudSaveError = '';
     setCloudStatus('☁️ Sincronizado', 'ok');
   }
@@ -2776,7 +2781,7 @@ async function initRaffleApp(USER_SCOPE) {
     const history = config.reminderHistory && typeof config.reminderHistory === 'object' ? { ...config.reminderHistory } : {};
     history[key] = [...(Array.isArray(history[key]) ? history[key] : []), { at: new Date().toISOString() }];
     config = { ...config, reminderHistory: history };
-    try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+    try { saveLocalRaffleConfig(config); } catch (e) {}
     queueCloudSave();
     render();
     showToast('Recordatorio registrado para ' + buyer.name + '. Total: ' + history[key].length + '.');
@@ -3394,7 +3399,7 @@ async function initRaffleApp(USER_SCOPE) {
   }
   const posterImageKey=CFG_KEY+'_poster_image';let posterImageData='';let posterImageScale=100;let posterImageObject=null;
   try{const savedPosterImage=JSON.parse(localStorage.getItem(posterImageKey)||'{}');posterImageData=savedPosterImage.data||'';posterImageScale=Number(savedPosterImage.scale)||100;}catch(e){}
-  function savePosterImage(){try{localStorage.setItem(posterImageKey,JSON.stringify({data:posterImageData,scale:posterImageScale}));persistPosterDesign();}catch(e){$('posterStatus').textContent='La imagen es demasiado grande para guardarla. Prueba con una imagen más pequeña.';}}
+  function savePosterImage(){try{persistPosterDesign();}catch(e){$('posterStatus').textContent='La imagen es demasiado grande para guardarla. Prueba con una imagen más pequeña.';}}
   function loadPosterImage(){if(!posterImageData){posterImageObject=null;drawPoster();return;}const im=new Image();im.onload=()=>{posterImageObject=im;if(posterFreeMode)addPosterFreeElement('image');else drawPoster();};im.onerror=()=>{$('posterStatus').textContent='No se pudo cargar la imagen seleccionada.';};im.src=posterImageData;}
   const posterTypographyKey=CFG_KEY+'_poster_typography';
   let posterCustomHue=null,posterCustomHex='#d4a017',posterTextColor='#fff0a0';
@@ -3595,7 +3600,7 @@ async function initRaffleApp(USER_SCOPE) {
     updatePosterTextLocation();
     $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Blanco: disponible. Rojo: no disponible.';
   }
-  function savePosterConfig(){config.paymentMethods=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);try{localStorage.setItem(CFG_KEY,JSON.stringify(config));}catch(e){}queueCloudSave();}
+  function savePosterConfig(){config.paymentMethods=$('posterPayments').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20);try{saveLocalRaffleConfig(config);}catch(e){}queueCloudSave();}
   async function refreshPosterCanvaAiAccess(){
     const button=$('posterCanvaAiBtn'),status=$('posterCanvaAiStatus');
     if(!button||!status)return;
@@ -3873,7 +3878,7 @@ async function initRaffleApp(USER_SCOPE) {
         posterUnavailableNumbers: Array.isArray(config.posterUnavailableNumbers) ? config.posterUnavailableNumbers : [],
         reminderHistory: config.reminderHistory && typeof config.reminderHistory === 'object' ? config.reminderHistory : {}
       };
-      try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+      try { saveLocalRaffleConfig(config); } catch (e) {}
       selectedList = [formatNum(0)];
       activeNum = formatNum(0);
       applyConfigToUI();
