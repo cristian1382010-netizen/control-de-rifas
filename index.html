@@ -658,6 +658,32 @@ header .wrap{max-width:1600px}
 #appMain #summarySection .metric-outstanding small{color:#e8c58b}
 #appMain #summarySection .metric-outstanding strong{color:#ffd58a}
 @media(max-width:900px){#appMain #summarySection .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Tarjetas de compradores: información y pagos fáciles de identificar. */
+#appMain .buyer-info{display:grid;gap:4px;min-width:0}
+#appMain .buyer-name{font-size:15px;letter-spacing:.1px}
+#appMain .buyer-contact{display:block;color:#718198;font-size:12px;overflow-wrap:anywhere}
+#appMain .buyer-status{align-self:flex-start;font-size:11px;font-weight:850;padding:6px 10px}
+#appMain .buyer-finance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
+#appMain .buyer-finance-item{display:grid;gap:5px;min-width:0;padding:10px 11px;border:1px solid #dce6f2;border-radius:11px;background:#f5f8fc}
+#appMain .buyer-finance-item span{font-size:10px;font-weight:750;color:#718198;text-transform:uppercase;letter-spacing:.45px}
+#appMain .buyer-finance-item strong{font-size:14px;font-weight:900;color:#243b58;overflow-wrap:anywhere}
+#appMain .buyer-finance-paid{background:#edf9f3;border-color:#c9ead9}
+#appMain .buyer-finance-paid strong{color:#087d55!important}
+#appMain .buyer-finance-debt{background:#fff5e8;border-color:#f3d7ad}
+#appMain .buyer-finance-debt strong{color:#b65b12!important}
+#appMain .buyer-finance-zero{background:#edf9f3;border-color:#c9ead9}
+#appMain .buyer-finance-zero strong{color:#087d55!important}
+@media(max-width:520px){
+  #appMain .buyer-finance{gap:6px}
+  #appMain .buyer-finance-item{padding:9px 7px}
+  #appMain .buyer-finance-item span{font-size:9px;letter-spacing:0}
+  #appMain .buyer-finance-item strong{font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #appMain .buyer-card{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+  #appMain .buyer-card:hover{transform:translateY(-2px)}
+}
 </style>
 </head>
 <body>
@@ -1841,12 +1867,13 @@ async function initRaffleApp(USER_SCOPE) {
             const total = b.tickets.length * getPrice();
             const paid = b.paidCount * getPrice();
             const debt = Math.max(0, total - paid);
-            const sub = document.createElement('small');
-            sub.textContent = (b.phone || 'Sin celular') + ' · ' + b.tickets.length
-              + (b.tickets.length === 1 ? ' boleta' : ' boletas')
-              + ' · Pagado: ' + money(paid)
-              + (isPending ? ' · Debe: ' + money(debt) : ' · Saldo: $0');
-            info.append(name, sub);
+            info.className = 'buyer-info';
+            name.className = 'buyer-name';
+            const contact = document.createElement('small');
+            contact.className = 'buyer-contact';
+            contact.textContent = '☎ ' + (b.phone || 'Sin celular') + ' · ' + b.tickets.length
+              + (b.tickets.length === 1 ? ' boleta' : ' boletas');
+            info.append(name, contact);
             if (b.reminders && b.reminders.length) {
               const note = document.createElement('small');
               note.style.display = 'block';
@@ -1857,7 +1884,25 @@ async function initRaffleApp(USER_SCOPE) {
             const badge = document.createElement('span');
             badge.className = 'pill ' + (isPending ? 'pendiente' : 'pagada');
             badge.textContent = isPending ? 'Debe ' + money(debt) : 'Pagado';
+            badge.className = 'pill buyer-status ' + (isPending ? 'pendiente' : 'pagada');
             top.append(info, badge);
+
+            const finance = document.createElement('div');
+            finance.className = 'buyer-finance';
+            const addFinanceItem = (label, value, kind) => {
+              const item = document.createElement('div');
+              item.className = 'buyer-finance-item' + (kind ? ' ' + kind : '');
+              const caption = document.createElement('span');
+              caption.textContent = label;
+              const amount = document.createElement('strong');
+              amount.textContent = value;
+              item.append(caption, amount);
+              finance.appendChild(item);
+            };
+            addFinanceItem('Total', money(total), '');
+            addFinanceItem('Pagado', money(paid), 'buyer-finance-paid');
+            addFinanceItem(isPending ? 'Saldo pendiente' : 'Saldo', money(debt), isPending ? 'buyer-finance-debt' : 'buyer-finance-zero');
+
             const chips = document.createElement('div');
             chips.className = 'buyer-nums';
             for (const t of b.tickets) {
@@ -1871,7 +1916,7 @@ async function initRaffleApp(USER_SCOPE) {
               });
               chips.appendChild(chip);
             }
-            card.append(top, chips);
+            card.append(top, finance, chips);
             if (isPending) {
               const actions = document.createElement('div');
               actions.className = 'buyer-actions';
