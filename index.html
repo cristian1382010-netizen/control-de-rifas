@@ -2203,19 +2203,10 @@ async function initRaffleApp(USER_SCOPE) {
           applyPosterDesign(remoteDesign);
           try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
         }
-        cloudRemoteConfig = JSON.stringify({
-          title:String(raw.title || payload.new.title || DEFAULT_CONFIG.title).trim() || DEFAULT_CONFIG.title,
-          totalNumbers:Math.min(5000,Math.max(10,parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)),
-          price:Math.max(0,Number(raw.price ?? DEFAULT_CONFIG.price)),
-          drawDate:String(raw.drawDate ?? DEFAULT_CONFIG.drawDate).trim(),
-          paymentDeadline:String(raw.paymentDeadline ?? DEFAULT_CONFIG.paymentDeadline).trim() || DEFAULT_CONFIG.paymentDeadline,
-          lottery:String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
-          prizes:Array.isArray(raw.prizes)&&raw.prizes.length?raw.prizes.map(x=>String(x).trim()).filter(Boolean):[...DEFAULT_CONFIG.prizes],
-          paymentMethods:Array.isArray(raw.paymentMethods)?raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20):[],
-          posterUnavailableNumbers:Array.isArray(raw.posterUnavailableNumbers)?raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)):[],
-          reminderHistory:raw.reminderHistory && typeof raw.reminderHistory === 'object' && !Array.isArray(raw.reminderHistory) ? raw.reminderHistory : {},
-          posterDesign:remoteDesign
-        });
+        let remoteBaseline = {};
+        try { remoteBaseline = JSON.parse(cloudRemoteConfig || '{}'); } catch (e) {}
+        remoteBaseline.posterDesign = remoteDesign;
+        cloudRemoteConfig = JSON.stringify(remoteBaseline);
       })
       .subscribe(status => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('[Control de Rifas] Sincronización en vivo del afiche no disponible:', status);
@@ -2607,6 +2598,15 @@ async function initRaffleApp(USER_SCOPE) {
       if (latestRaffle.error) throw latestRaffle.error;
       if (!latestRaffle.data) throw new Error('No se encontró la rifa activa para sincronizar.');
       const latestConfig = latestRaffle.data.config && typeof latestRaffle.data.config === 'object' ? latestRaffle.data.config : {};
+      let baselineConfig = {};
+      try { baselineConfig = JSON.parse(cloudRemoteConfig || '{}'); } catch (e) {}
+      // Adopta del servidor los campos que este dispositivo no modificó localmente.
+      const sharedConfigKeys = ['title','totalNumbers','price','drawDate','paymentDeadline','lottery','prizes','paymentMethods','posterUnavailableNumbers','reminderHistory'];
+      for (const key of sharedConfigKeys) {
+        if (JSON.stringify(configToSave[key] ?? null) === JSON.stringify(baselineConfig[key] ?? null) && Object.prototype.hasOwnProperty.call(latestConfig,key)) {
+          configToSave[key] = latestConfig[key];
+        }
+      }
       const remoteDesign = latestConfig.posterDesign && typeof latestConfig.posterDesign === 'object' ? latestConfig.posterDesign : null;
       const localDesign = configToSave.posterDesign && typeof configToSave.posterDesign === 'object' ? configToSave.posterDesign : null;
       const remoteTime = Date.parse(remoteDesign && remoteDesign.updatedAt || '') || 0;
@@ -2626,6 +2626,8 @@ async function initRaffleApp(USER_SCOPE) {
         .maybeSingle();
       if (updateRaffle.error) throw updateRaffle.error;
       if (!updateRaffle.data) throw new Error('La rifa cambió en otro dispositivo. No se sobrescribieron esos cambios; vuelve a sincronizar.');
+      config = { ...configToSave };
+      applyConfigToUI();
     }
 
     const rows = Object.entries(data).filter(([n, d]) => VALID_STATUSES.has(d.status) && String(d.name || '').trim()).map(([n, d]) => ({
