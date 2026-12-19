@@ -836,6 +836,137 @@ header .wrap{max-width:1600px}
   }
 }
 
+
+/* Renovación de paneles: más personalidad visual sin cambiar controles ni lógica. */
+#appMain>section{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(80,132,255,.17),transparent 38%),
+    linear-gradient(145deg,#172941 0%,#101d31 58%,#17253b 100%);
+  border:1px solid rgba(133,171,220,.28);
+  border-radius:22px;
+  box-shadow:0 18px 42px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.07);
+}
+#appMain>section::before{
+  content:"";
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:.24;
+  background-image:radial-gradient(circle,rgba(206,224,255,.38) 1px,transparent 1.6px);
+  background-size:19px 19px;
+  mask-image:linear-gradient(135deg,#000,transparent 72%);
+}
+#appMain>section h2{
+  display:flex;align-items:center;gap:10px;
+  color:#f5f8ff;font-size:clamp(18px,1.7vw,22px);
+  font-weight:900;letter-spacing:-.45px;
+  padding-bottom:12px;margin-bottom:14px;
+  border-bottom:1px solid rgba(165,194,231,.18);
+}
+#appMain>section h2::before{
+  content:"";width:7px;height:25px;flex:0 0 7px;border-radius:9px;
+  background:linear-gradient(180deg,#ffcf70,#ff7c9d);
+  box-shadow:0 0 18px rgba(255,173,105,.4);
+}
+#appMain #summarySection{
+  background:
+    radial-gradient(ellipse at 5% 0%,rgba(44,190,183,.18),transparent 35%),
+    radial-gradient(ellipse at 100% 100%,rgba(133,91,255,.2),transparent 42%),
+    linear-gradient(135deg,#172b48,#111d32 65%,#202346);
+}
+#appMain #summarySection .metric{
+  position:relative;overflow:hidden;min-height:105px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:15px 16px;border-radius:17px;
+  background:linear-gradient(145deg,#203c5c,#172b45);
+  border:1px solid rgba(120,174,235,.34);
+  box-shadow:0 9px 20px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.08);
+}
+#appMain #summarySection .metric::after{
+  content:"";position:absolute;width:90px;height:90px;right:-25px;bottom:-42px;
+  border:13px solid rgba(116,183,255,.12);border-radius:50%;
+  box-shadow:0 0 0 12px rgba(116,183,255,.045);
+}
+#appMain #summarySection .metric:nth-child(2){
+  background:linear-gradient(145deg,#174b43,#15352f);
+  border-color:#3b9e7e;
+}
+#appMain #summarySection .metric:nth-child(2)::after{border-color:#62d6a52c}
+#appMain #summarySection .metric:nth-child(3){
+  background:linear-gradient(145deg,#49366c,#292448);
+  border-color:#9274d0;
+}
+#appMain #summarySection .metric:nth-child(3)::after{border-color:#c5a4ff30}
+#appMain #summarySection .metric:nth-child(4){
+  background:linear-gradient(145deg,#624322,#382b22);
+  border-color:#d39b4c;
+}
+#appMain #summarySection .metric:nth-child(4)::after{border-color:#ffd17b35}
+#appMain #summarySection .metric:nth-child(5){
+  background:linear-gradient(145deg,#17465c,#172f48);
+  border-color:#43a8c4;
+}
+#appMain #summarySection .metric:nth-child(5)::after{border-color:#69e0ee30}
+#appMain #summarySection .metric small{position:relative;z-index:1;color:#d1def0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.65px}
+#appMain #summarySection .metric strong{position:relative;z-index:1;color:#fff;font-size:clamp(25px,2.4vw,32px);font-weight:950;text-shadow:0 3px 14px #0004}
+#appMain #summarySection .raffle-progress{
+  border:1px solid #4b6689;background:linear-gradient(110deg,#172c49,#202c50);
+  border-radius:16px;padding:16px;box-shadow:inset 0 1px 0 #ffffff12;
+}
+#appMain #summarySection .raffle-progress-heading{color:#eaf2ff}
+#appMain #summarySection .raffle-progress-track{height:14px;background:#0b1729;border:1px solid #526b8c}
+#appMain #summarySection .raffle-progress-fill{background:linear-gradient(90deg,#38d6bd,#428bff,#b47aff);box-shadow:0 0 16px #42bce888}
+#appMain #gridSection{background:radial-gradient(ellipse at 0 0,#245a9b35,transparent 48%),linear-gradient(145deg,#152941,#101b2e)}
+#appMain #assignSection{background:radial-gradient(ellipse at 100% 0,#27bd9130,transparent 48%),linear-gradient(145deg,#15352f,#101f2d)}
+#appMain #messageSection{background:radial-gradient(ellipse at 100% 0,#9b78f333,transparent 48%),linear-gradient(145deg,#292445,#171d32)}
+#appMain #buyersSection,#appMain #recordsSection{background:radial-gradient(ellipse at 100% 0,#32b8d033,transparent 48%),linear-gradient(145deg,#153343,#111e30)}
+#appMain #configSection{background:radial-gradient(ellipse at 100% 0,#8da8d02b,transparent 48%),linear-gradient(145deg,#202e43,#121d2d)}
+#appMain .num{
+  min-height:51px;border-radius:11px;
+  background:linear-gradient(145deg,#233a58,#172a43);
+  border:1px solid #3c587a;color:#eaf3ff;
+  box-shadow:inset 0 1px 0 #ffffff0d,0 3px 7px #0002;
+  transition:transform .16s ease,border-color .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+#appMain .num:hover{transform:translateY(-2px);filter:brightness(1.22);border-color:#8cbcff;box-shadow:0 7px 15px #0004}
+#appMain .num.reservada{background:linear-gradient(145deg,#62451f,#3d301f);border-color:#c7964e;color:#ffe0a3}
+#appMain .num.pendiente{background:linear-gradient(145deg,#49366e,#2e294b);border-color:#9274d0;color:#e4d5ff}
+#appMain .num.pagada{background:linear-gradient(145deg,#17634c,#174336);border-color:#4bc497;color:#c5ffe5}
+#appMain .num.selected{background:linear-gradient(145deg,#2676ce,#244d9b);border:2px solid #a8d2ff;color:#fff;box-shadow:0 0 0 3px #4b9aff55,0 8px 20px #0005}
+#appMain .buyer-card,#appMain .record{
+  background:linear-gradient(135deg,#1d334d,#17283d);
+  border:1px solid #3a5675;border-radius:15px;
+  box-shadow:0 7px 17px #0002;
+}
+#appMain .buyer-name,#appMain .record strong{color:#f2f7ff}
+#appMain .buyer-contact{color:#a9bbd2}
+#appMain .buyer-finance-item{background:#14263b;border-color:#3b526e}
+#appMain .buyer-finance-item span{color:#a9bbd2}
+#appMain .buyer-finance-item strong{color:#f2f7ff}
+#appMain .buyer-finance-paid{background:#123b32;border-color:#28745e}
+#appMain .buyer-finance-debt{background:#49331e;border-color:#a66c35}
+#appMain .buyer-search-field{background:#0d1b2d;border-color:#466487}
+#appMain .selected-box{background:#12243a;border-color:#3a5879}
+#appMain button.action{background:linear-gradient(115deg,#347de8,#6755d9);border:1px solid #8ab7ff;box-shadow:0 7px 18px #1d57b955}
+#appMain button.whatsapp{background:linear-gradient(115deg,#0e9b69,#087a67);border:1px solid #51d4a4}
+#appMain button.secondary,#appMain .mini-btn{background:linear-gradient(145deg,#29415f,#1b2e48);border:1px solid #4b6688}
+@media(hover:hover) and (pointer:fine){
+  #appMain .metric{transition:transform .18s ease,box-shadow .18s ease}
+  #appMain .metric:hover{transform:translateY(-4px);box-shadow:0 14px 26px #0004}
+  #appMain>section{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  #appMain>section:hover{border-color:#7199c7;box-shadow:0 22px 48px #0004}
+}
+@media(max-width:700px){
+  #appMain>section{border-radius:17px;padding:14px}
+  #appMain #summarySection .metric{min-height:91px;padding:12px}
+  #appMain .num{min-height:43px}
+}
+@media(prefers-reduced-motion:reduce){
+  #appMain .num,#appMain .metric,#appMain>section{transition:none}
+  #appMain .num:hover,#appMain .metric:hover,#appMain>section:hover{transform:none}
+}
+
 </style>
 </head>
 <body>
