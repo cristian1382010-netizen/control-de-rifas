@@ -219,6 +219,50 @@ header .wrap{max-width:1600px}
 }
 
 
+
+/* Renovación visual de Control de Rifas: estilos de la app, sin tocar el editor de afiches. */
+#appShell{--ui-bg:#f4f7fc;--ui-card:#fff;--ui-ink:#14243b;--ui-muted:#64748b;--ui-accent:#2563eb}
+#appShell>header{background:linear-gradient(125deg,#101f3d 0%,#173f72 58%,#2563a8 100%);padding:22px 0 20px;border-radius:0 0 26px 26px;box-shadow:0 12px 32px #102a5622}
+#appShell>header .wrap{max-width:1600px}
+#appShell>header h1{font-size:clamp(23px,2.2vw,30px);font-weight:850;letter-spacing:-.6px}
+#appShell>header .account-strip{margin-top:15px}
+#appShell>header .account-strip button{background:#ffffff20;border:1px solid #ffffff55;border-radius:10px;padding:9px 13px}
+#appShell>header .app-menu-row{justify-content:flex-start;margin-top:14px}
+#appShell>header .app-menu-select{min-height:40px}
+#appMain>section{border:1px solid #e3eaf4;border-radius:18px;box-shadow:0 8px 26px rgba(22,47,82,.055);padding:18px}
+#appMain>section h2{font-size:18px;letter-spacing:-.2px;color:#172b49}
+#appMain #summarySection{background:linear-gradient(135deg,#fff 0%,#f8fbff 100%)}
+#appMain .metric{border:1px solid #e6edf7;border-radius:14px;background:#fff;padding:15px;box-shadow:0 4px 12px #193b6410}
+#appMain .metric small{font-weight:650;letter-spacing:.1px}
+#appMain .metric strong{font-size:clamp(21px,2vw,27px);color:#183b68}
+#appMain .num{border-radius:12px;min-height:49px;transition:transform .12s ease,box-shadow .12s ease}
+#appMain .num:active{transform:scale(.96)}
+#appMain .num.selected{box-shadow:0 0 0 3px #2563eb55;border-color:#2563eb}
+#appMain input,#appMain select,#appMain textarea{border-radius:11px;border-color:#d8e2ef}
+#appMain input:focus,#appMain select:focus,#appMain textarea:focus{outline:3px solid #2563eb20;border-color:#4385df}
+#appMain button.action{border-radius:12px;min-height:46px;box-shadow:0 3px 8px #102a5610;transition:transform .12s ease,filter .12s ease}
+#appMain button.action:active{transform:translateY(1px)}
+#appMain .selected-box{background:#f5f9ff;border-color:#dbe8f8}
+#appMain .record,#appMain .buyer-card{border-radius:13px;border-color:#e1e9f3;padding:13px}
+.app-primary-nav{position:sticky;top:0;z-index:7000;display:flex;justify-content:center;gap:8px;padding:9px 16px;background:#ffffffed;border-bottom:1px solid #e5ebf4;backdrop-filter:blur(14px)}
+.app-primary-nav button,.app-mobile-nav button{border:0;background:transparent;color:#53647b;border-radius:11px;padding:10px 16px;font:700 13px/1.2 system-ui;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.app-primary-nav button:hover,.app-mobile-nav button:hover{background:#eef4fc;color:#174a86}
+.app-primary-nav button[aria-current="page"],.app-mobile-nav button[aria-current="page"]{background:#e8f1ff;color:#1556a0}
+.app-mobile-nav{display:none}
+@media(max-width:700px){
+  body{padding-bottom:76px}
+  #appShell>header{padding:17px 0 16px;border-radius:0 0 20px 20px}
+  #appMain>section{padding:14px;border-radius:15px}
+  .app-primary-nav{display:none}
+  .app-mobile-nav{position:fixed;left:0;right:0;bottom:0;z-index:8000;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));background:#fffffff2;border-top:1px solid #dfe7f2;box-shadow:0 -8px 25px #102a5618;backdrop-filter:blur(16px)}
+  .app-mobile-nav button{min-width:0;flex-direction:column;gap:3px;padding:7px 3px;font-size:10px;border-radius:10px}
+  .app-mobile-nav button .nav-icon{font-size:19px;line-height:1.1}
+  #appMain{padding-bottom:12px}
+}
+@media(min-width:701px){
+  .app-mobile-nav{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -290,6 +334,20 @@ header .wrap{max-width:1600px}
     <p style="font-size:11px;color:#dbeafe;margin:8px 0 0">Tus cambios se sincronizan con tu cuenta cuando hay conexión. Usa siempre el respaldo manual como copia adicional.</p>
   </div>
 </header>
+
+<nav class="app-primary-nav" aria-label="Navegación principal">
+  <button type="button" data-app-target="summarySection" aria-current="page">⌂ Inicio</button>
+  <button type="button" data-app-target="gridSection">▦ Números</button>
+  <button type="button" data-app-target="buyersSection">♙ Compradores</button>
+  <button type="button" data-app-target="recordsSection">☷ Registros</button>
+  <button type="button" data-app-target="configSection">⚙ Configuración</button>
+</nav>
+<nav class="app-mobile-nav" aria-label="Navegación móvil">
+  <button type="button" data-app-target="summarySection" aria-current="page"><span class="nav-icon">⌂</span><span>Inicio</span></button>
+  <button type="button" data-app-target="gridSection"><span class="nav-icon">▦</span><span>Números</span></button>
+  <button type="button" data-app-target="buyersSection"><span class="nav-icon">♙</span><span>Compradores</span></button>
+  <button type="button" data-app-target="configSection"><span class="nav-icon">☰</span><span>Más</span></button>
+</nav>
 
 <main class="wrap" id="appMain">
   <section id="summarySection">
@@ -2388,6 +2446,27 @@ async function initRaffleApp(USER_SCOPE) {
   });
 })();
 </script>
+
+<script>
+(() => {
+  const menu=document.getElementById("appMenuSelect");
+  const buttons=[...document.querySelectorAll("[data-app-target]")];
+  if(!menu||!buttons.length)return;
+  const updateActive=(target)=>buttons.forEach(button=>{
+    const active=button.dataset.appTarget===target;
+    if(active)button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
+  buttons.forEach(button=>button.addEventListener("click",()=>{
+    const target=button.dataset.appTarget;
+    menu.value=target;
+    menu.dispatchEvent(new Event("change",{bubbles:true}));
+    updateActive(target);
+  }));
+  menu.addEventListener("change",()=>{if(menu.value)updateActive(menu.value);});
+})();
+</script>
+
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script>
 
 <script>
