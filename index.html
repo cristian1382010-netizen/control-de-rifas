@@ -767,6 +767,7 @@ async function initRaffleApp(USER_SCOPE) {
   let cloudSaveTimer = null;
   let cloudSaveChain = Promise.resolve();
   let cloudSaveError = '';
+  let posterRealtimeChannel = null;
 
   const $ = id => document.getElementById(id);
   function setCloudStatus(message, state='') {
@@ -1261,6 +1262,7 @@ async function initRaffleApp(USER_SCOPE) {
     cloudRemoteConfig = JSON.stringify(remoteConfig);
     cloudReady = true;
     cloudLoading = false;
+    subscribePosterRealtime();
     console.info('[Control de Rifas] Sincronización completa:', Math.round(performance.now() - cloudInitStartedAt), 'ms');
     setCloudStatus('☁️ Sincronizado', 'ok');
     try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch(e) {}
@@ -1274,11 +1276,35 @@ async function initRaffleApp(USER_SCOPE) {
     const now = new Date().toISOString();
     const configToSave = JSON.parse(JSON.stringify(config));
     if (JSON.stringify(configToSave) !== cloudRemoteConfig) {
+      // Bloqueo optimista: vuelve a leer la versión remota antes de guardar para no pisar
+      // un afiche más reciente que haya guardado el otro dispositivo.
+      const latestRaffle = await client.from('raffles')
+        .select('config,updated_at')
+        .eq('id', cloudRaffleId)
+        .eq('owner_id', USER_SCOPE)
+        .maybeSingle();
+      if (latestRaffle.error) throw latestRaffle.error;
+      if (!latestRaffle.data) throw new Error('No se encontró la rifa activa para sincronizar.');
+      const latestConfig = latestRaffle.data.config && typeof latestRaffle.data.config === 'object' ? latestRaffle.data.config : {};
+      const remoteDesign = latestConfig.posterDesign && typeof latestConfig.posterDesign === 'object' ? latestConfig.posterDesign : null;
+      const localDesign = configToSave.posterDesign && typeof configToSave.posterDesign === 'object' ? configToSave.posterDesign : null;
+      const remoteTime = Date.parse(remoteDesign && remoteDesign.updatedAt || '') || 0;
+      const localTime = Date.parse(localDesign && localDesign.updatedAt || '') || 0;
+      if (remoteDesign && (!localDesign || remoteTime >= localTime)) {
+        configToSave.posterDesign = remoteDesign;
+        config.posterDesign = remoteDesign;
+        applyPosterDesign(remoteDesign);
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+      }
       const updateRaffle = await client.from('raffles')
         .update({ title: configToSave.title, config: configToSave, updated_at: now })
         .eq('id', cloudRaffleId)
-        .eq('owner_id', USER_SCOPE);
+        .eq('owner_id', USER_SCOPE)
+        .eq('updated_at', latestRaffle.data.updated_at)
+        .select('id')
+        .maybeSingle();
       if (updateRaffle.error) throw updateRaffle.error;
+      if (!updateRaffle.data) throw new Error('La rifa cambió en otro dispositivo. No se sobrescribieron esos cambios; vuelve a sincronizar.');
     }
 
     const rows = Object.entries(data).filter(([n, d]) => VALID_STATUSES.has(d.status) && String(d.name || '').trim()).map(([n, d]) => ({
@@ -1333,6 +1359,51 @@ async function initRaffleApp(USER_SCOPE) {
         showToast('No se pudo sincronizar con la nube. Conserva tu respaldo manual. ' + cloudSaveError, true);
       });
     }, 650);
+  }
+
+  function subscribePosterRealtime() {
+    const client = window.controlRifasSupabase;
+    if (!client || !cloudRaffleId || !cloudReady) return;
+    if (posterRealtimeChannel) {
+      try { client.removeChannel(posterRealtimeChannel); } catch (e) {}
+      posterRealtimeChannel = null;
+    }
+    posterRealtimeChannel = client
+      .channel('raffle-poster-' + cloudRaffleId)
+      .on('postgres_changes', {
+        event:'UPDATE',
+        schema:'public',
+        table:'raffles',
+        filter:'id=eq.' + cloudRaffleId
+      }, payload => {
+        const raw = payload && payload.new && payload.new.config;
+        if (!raw || typeof raw !== 'object') return;
+        const remoteDesign = raw.posterDesign && typeof raw.posterDesign === 'object' ? raw.posterDesign : null;
+        const localTime = Date.parse(config.posterDesign && config.posterDesign.updatedAt || '') || 0;
+        const remoteTime = Date.parse(remoteDesign && remoteDesign.updatedAt || '') || 0;
+        if (remoteDesign && remoteTime > localTime) {
+          config.posterDesign = remoteDesign;
+          applyPosterDesign(remoteDesign);
+          try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+        }
+        cloudRemoteConfig = JSON.stringify({
+          title:String(raw.title || payload.new.title || DEFAULT_CONFIG.title).trim() || DEFAULT_CONFIG.title,
+          totalNumbers:Math.min(5000,Math.max(10,parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)),
+          price:Math.max(0,Number(raw.price ?? DEFAULT_CONFIG.price)),
+          drawDate:String(raw.drawDate ?? DEFAULT_CONFIG.drawDate).trim(),
+          paymentDeadline:String(raw.paymentDeadline ?? DEFAULT_CONFIG.paymentDeadline).trim() || DEFAULT_CONFIG.paymentDeadline,
+          lottery:String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
+          prizes:Array.isArray(raw.prizes)&&raw.prizes.length?raw.prizes.map(x=>String(x).trim()).filter(Boolean):[...DEFAULT_CONFIG.prizes],
+          paymentMethods:Array.isArray(raw.paymentMethods)?raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20):[],
+          posterUnavailableNumbers:Array.isArray(raw.posterUnavailableNumbers)?raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)):[],
+          posterDesign:remoteDesign
+        });
+      })
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.warn('[Control de Rifas] Sincronización en vivo del afiche no disponible:', status);
+        }
+      });
   }
 
   async function initStorage() {
