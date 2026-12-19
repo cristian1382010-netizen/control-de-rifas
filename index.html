@@ -796,6 +796,123 @@ async function initRaffleApp(USER_SCOPE) {
     const hint = $('raffleManagerHint');
     if (hint) hint.textContent = 'Tienes ' + cloudRaffles.length + ' de 3 rifas. Cada una conserva sus propias boletas y configuración.';
   }
+  function readLocalPosterDesign() {
+    const parse = suffix => {
+      try { const raw = localStorage.getItem(CFG_KEY + suffix); return raw === null ? null : JSON.parse(raw); }
+      catch (e) { return null; }
+    };
+    const saved = parse('_poster_design_v1');
+    if (saved && typeof saved === 'object') return saved;
+    const textOffsets = parse('_poster_text_offsets');
+    const image = parse('_poster_image');
+    const typography = parse('_poster_typography');
+    const customColor = parse('_poster_custom_color');
+    const textStyles = parse('_poster_text_styles');
+    const text = parse('_poster_text');
+    const freeDesign = parse('_poster_free_design');
+    const selectedStyle = localStorage.getItem(CFG_KEY + '_poster_selected_style');
+    const freeMode = localStorage.getItem(CFG_KEY + '_poster_free_mode');
+    if (![textOffsets,image,typography,customColor,textStyles,text,freeDesign,selectedStyle,freeMode].some(v => v !== null)) return null;
+    return { version:1, updatedAt:null, selectedStyle, freeMode:freeMode === 'true', textOffsets, image, typography, customColor, textStyles, text, freeDesign };
+  }
+
+  function hasMeaningfulPosterDesign(d) {
+    if (!d || typeof d !== 'object') return false;
+    if (d.updatedAt) return true;
+    if (d.selectedStyle && d.selectedStyle !== 'dorado-referencia') return true;
+    if (d.freeMode) return true;
+    if (d.image && d.image.data) return true;
+    if (d.textOffsets && Object.values(d.textOffsets).some(v => v && (Number(v.x) !== 0 || Number(v.y) !== 0))) return true;
+    if (d.customColor && (d.customColor.hue !== null && d.customColor.hue !== undefined || (d.customColor.hex && d.customColor.hex !== '#d4a017') || (d.customColor.textColor && d.customColor.textColor !== '#fff0a0'))) return true;
+    if (d.textStyles && Object.keys(d.textStyles).length) return true;
+    if (d.text && Object.keys(d.text).length) return true;
+    if (d.typography && (d.typography.font && d.typography.font !== 'Georgia' || Number(d.typography.scale || 100) !== 100)) return true;
+    if (d.freeDesign && (Array.isArray(d.freeDesign.elements) && d.freeDesign.elements.length || d.freeDesign.background && d.freeDesign.background !== '#ffffff')) return true;
+    return false;
+  }
+
+  function persistPosterDesign() {
+    const design = {
+      version:1,
+      updatedAt:new Date().toISOString(),
+      selectedStyle:selectedPosterStyle,
+      freeMode:!!posterFreeMode,
+      textOffsets:posterTextOffsets,
+      image:{data:posterImageData,scale:posterImageScale},
+      typography:posterTypography,
+      customColor:{hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor},
+      textStyles:posterTextStyles,
+      text:posterTextOverrides,
+      freeDesign:{elements:posterFreeElements,background:posterFreeBackground},
+      selectedTarget:posterStyleTarget
+    };
+    try {
+      localStorage.setItem(CFG_KEY + '_poster_design_v1', JSON.stringify(design));
+      localStorage.setItem(posterTextOffsetsKey, JSON.stringify(posterTextOffsets));
+      localStorage.setItem(posterImageKey, JSON.stringify(design.image));
+      localStorage.setItem(posterTypographyKey, JSON.stringify(posterTypography));
+      localStorage.setItem(CFG_KEY + '_poster_custom_color', JSON.stringify(design.customColor));
+      localStorage.setItem(CFG_KEY + '_poster_text_styles', JSON.stringify(posterTextStyles));
+      localStorage.setItem(posterTextKey, JSON.stringify(posterTextOverrides));
+      localStorage.setItem(posterFreeKey, JSON.stringify(design.freeDesign));
+      localStorage.setItem(CFG_KEY + '_poster_selected_style', selectedPosterStyle);
+      localStorage.setItem(CFG_KEY + '_poster_free_mode', String(!!posterFreeMode));
+      config.posterDesign = design;
+      localStorage.setItem(CFG_KEY, JSON.stringify(config));
+      queueCloudSave();
+    } catch (e) {
+      $('posterStatus').textContent = 'El diseño quedó guardado localmente, pero no se pudo preparar para sincronizar.';
+    }
+  }
+
+  function applyPosterDesign(design) {
+    if (!design || typeof design !== 'object') return;
+    posterTextOffsets = design.textOffsets && typeof design.textOffsets === 'object' ? design.textOffsets : {};
+    posterImageData = design.image && typeof design.image.data === 'string' ? design.image.data : '';
+    posterImageScale = Number(design.image && design.image.scale) || 100;
+    posterTypography = {font:'Georgia',scale:100,...(design.typography || {})};
+    posterCustomHue = design.customColor && design.customColor.hue !== undefined ? design.customColor.hue : null;
+    posterCustomHex = design.customColor && design.customColor.hex || '#d4a017';
+    posterTextColor = design.customColor && design.customColor.textColor || '#fff0a0';
+    posterTextStyles = design.textStyles && typeof design.textStyles === 'object' ? design.textStyles : {};
+    posterTextOverrides = design.text && typeof design.text === 'object' ? design.text : {};
+    posterFreeElements = design.freeDesign && Array.isArray(design.freeDesign.elements) ? design.freeDesign.elements : [];
+    posterFreeBackground = design.freeDesign && design.freeDesign.background || '#ffffff';
+    selectedPosterStyle = posterTemplates.some(v => v.id === design.selectedStyle) ? design.selectedStyle : 'dorado-referencia';
+    posterFreeMode = !!design.freeMode;
+    posterStyleTarget = typeof design.selectedTarget === 'string' ? design.selectedTarget : 'title';
+    try {
+      localStorage.setItem(CFG_KEY + '_poster_design_v1', JSON.stringify(design));
+      localStorage.setItem(posterTextOffsetsKey, JSON.stringify(posterTextOffsets));
+      localStorage.setItem(posterImageKey, JSON.stringify({data:posterImageData,scale:posterImageScale}));
+      localStorage.setItem(posterTypographyKey, JSON.stringify(posterTypography));
+      localStorage.setItem(CFG_KEY + '_poster_custom_color', JSON.stringify({hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor}));
+      localStorage.setItem(CFG_KEY + '_poster_text_styles', JSON.stringify(posterTextStyles));
+      localStorage.setItem(posterTextKey, JSON.stringify(posterTextOverrides));
+      localStorage.setItem(posterFreeKey, JSON.stringify({elements:posterFreeElements,background:posterFreeBackground}));
+      localStorage.setItem(CFG_KEY + '_poster_selected_style', selectedPosterStyle);
+      localStorage.setItem(CFG_KEY + '_poster_free_mode', String(posterFreeMode));
+    } catch (e) {}
+    $('posterFreeTools').hidden = !posterFreeMode;
+    $('posterFreeModeBtn').disabled = posterFreeMode;
+    $('posterTemplateModeBtn').disabled = !posterFreeMode;
+    $('posterImageScale').value = String(posterImageScale);
+    $('posterImageScaleValue').textContent = posterImageScale + '%';
+    $('posterCustomColor').value = posterCustomHex;
+    $('posterStyleTarget').value = posterStyleTarget;
+    loadPosterTypographyControls();
+    renderPosterGallery();
+    if (posterImageData) {
+      const im = new Image();
+      im.onload = () => { posterImageObject = im; drawPoster(); };
+      im.onerror = () => { posterImageObject = null; $('posterStatus').textContent = 'No se pudo cargar la imagen sincronizada del afiche.'; };
+      im.src = posterImageData;
+    } else {
+      posterImageObject = null;
+      drawPoster();
+    }
+  }
+
   const DB_STATUS = { 'Reservada':'reserved', 'Pendiente':'pending', 'Pagada':'paid' };
   const UI_STATUS = { reserved:'Reservada', pending:'Pendiente', paid:'Pagada' };
   const money = n => Number(n || 0).toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
@@ -1040,7 +1157,7 @@ async function initRaffleApp(USER_SCOPE) {
     CFG_KEY = 'control_rifa_config_v1_' + USER_SCOPE + '_' + cloudRaffleId;
 
     if (cloudRaffles.length === 1) {
-      const posterCacheParts = ['_poster_text_offsets','_poster_image','_poster_typography','_poster_custom_color','_poster_text_styles','_poster_text','_poster_free_design'];
+      const posterCacheParts = ['_poster_text_offsets','_poster_image','_poster_typography','_poster_custom_color','_poster_text_styles','_poster_text','_poster_free_design','_poster_design_v1','_poster_selected_style','_poster_free_mode'];
       for (const suffix of posterCacheParts) {
         const legacyValue = localStorage.getItem(LEGACY_CFG_KEY + suffix);
         if (legacyValue !== null && localStorage.getItem(CFG_KEY + suffix) === null) {
@@ -1076,7 +1193,8 @@ async function initRaffleApp(USER_SCOPE) {
         lottery: String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
         prizes: Array.isArray(raw.prizes) && raw.prizes.length ? raw.prizes.map(x => String(x).trim()).filter(Boolean) : [...DEFAULT_CONFIG.prizes],
         paymentMethods: Array.isArray(raw.paymentMethods) ? raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20) : [],
-        posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : []
+        posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : [],
+        posterDesign: raw.posterDesign && typeof raw.posterDesign === 'object' ? raw.posterDesign : null
       };
     }
 
@@ -1118,6 +1236,27 @@ async function initRaffleApp(USER_SCOPE) {
     const localConfigChangedDuringLoad = configAtStart !== JSON.stringify(config);
     data = sanitizeMap(mergedData);
     if (!localConfigChangedDuringLoad) config = remoteConfig;
+
+    // El diseño del afiche se sincroniza por separado dentro de la configuración de la rifa.
+    const localPosterDesign = readLocalPosterDesign();
+    const remotePosterDesign = remoteConfig.posterDesign && typeof remoteConfig.posterDesign === 'object' ? remoteConfig.posterDesign : null;
+    const localPosterTime = Date.parse(localPosterDesign && localPosterDesign.updatedAt || '') || 0;
+    const remotePosterTime = Date.parse(remotePosterDesign && remotePosterDesign.updatedAt || '') || 0;
+    const localPosterMeaningful = hasMeaningfulPosterDesign(localPosterDesign);
+    const remotePosterMeaningful = hasMeaningfulPosterDesign(remotePosterDesign);
+    let chosenPosterDesign = remotePosterDesign;
+    let posterDesignNeedsUpload = false;
+    if (localPosterDesign && ((!remotePosterDesign && localPosterMeaningful) || (localPosterMeaningful && !remotePosterMeaningful) || (localPosterTime > remotePosterTime && (localPosterMeaningful || localPosterTime > 0)))) {
+      chosenPosterDesign = { ...localPosterDesign, updatedAt: localPosterDesign.updatedAt || new Date().toISOString() };
+      posterDesignNeedsUpload = true;
+    }
+    if (chosenPosterDesign) {
+      config.posterDesign = chosenPosterDesign;
+      applyPosterDesign(chosenPosterDesign);
+    } else {
+      delete config.posterDesign;
+    }
+
     cloudRemoteData = sanitizeMap(cloudData);
     cloudRemoteConfig = JSON.stringify(remoteConfig);
     cloudReady = true;
@@ -1126,7 +1265,7 @@ async function initRaffleApp(USER_SCOPE) {
     setCloudStatus('☁️ Sincronizado', 'ok');
     try { localStorage.setItem(KEY, JSON.stringify(data)); localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch(e) {}
     applyConfigToUI();
-    if (localDataChangedDuringLoad || localConfigChangedDuringLoad) queueCloudSave();
+    if (localDataChangedDuringLoad || localConfigChangedDuringLoad || posterDesignNeedsUpload) queueCloudSave();
   }
 
   async function saveCloudSnapshot() {
@@ -1782,7 +1921,7 @@ async function initRaffleApp(USER_SCOPE) {
   let posterCaptureMap={};
   const posterTextOffsetsKey=CFG_KEY+'_poster_text_offsets';let posterTextOffsets={};
   try{posterTextOffsets=JSON.parse(localStorage.getItem(posterTextOffsetsKey)||'{}')||{};}catch(e){posterTextOffsets={};}
-  function savePosterTextOffsets(){try{localStorage.setItem(posterTextOffsetsKey,JSON.stringify(posterTextOffsets));}catch(e){$('posterStatus').textContent='No se pudieron guardar las posiciones de los textos.';}}
+  function savePosterTextOffsets(sync=true){try{localStorage.setItem(posterTextOffsetsKey,JSON.stringify(posterTextOffsets));if(sync)persistPosterDesign();}catch(e){$('posterStatus').textContent='No se pudieron guardar las posiciones de los textos.';}}
   if(!posterCtx.__posterTextPicker){
     const nativeFillText=posterCtx.fillText.bind(posterCtx),nativeStrokeText=posterCtx.strokeText.bind(posterCtx);
     const applyOffset=(value,x,y)=>{const raw=String(value);const key=Object.prototype.hasOwnProperty.call(posterCaptureMap,raw)?posterCaptureMap[raw]:null;const off=key?(posterTextOffsets[key]||{x:0,y:0}):{x:0,y:0};return{x:x+(Number(off.x)||0),y:y+(Number(off.y)||0),key};};
@@ -1792,14 +1931,14 @@ async function initRaffleApp(USER_SCOPE) {
   }
   const posterImageKey=CFG_KEY+'_poster_image';let posterImageData='';let posterImageScale=100;let posterImageObject=null;
   try{const savedPosterImage=JSON.parse(localStorage.getItem(posterImageKey)||'{}');posterImageData=savedPosterImage.data||'';posterImageScale=Number(savedPosterImage.scale)||100;}catch(e){}
-  function savePosterImage(){try{localStorage.setItem(posterImageKey,JSON.stringify({data:posterImageData,scale:posterImageScale}));}catch(e){$('posterStatus').textContent='La imagen es demasiado grande para guardarla. Prueba con una imagen más pequeña.';}}
+  function savePosterImage(){try{localStorage.setItem(posterImageKey,JSON.stringify({data:posterImageData,scale:posterImageScale}));persistPosterDesign();}catch(e){$('posterStatus').textContent='La imagen es demasiado grande para guardarla. Prueba con una imagen más pequeña.';}}
   function loadPosterImage(){if(!posterImageData){posterImageObject=null;drawPoster();return;}const im=new Image();im.onload=()=>{posterImageObject=im;if(posterFreeMode)addPosterFreeElement('image');else drawPoster();};im.onerror=()=>{$('posterStatus').textContent='No se pudo cargar la imagen seleccionada.';};im.src=posterImageData;}
   const posterTypographyKey=CFG_KEY+'_poster_typography';
   let posterCustomHue=null,posterCustomHex='#d4a017',posterTextColor='#fff0a0';
   try{const pc=JSON.parse(localStorage.getItem(CFG_KEY+'_poster_custom_color')||'{}');posterCustomHue=pc.hue??null;posterCustomHex=pc.hex||posterCustomHex;posterTextColor=pc.textColor||posterTextColor;}catch(e){}
   function posterHueFromHex(hex){const m=/^#([0-9a-f]{6})$/i.exec(hex);if(!m)return 0;const n=parseInt(m[1],16),r=((n>>16)&255)/255,g=((n>>8)&255)/255,b=(n&255)/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d){if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4);}if(h<0)h+=360;return Math.round((h-45+360)%360);}
-  function savePosterCustomColor(){posterCustomHex=$('posterCustomColor').value;posterCustomHue=posterHueFromHex(posterCustomHex);try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor}));}catch(e){}drawPoster();}
-  function savePosterTextColor(){posterTextColor=$('posterTextColor').value;try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor}));}catch(e){}drawPoster();}
+  function savePosterCustomColor(){posterCustomHex=$('posterCustomColor').value;posterCustomHue=posterHueFromHex(posterCustomHex);try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor}));persistPosterDesign();}catch(e){}drawPoster();}
+  function savePosterTextColor(){posterTextColor=$('posterTextColor').value;try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:posterCustomHue,hex:posterCustomHex,textColor:posterTextColor}));persistPosterDesign();}catch(e){}drawPoster();}
   let posterTypography={font:'Georgia',scale:100};
   try{posterTypography={...posterTypography,...JSON.parse(localStorage.getItem(posterTypographyKey)||'{}')};}catch(e){}
   let posterTextStyles={};
@@ -1808,7 +1947,7 @@ async function initRaffleApp(USER_SCOPE) {
   function getPosterTextStyle(key){return posterTextStyles[key]||{font:'Georgia',scale:100,color:'#fff0a0'};}
   function posterFontString(weight,size,key){const st=key?getPosterTextStyle(key):posterTypography;return weight+' '+Math.round(size*(Math.max(50,Math.min(160,Number(st.scale)||100))/100))+'px "'+(st.font||'Georgia')+'", sans-serif';}
   function posterTextFill(key,fallback='#fff0a0'){return getPosterTextStyle(key).color||fallback;}
-  function savePosterTypography(){const st=getPosterTextStyle(posterStyleTarget);st.font=$('posterFont').value;st.scale=Number($('posterFontSize').value);st.color=$('posterTextColor').value;posterTextStyles[posterStyleTarget]=st;try{localStorage.setItem(CFG_KEY+'_poster_text_styles',JSON.stringify(posterTextStyles));}catch(e){}$('posterFontSizeValue').textContent=st.scale+'%';drawPoster();}
+  function savePosterTypography(){const st=getPosterTextStyle(posterStyleTarget);st.font=$('posterFont').value;st.scale=Number($('posterFontSize').value);st.color=$('posterTextColor').value;posterTextStyles[posterStyleTarget]=st;try{localStorage.setItem(CFG_KEY+'_poster_text_styles',JSON.stringify(posterTextStyles));persistPosterDesign();}catch(e){}$('posterFontSizeValue').textContent=st.scale+'%';drawPoster();}
   function loadPosterTypographyControls(){const st=getPosterTextStyle(posterStyleTarget);$('posterFont').value=st.font||'Georgia';$('posterFontSize').value=String(st.scale||100);$('posterFontSizeValue').textContent=(st.scale||100)+'%';$('posterTextColor').value=st.color||'#fff0a0';}
 
   const posterTextKey=CFG_KEY+'_poster_text';
@@ -1816,7 +1955,7 @@ async function initRaffleApp(USER_SCOPE) {
   try{posterTextOverrides=JSON.parse(localStorage.getItem(posterTextKey)||'{}')||{};}catch(e){posterTextOverrides={};}
   function posterTextValue(key,fallback){return String(posterTextOverrides[key]??fallback);}
   function posterPaymentStyleKey(index){return "payment_"+index;}
-  function savePosterText(){for(const [key,id] of [['title','posterTitle'],['prizeLabel','posterPrizeLabel'],['prize','posterPrize'],['priceLabel','posterPriceLabel'],['price','posterPrice'],['drawLabel','posterDrawLabel'],['drawInfo','posterDrawInfo'],['subtitle','posterSubtitle'],['lotteryResult','posterLotteryResult']])posterTextOverrides[key]=$(id).value;try{localStorage.setItem(posterTextKey,JSON.stringify(posterTextOverrides));}catch(e){}drawPoster();}
+  function savePosterText(){for(const [key,id] of [['title','posterTitle'],['prizeLabel','posterPrizeLabel'],['prize','posterPrize'],['priceLabel','posterPriceLabel'],['price','posterPrice'],['drawLabel','posterDrawLabel'],['drawInfo','posterDrawInfo'],['subtitle','posterSubtitle'],['lotteryResult','posterLotteryResult']])posterTextOverrides[key]=$(id).value;try{localStorage.setItem(posterTextKey,JSON.stringify(posterTextOverrides));persistPosterDesign();}catch(e){}drawPoster();}
   const posterTemplates=[
     {id:'azul',name:'Azul eléctrico y plata',category:'Lujo',colors:['#071b43','#145da0','#72dcff'],layout:'reference',motif:'crown'},
     {id:'dorado',name:'Negro y oro imperial',category:'Lujo',colors:['#090909','#3b2b12','#f2c65d'],layout:'reference',motif:'stars'},
@@ -1860,8 +1999,8 @@ async function initRaffleApp(USER_SCOPE) {
   let posterFreeMode=false,posterFreeElements=[],posterFreeSelected=-1,posterFreeDrag=null,posterFreeBackground='#ffffff';
   const posterFreeKey=CFG_KEY+'_poster_free_design';
   try{const saved=JSON.parse(localStorage.getItem(posterFreeKey)||'{}');posterFreeElements=Array.isArray(saved.elements)?saved.elements:[];posterFreeBackground=saved.background||'#ffffff';}catch(e){}
-  function savePosterFree(){try{localStorage.setItem(posterFreeKey,JSON.stringify({elements:posterFreeElements,background:posterFreeBackground}));}catch(e){$('posterStatus').textContent='No se pudo guardar el diseño localmente.';}}
-  function setPosterFreeMode(on){posterFreeMode=!!on;$('posterFreeTools').hidden=!posterFreeMode;$('posterFreeModeBtn').disabled=posterFreeMode;$('posterTemplateModeBtn').disabled=!posterFreeMode;if(posterFreeMode){drawPoster();$('posterStatus').textContent='Lienzo en blanco activo. Agrega elementos desde Diseño libre.';}else{drawPoster();}}
+  function savePosterFree(){try{localStorage.setItem(posterFreeKey,JSON.stringify({elements:posterFreeElements,background:posterFreeBackground}));persistPosterDesign();}catch(e){$('posterStatus').textContent='No se pudo guardar el diseño localmente.';}}
+  function setPosterFreeMode(on){posterFreeMode=!!on;$('posterFreeTools').hidden=!posterFreeMode;$('posterFreeModeBtn').disabled=posterFreeMode;$('posterTemplateModeBtn').disabled=!posterFreeMode;persistPosterDesign();if(posterFreeMode){drawPoster();$('posterStatus').textContent='Lienzo en blanco activo. Agrega elementos desde Diseño libre.';}else{drawPoster();}}
   function addPosterFreeElement(type){const el={type,x:540,y:type==='grid'?760:350,color:$('posterFreeColor').value||'#111111',size:Number($('posterFreeSize').value)||48,font:$('posterFreeFont').value||'Arial',text:type==='text'?'Nuevo texto':'',width:type==='grid'?900:0,height:0};if(type==='image'){if(!posterImageObject){$('posterStatus').textContent='Primero selecciona una imagen.';return;}el.width=420;el.height=420;}if(type==='ornament'){el.text='✦';el.size=100;}posterFreeElements.push(el);posterFreeSelected=posterFreeElements.length-1;savePosterFree();drawPoster();loadPosterFreeControls();}
   function loadPosterFreeControls(){const el=posterFreeElements[posterFreeSelected];if(!el)return;$('posterFreeText').value=el.text||'';$('posterFreeColor').value=el.color||'#111111';$('posterFreeSize').value=String(el.size||48);$('posterFreeSizeValue').textContent=String(el.size||48);$('posterFreeFont').value=el.font||'Arial';}
   function drawFreePoster(){const ctx=posterCtx;posterCanvas.width=1080;posterCanvas.height=1350;posterRects.length=0;posterTextRects.length=0;ctx.fillStyle=posterFreeBackground;ctx.fillRect(0,0,1080,1350);
@@ -1951,7 +2090,7 @@ async function initRaffleApp(USER_SCOPE) {
       if(pays.length<=4){pays.forEach((v,i)=>{const k=posterPaymentStyleKey(i);ctx.fillStyle=posterTextFill(k,posterTextFill('payments',posterTextColor));ctx.font=posterFontString('bold',24,k);ctx.fillText(v.slice(0,76),540,boxY+105+i*34,870);});}
       else{pays.forEach((v,i)=>{const col=i<4?0:1,row=i%4,x=col===0?300:780,k=posterPaymentStyleKey(i);ctx.fillStyle=posterTextFill(k,posterTextFill('payments',posterTextColor));ctx.font=posterFontString('bold',24,k);ctx.fillText(v.slice(0,43),x,boxY+105+row*34,420);});}
     }
-    {const subtitleDrawText=extraText||'¡Participa y Gana!';const subtitleAnchorKey=CFG_KEY+'_poster_payment_overlay_anchor_v2';if(!localStorage.getItem(subtitleAnchorKey)){posterTextOffsets.subtitle={x:0,y:0};savePosterTextOffsets();try{localStorage.setItem(subtitleAnchorKey,'1');}catch(e){}}const subtitleOffset=posterTextOffsets.subtitle||{x:0,y:0},subtitleX=540+(Number(subtitleOffset.x)||0),subtitleY=(imageTemplate?1845:(payY+ph-100))+(Number(subtitleOffset.y)||0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=posterFontString('bold',34,'subtitle');ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#080808';ctx.strokeText(subtitleDrawText,subtitleX,subtitleY,900);ctx.fillStyle=posterTextFill('subtitle','#ffe16b');ctx.shadowColor='#000000';ctx.shadowBlur=7;ctx.fillText(subtitleDrawText,subtitleX,subtitleY,900);const subtitleMetrics=ctx.measureText(subtitleDrawText),subtitleScale=Math.min(1,900/Math.max(1,subtitleMetrics.width)),subtitleWidth=subtitleMetrics.width*subtitleScale,subtitleHeight=50;posterTextRects.push({key:'subtitle',x:subtitleX-subtitleWidth/2-12,y:subtitleY-subtitleHeight+5,w:subtitleWidth+24,h:subtitleHeight+16});ctx.restore();}
+    {const subtitleDrawText=extraText||'¡Participa y Gana!';const subtitleAnchorKey=CFG_KEY+'_poster_payment_overlay_anchor_v2';if(!localStorage.getItem(subtitleAnchorKey)){posterTextOffsets.subtitle={x:0,y:0};savePosterTextOffsets(false);try{localStorage.setItem(subtitleAnchorKey,'1');}catch(e){}}const subtitleOffset=posterTextOffsets.subtitle||{x:0,y:0},subtitleX=540+(Number(subtitleOffset.x)||0),subtitleY=(imageTemplate?1845:(payY+ph-100))+(Number(subtitleOffset.y)||0);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=posterFontString('bold',34,'subtitle');ctx.lineJoin='round';ctx.lineWidth=7;ctx.strokeStyle='#080808';ctx.strokeText(subtitleDrawText,subtitleX,subtitleY,900);ctx.fillStyle=posterTextFill('subtitle','#ffe16b');ctx.shadowColor='#000000';ctx.shadowBlur=7;ctx.fillText(subtitleDrawText,subtitleX,subtitleY,900);const subtitleMetrics=ctx.measureText(subtitleDrawText),subtitleScale=Math.min(1,900/Math.max(1,subtitleMetrics.width)),subtitleWidth=subtitleMetrics.width*subtitleScale,subtitleHeight=50;posterTextRects.push({key:'subtitle',x:subtitleX-subtitleWidth/2-12,y:subtitleY-subtitleHeight+5,w:subtitleWidth+24,h:subtitleHeight+16});ctx.restore();}
     if(posterTemplateTextActiveKey){const selected=posterTextRects.find(box=>box.key===posterTemplateTextActiveKey);if(selected){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle='#19a7ff';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.shadowColor='#ffffff';ctx.shadowBlur=5;ctx.strokeRect(selected.x,selected.y,selected.w,selected.h);ctx.setLineDash([]);const hs=12;ctx.fillStyle='#19a7ff';for(const [hx,hy] of [[selected.x,selected.y],[selected.x+selected.w,selected.y],[selected.x,selected.y+selected.h],[selected.x+selected.w,selected.y+selected.h]])ctx.fillRect(hx-hs/2,hy-hs/2,hs,hs);ctx.restore();}}
     $('posterStatus').textContent=all.size+' de '+total+' números no disponibles. Blanco: disponible. Rojo: no disponible.';
   }
@@ -2045,7 +2184,7 @@ async function initRaffleApp(USER_SCOPE) {
   posterCanvas.addEventListener('pointermove',e=>{if(!posterFreeMode&&posterTemplateDrag){const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,d=posterTemplateDrag;posterTextOffsets[d.key]={x:d.baseX+x-d.startX,y:d.baseY+y-d.startY};d.moved=true;drawPoster();return;}if(posterFreeMode&&posterFreeDrag){const r=posterCanvas.getBoundingClientRect(),x=(e.clientX-r.left)*posterCanvas.width/r.width,y=(e.clientY-r.top)*posterCanvas.height/r.height,el=posterFreeElements[posterFreeSelected];if(el){el.x=Math.max(0,Math.min(1080,x-posterFreeDrag.dx));el.y=Math.max(0,Math.min(posterCanvas.height,y-posterFreeDrag.dy));drawPoster();}}});
   const finishPosterDrag=()=>{if(posterTemplateDrag){posterTemplateDrag=null;posterCanvas.style.cursor='crosshair';savePosterTextOffsets();$('posterStatus').textContent='Posición guardada. Solo se movió ese texto.';}if(posterFreeDrag){posterFreeDrag=null;savePosterFree();}};posterCanvas.addEventListener('pointerup',finishPosterDrag);posterCanvas.addEventListener('pointercancel',finishPosterDrag);
     $('posterFab').addEventListener('click',openPoster);$('closePosterBtn').addEventListener('click',closePoster);$('posterOverlay').addEventListener('click',e=>{if(e.target===$('posterOverlay'))closePoster();});
-  renderPosterGallery();$('posterGallery').addEventListener('click',e=>{const btn=e.target.closest('[data-poster-style]');if(!btn)return;selectedPosterStyle=btn.dataset.posterStyle;posterCustomHue=null;try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:null,textColor:posterTextColor}));}catch(e){}renderPosterGallery();drawPoster();});$('posterCustomColor').addEventListener('input',savePosterCustomColor);['posterTitle','posterPrizeLabel','posterPrize','posterPriceLabel','posterPrice','posterDrawLabel','posterDrawInfo','posterSubtitle','posterLotteryResult'].forEach(id=>$(id).addEventListener('input',savePosterText));$('posterStyleTarget').addEventListener('change',()=>{posterStyleTarget=$('posterStyleTarget').value;loadPosterTypographyControls();});
+  renderPosterGallery();$('posterGallery').addEventListener('click',e=>{const btn=e.target.closest('[data-poster-style]');if(!btn)return;selectedPosterStyle=btn.dataset.posterStyle;posterCustomHue=null;try{localStorage.setItem(CFG_KEY+'_poster_custom_color',JSON.stringify({hue:null,textColor:posterTextColor}));persistPosterDesign();}catch(e){}renderPosterGallery();drawPoster();});$('posterCustomColor').addEventListener('input',savePosterCustomColor);['posterTitle','posterPrizeLabel','posterPrize','posterPriceLabel','posterPrice','posterDrawLabel','posterDrawInfo','posterSubtitle','posterLotteryResult'].forEach(id=>$(id).addEventListener('input',savePosterText));$('posterStyleTarget').addEventListener('change',()=>{posterStyleTarget=$('posterStyleTarget').value;loadPosterTypographyControls();});
   // En móvil, al elegir un texto desde el selector, desplaza la vista hasta su posición dentro del afiche.
   $('posterStyleTarget').addEventListener('change',()=>{
     if(!window.matchMedia('(max-width:700px)').matches)return;
