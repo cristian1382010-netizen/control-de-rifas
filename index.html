@@ -2053,7 +2053,6 @@ async function initRaffleApp(USER_SCOPE) {
   }
 
   $('buyerSearch').addEventListener('input', () => renderBuyers(groupBuyers()));
-  if ($('buyerPayFilter')) $('buyerPayFilter').addEventListener('change', () => renderBuyers(groupBuyers()));
   $('search').addEventListener('input', renderRecords);
   $('filterStatus').addEventListener('change', renderRecords);
 
