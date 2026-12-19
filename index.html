@@ -1217,6 +1217,70 @@ header .wrap{max-width:1600px}
   }
 }
 
+
+/* Navegación de escritorio: accesos directos en una barra superior, al estilo móvil. */
+@media (min-width: 701px) {
+  #appMenuToggle { display:none !important; }
+  #appPrimaryNav,
+  body.app-menu-open #appPrimaryNav {
+    display:flex !important;
+    position:sticky !important;
+    top:0 !important;
+    left:auto !important;
+    right:auto !important;
+    bottom:auto !important;
+    width:100% !important;
+    max-width:none !important;
+    max-height:none !important;
+    overflow:visible !important;
+    flex-direction:row !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    justify-content:center !important;
+    gap:8px !important;
+    margin:0 !important;
+    padding:10px 18px !important;
+    background:#101b2cf5 !important;
+    border:0 !important;
+    border-bottom:1px solid #2b405c !important;
+    border-radius:0 !important;
+    box-shadow:0 8px 22px #0003 !important;
+    backdrop-filter:blur(16px);
+    z-index:7000 !important;
+  }
+  #appPrimaryNav:before,
+  body.app-menu-open #appPrimaryNav:before { content:none !important; display:none !important; }
+  #appPrimaryNav > button,
+  #appPrimaryNav > .nav-number-dropdown > summary {
+    display:flex !important;
+    width:auto !important;
+    min-height:40px;
+    align-items:center !important;
+    justify-content:center !important;
+    padding:10px 16px !important;
+    border:1px solid #304765 !important;
+    border-radius:11px !important;
+    background:#14243a !important;
+    color:#b7c8df !important;
+    font:700 13px/1.2 system-ui !important;
+    white-space:nowrap;
+    cursor:pointer;
+    box-shadow:0 3px 10px #0002;
+  }
+  #appPrimaryNav > button:hover,
+  #appPrimaryNav > .nav-number-dropdown > summary:hover,
+  #appPrimaryNav > .nav-number-dropdown[open] > summary {
+    background:#1c3b63 !important;
+    border-color:#4b79b5 !important;
+    color:#eaf3ff !important;
+  }
+  #appPrimaryNav > button[aria-current="page"] {
+    background:linear-gradient(100deg,#1b3d68,#1a3150) !important;
+    border-color:#4778b5 !important;
+    color:#8fc1ff !important;
+  }
+}
+
 </style>
 <style>
 
@@ -1423,7 +1487,6 @@ header .wrap{max-width:1600px}
   </div>
 </header>
 
-<button type="button" id="appMenuToggle" class="app-menu-toggle" aria-expanded="false" aria-controls="appPrimaryNav">☰ Menú</button>
 <nav id="appPrimaryNav" class="app-primary-nav" aria-label="Navegación principal">
   <button type="button" data-app-target="summarySection" aria-current="page">⌂ Inicio</button>
   <details class="nav-number-dropdown">
