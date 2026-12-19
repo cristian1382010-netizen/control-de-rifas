@@ -1,5 +1,8 @@
 name: Build Android APK
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
 
@@ -81,9 +84,22 @@ jobs:
           cd android-wrapper/android
           chmod +x gradlew
           ./gradlew assembleRelease
-      - uses: actions/upload-artifact@v4
+      - name: Publish APK with direct download link
+        uses: softprops/action-gh-release@v2
         with:
-          name: Control-de-Rifas-APK
-          path: android-wrapper/android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: control-rifas-${{ github.run_number }}
+          name: Control de Rifas - versión de compilación ${{ github.run_number }}
+          body: |
+            **Descarga directa de la aplicación Android:**
+            [Descargar Control-de-Rifas.apk](https://github.com/${{ github.repository }}/releases/download/control-rifas-${{ github.run_number }}/Control-de-Rifas.apk)
+
+            **Página web:**
+            https://feat-canva-oauth-isolated.control-de-rifas.pages.dev/
+          files: android-wrapper/android/app/build/outputs/apk/release/app-release.apk
+          name: Control-de-Rifas.apk
+          fail_on_unmatched_files: true
+      - name: Show download links
+        run: |
+          echo "## Control de Rifas" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Descargar APK](https://github.com/${GITHUB_REPOSITORY}/releases/download/control-rifas-${GITHUB_RUN_NUMBER}/Control-de-Rifas.apk)" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Abrir página](https://feat-canva-oauth-isolated.control-de-rifas.pages.dev/)" >> "$GITHUB_STEP_SUMMARY"
