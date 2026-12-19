@@ -35,7 +35,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
           npx cap init "Control de Rifas" com.controlderifas.app --web-dir=www
-          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.controlderifas.app',appName:'Control de Rifas',webDir:'www',server:{url:'https://control-de-rifas.pages.dev',cleartext:false,allowNavigation:['control-de-rifas.pages.dev','*.supabase.co']}},null,2))"
+          node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.controlderifas.app',appName:'Control de Rifas',webDir:'www',server:{url:'https://feat-canva-oauth-isolated.control-de-rifas.pages.dev',cleartext:false,allowNavigation:['control-de-rifas.pages.dev','*.supabase.co']}},null,2))"
           npx cap add android
       - name: Build installable debug APK
         run: |
