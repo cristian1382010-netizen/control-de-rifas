@@ -3626,5 +3626,22 @@ async function initRaffleApp(USER_SCOPE) {
 })();
 </script>
 
+
+<script>
+/* Mantener un solo menú superior abierto a la vez. */
+(() => {
+  const menus = document.querySelectorAll("#appShell>header .header-dropdown");
+  menus.forEach(menu => {
+    const summary = menu.querySelector(":scope > summary");
+    if (!summary) return;
+    summary.addEventListener("click", () => {
+      menus.forEach(other => {
+        if (other !== menu) other.open = false;
+      });
+    });
+  });
+})();
+</script>
+
 </body>
 </html>
