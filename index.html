@@ -1296,6 +1296,52 @@ header .wrap{max-width:1600px}
 }
 
 </style>
+<style>
+
+/* Botón principal Números: azul profundo y acento dorado, también en móvil. */
+#appShell .nav-number-dropdown>summary{
+  background:linear-gradient(135deg,#17365d 0%,#245789 100%)!important;
+  color:#fff!important;
+  border:1px solid #c9a45c!important;
+  box-shadow:0 4px 12px #081a3038,inset 0 1px 0 #ffffff20!important;
+  font-weight:800!important;
+}
+#appShell .nav-number-dropdown>summary:after{
+  content:"⌄";
+  display:inline-block;
+  margin-left:7px;
+  color:#f0ce83;
+  font-size:14px;
+  transition:transform .18s ease;
+}
+#appShell .nav-number-dropdown[open]>summary:after{transform:rotate(180deg)}
+#appShell .nav-number-dropdown>summary:hover,
+#appShell .nav-number-dropdown[open]>summary{
+  background:linear-gradient(135deg,#234d79 0%,#326b9e 100%)!important;
+  color:#fff!important;
+  border-color:#f0ce83!important;
+}
+@media(max-width:700px){
+  #appShell .nav-number-dropdown.mobile-number-dropdown>summary{
+    min-width:58px;
+    min-height:54px;
+    border-radius:12px!important;
+    padding:6px 5px!important;
+    gap:3px!important;
+    font-size:10px!important;
+    box-shadow:0 3px 10px #081a3038!important;
+  }
+  #appShell .nav-number-dropdown.mobile-number-dropdown>summary:after{
+    margin-left:0;
+    font-size:11px;
+    line-height:9px;
+  }
+  #appShell .nav-number-dropdown.mobile-number-dropdown>summary .nav-icon{
+    color:#f0ce83!important;
+  }
+}
+
+</style>
 </head>
 <body>
 <div id="loginScreen">
