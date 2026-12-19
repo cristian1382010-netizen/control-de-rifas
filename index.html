@@ -219,6 +219,32 @@ header .wrap{max-width:1600px}
 }
 
 
+/* Ajustes exclusivos del creador de afiches en móviles */
+@media(max-width:700px){
+  #posterOverlay{align-items:flex-start;padding:6px;overflow-x:hidden}
+  #posterOverlay .poster-dialog{width:100%;max-width:100%;margin:0 auto;padding:10px;min-width:0}
+  #posterOverlay .poster-dialog-grid{grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+  #posterOverlay .poster-controls{width:100%;max-width:100%;max-height:none;overflow:visible;padding:12px;min-width:0}
+  #posterOverlay .poster-controls>*{max-width:100%;min-width:0}
+  #posterOverlay .poster-action-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #posterOverlay .poster-action-row button{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:10px 7px}
+  #posterOverlay .poster-controls input,
+  #posterOverlay .poster-controls select,
+  #posterOverlay .poster-controls textarea{max-width:100%;min-width:0}
+  #posterOverlay .poster-controls input[type="range"]{width:100%;padding:0}
+  #posterOverlay .poster-controls input[type="file"]{font-size:12px}
+  #posterOverlay .poster-preview-wrap{width:100%;max-width:100%;max-height:none;overflow:visible;padding:8px;position:static;min-width:0}
+  #posterOverlay #posterCanvas{width:100%;max-width:560px;height:auto}
+}
+@media(max-width:420px){
+  #posterOverlay .poster-dialog-head{align-items:flex-start}
+  #posterOverlay .poster-dialog-head>div{min-width:0;flex:1}
+  #posterOverlay .poster-controls{padding:10px}
+  #posterOverlay .poster-gallery{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+  #posterOverlay .poster-template{min-width:0}
+}
+
+
 </style>
 </head>
 <body>
