@@ -672,6 +672,15 @@ header .wrap{max-width:1600px}
 @media(max-width:900px){#appMain #summarySection .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Tarjetas de compradores: información y pagos fáciles de identificar. */
+/* Búsqueda de compradores más visible y cómoda en móvil */
+#appMain .buyer-search-tools{margin:10px 0 12px}
+#appMain .buyer-search-field{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 12px;background:#101e31;border:1px solid #38516f;border-radius:12px;color:#9eb6d2}
+#appMain .buyer-search-field:focus-within{border-color:#42c5d8;box-shadow:0 0 0 3px #42c5d826}
+#appMain .buyer-search-field>span{font-size:23px;line-height:1}
+#appMain .buyer-search-field input{flex:1;min-width:0;min-height:44px;margin:0;padding:8px 0;background:transparent;border:0;box-shadow:none;color:#f0f6ff;outline:none}
+#appMain .buyer-search-field input::placeholder{color:#91a4bd}
+#appMain .buyer-search-clear{width:30px;height:30px;flex:0 0 30px;padding:0;border:1px solid #526984;border-radius:50%;background:#263b55;color:#e5efff;font-weight:800}
+#appMain .buyer-search-summary{margin:7px 2px 0;color:#9eb2cb;font-size:12px}
 #appMain .buyer-info{display:grid;gap:4px;min-width:0}
 #appMain .buyer-name{font-size:15px;letter-spacing:.1px}
 #appMain .buyer-contact{display:block;color:#718198;font-size:12px;overflow-wrap:anywhere}
@@ -881,8 +890,13 @@ header .wrap{max-width:1600px}
 
   <section id="buyersSection" class="menu-view" hidden>
     <h2>3. Control por comprador (<span id="buyersCount">0</span>)</h2>
-    <div class="searchrow">
-      <input id="buyerSearch" placeholder="Buscar comprador, celular o número">
+    <div class="buyer-search-tools">
+      <div class="buyer-search-field">
+        <span aria-hidden="true">⌕</span>
+        <input id="buyerSearch" type="search" placeholder="Buscar por nombre, celular o número" aria-label="Buscar compradores por nombre, celular o número">
+        <button type="button" id="clearBuyerSearchBtn" class="buyer-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda">✕</button>
+      </div>
+      <p id="buyerSearchSummary" class="buyer-search-summary" aria-live="polite">Mostrando todos los compradores.</p>
     </div>
     <div id="buyersList"></div>
   </section>
@@ -1842,6 +1856,15 @@ async function initRaffleApp(USER_SCOPE) {
     };
     const paidBuyers = buyers.filter(b => b.tickets.length * getPrice() <= b.paidCount * getPrice()).filter(matchesSearch);
     const pendingBuyers = buyers.filter(b => b.tickets.length * getPrice() > b.paidCount * getPrice()).filter(matchesSearch);
+    const summary = $('buyerSearchSummary');
+    if (summary) {
+      const found = paidBuyers.length + pendingBuyers.length;
+      summary.textContent = q
+        ? found + ' resultado(s): ' + pendingBuyers.length + ' pendiente(s) · ' + paidBuyers.length + ' pagado(s).'
+        : 'Mostrando ' + buyers.length + ' comprador(es): ' + pendingBuyers.length + ' pendiente(s) · ' + paidBuyers.length + ' pagado(s).';
+    }
+    const clearSearch = $('clearBuyerSearchBtn');
+    if (clearSearch) clearSearch.hidden = !q;
 
     function renderGroup(title, list, isPending) {
       const expanded = isPending ? pendingBuyersExpanded : paidBuyersExpanded;
@@ -2219,6 +2242,11 @@ async function initRaffleApp(USER_SCOPE) {
   }
 
   $('buyerSearch').addEventListener('input', () => renderBuyers(groupBuyers()));
+  $('clearBuyerSearchBtn').addEventListener('click', () => {
+    $('buyerSearch').value = '';
+    renderBuyers(groupBuyers());
+    $('buyerSearch').focus();
+  });
   $('search').addEventListener('input', renderRecords);
   $('filterStatus').addEventListener('change', renderRecords);
 
