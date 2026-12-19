@@ -705,6 +705,36 @@ header .wrap{max-width:1600px}
   #appMain .buyer-card{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
   #appMain .buyer-card:hover{transform:translateY(-2px)}
 }
+
+/* Fondo temático de rifas personales: boletos y números, sin estética de casino. */
+#appShell{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 12% 18%,rgba(20,112,82,.16),transparent 34%),
+    radial-gradient(ellipse at 88% 38%,rgba(184,139,54,.13),transparent 36%),
+    linear-gradient(145deg,#080f1d 0%,#0b1724 48%,#0a1420 100%);
+}
+#appShell::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.42;
+  background-image:
+    radial-gradient(circle at 1px 1px,rgba(225,185,100,.22) 1px,transparent 1.7px),
+    repeating-linear-gradient(135deg,transparent 0 42px,rgba(225,185,100,.035) 43px 44px,transparent 45px 86px);
+  background-size:28px 28px,auto;
+}
+#appShell>header{
+  background:
+    radial-gradient(ellipse at 82% -20%,rgba(191,151,69,.18),transparent 48%),
+    linear-gradient(115deg,#0b1723 0%,#102b2b 55%,#18352c 100%);
+  border-bottom:1px solid #66532f;
+}
+#appMain{background:transparent}
+
 </style>
 </head>
 <body>
