@@ -365,6 +365,7 @@ header .wrap{max-width:1600px}
       <button type="button" class="action secondary" id="buildReminderMsgBtn">Mensaje recordatorio de pago</button>
       <button type="button" class="action secondary" id="copyMessage" disabled>Copiar mensaje</button>
       <button type="button" class="action whatsapp" id="sendWhatsApp" disabled>Enviar por WhatsApp</button>
+      <button type="button" class="action secondary" id="confirmReminderSend" hidden>Confirmar que lo envié</button>
     </div>
   </section>
 
@@ -723,7 +724,7 @@ async function initRaffleApp(USER_SCOPE) {
     drawDate: '26 de diciembre',
     paymentDeadline: '25 de diciembre',
     lottery: 'Lotería de Boyacá',
-    prizes: ['Premio: $200.000'], paymentMethods: [], posterUnavailableNumbers: []
+    prizes: ['Premio: $200.000'], paymentMethods: [], posterUnavailableNumbers: [], reminderHistory: {}
   };
 
   let config = { ...DEFAULT_CONFIG };
@@ -843,7 +844,8 @@ async function initRaffleApp(USER_SCOPE) {
             ? raw.prizes.map(x => String(x).trim()).filter(Boolean)
             : [...DEFAULT_CONFIG.prizes],
           paymentMethods: Array.isArray(raw.paymentMethods) ? raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20) : [],
-          posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : []
+          posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : [],
+          reminderHistory: raw.reminderHistory && typeof raw.reminderHistory === 'object' && !Array.isArray(raw.reminderHistory) ? raw.reminderHistory : {}
         };
       }
     } catch (e) {}
@@ -1050,7 +1052,8 @@ async function initRaffleApp(USER_SCOPE) {
         lottery: String(raw.lottery ?? DEFAULT_CONFIG.lottery).trim(),
         prizes: Array.isArray(raw.prizes) && raw.prizes.length ? raw.prizes.map(x => String(x).trim()).filter(Boolean) : [...DEFAULT_CONFIG.prizes],
         paymentMethods: Array.isArray(raw.paymentMethods) ? raw.paymentMethods.map(x=>String(x).trim()).filter(Boolean).slice(0,20) : [],
-        posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : []
+        posterUnavailableNumbers: Array.isArray(raw.posterUnavailableNumbers) ? raw.posterUnavailableNumbers.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<(parseInt(raw.totalNumbers,10)||DEFAULT_CONFIG.totalNumbers)) : [],
+        reminderHistory: raw.reminderHistory && typeof raw.reminderHistory === 'object' && !Array.isArray(raw.reminderHistory) ? raw.reminderHistory : {}
       };
     }
 
@@ -1218,9 +1221,17 @@ async function initRaffleApp(USER_SCOPE) {
   }
 
   function normalizePhone(rawPhone) {
-    let phone = String(rawPhone || '').replace(/\D/g, '');
-    if (phone.length === 10) phone = '57' + phone;
-    return /^57\d{10}$/.test(phone) ? phone : '';
+    const raw = String(rawPhone || '').trim();
+    if (!raw) return '';
+    let phone = raw.replace(/\D/g, '');
+    if (raw.startsWith('+') || raw.startsWith('00')) {
+      if (raw.startsWith('00')) phone = phone.replace(/^00/, '');
+      return /^\d{7,15}$/.test(phone) ? phone : '';
+    }
+    if (phone.length === 10) return /^3\d{9}$/.test(phone) ? '57' + phone : '';
+    const callingCodes = ['1','7','20','27','30','31','32','33','34','36','39','40','41','43','44','45','46','47','48','49','51','52','53','54','55','56','57','58','60','61','62','63','64','65','66','81','82','84','86','90','91','92','93','94','95','98','211','212','213','216','218','220','221','222','223','224','225','226','227','228','229','230','231','232','233','234','235','236','237','238','239','240','241','242','243','244','245','246','248','249','250','251','252','253','254','255','256','257','258','260','261','262','263','264','265','266','267','268','269','290','291','297','298','299','350','351','352','353','354','355','356','357','358','359','370','371','372','373','374','375','376','377','378','380','381','382','383','385','386','387','389','420','421','423','500','501','502','503','504','505','506','507','508','509','590','591','592','593','594','595','596','597','598','599','670','672','673','674','675','676','677','678','679','680','681','682','683','685','686','687','688','689','690','691','692','850','852','853','855','856','880','886','960','961','962','963','964','965','966','967','968','970','971','972','973','974','975','976','977','992','993','994','995','996','998'];
+    if (phone.length >= 11 && phone.length <= 15 && callingCodes.some(code => phone.startsWith(code))) return phone;
+    return '';
   }
 
   function openWhatsAppUrl(phone, msg) {
@@ -1228,6 +1239,49 @@ async function initRaffleApp(USER_SCOPE) {
     if (!normalized || !msg) return false;
     window.open('https://wa.me/' + normalized + '?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
     return true;
+  }
+
+  function reminderBuyerKey(buyer) {
+    const phone = normalizePhone(buyer && buyer.phone);
+    return phone ? 'phone:' + phone : 'name:' + String(buyer && buyer.name || '').trim().toLocaleLowerCase('es');
+  }
+
+  function getReminderHistory(buyer) {
+    const history = config.reminderHistory && typeof config.reminderHistory === 'object' ? config.reminderHistory : {};
+    const entries = history[reminderBuyerKey(buyer)];
+    return Array.isArray(entries) ? entries : [];
+  }
+
+  function showReminderHistory(buyer) {
+    const entries = getReminderHistory(buyer);
+    if (!entries.length) { showToast('Todavía no hay recordatorios confirmados para ' + buyer.name + '.', true); return; }
+    const lines = entries.map((entry, index) => (index + 1) + '. ' + new Date(entry.at).toLocaleString('es-CO'));
+    window.alert('Recordatorios confirmados para ' + buyer.name + ':\\n\\n' + lines.join('\\n'));
+  }
+
+  function confirmBuyerReminder(buyer) {
+    const key = reminderBuyerKey(buyer);
+    const history = config.reminderHistory && typeof config.reminderHistory === 'object' ? { ...config.reminderHistory } : {};
+    history[key] = [...(Array.isArray(history[key]) ? history[key] : []), { at: new Date().toISOString() }];
+    config = { ...config, reminderHistory: history };
+    try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
+    queueCloudSave();
+    render();
+    showToast('Recordatorio registrado para ' + buyer.name + '. Total: ' + history[key].length + '.');
+  }
+
+  function addReminderCounter(actions, buyer) {
+    const countBtn = document.createElement('button');
+    countBtn.type = 'button'; countBtn.className = 'mini-btn';
+    countBtn.title = 'Ver historial de recordatorios'; countBtn.textContent = String(getReminderHistory(buyer).length);
+    countBtn.style.cssText = 'min-width:30px;width:30px;height:30px;padding:0;border-radius:50%;font-weight:800';
+    countBtn.addEventListener('click', () => showReminderHistory(buyer));
+    actions.appendChild(countBtn);
+    const confirmBtn = document.createElement('button');
+    confirmBtn.type = 'button'; confirmBtn.className = 'mini-btn'; confirmBtn.textContent = 'Confirmar envío'; confirmBtn.hidden = true;
+    confirmBtn.addEventListener('click', () => { confirmBuyerReminder(buyer); confirmBtn.hidden = true; });
+    actions.appendChild(confirmBtn);
+    return confirmBtn;
   }
 
   function groupBuyers() {
@@ -1361,11 +1415,15 @@ async function initRaffleApp(USER_SCOPE) {
             const msg = buildBuyerReminderText(b, '');
             draftMessage = { text: msg, phone: b.phone || '' };
             buildBuyerMessage();
-            if (!openWhatsAppUrl(b.phone, msg)) {
-              showToast(b.name + ' no tiene celular válido de 10 dígitos; mensaje preparado.', true);
+            if (openWhatsAppUrl(b.phone, msg)) {
+              confirmBtn.hidden = false;
+              showToast('Cuando hayas enviado el mensaje en WhatsApp, pulsa «Confirmar envío».');
+            } else {
+              showToast(b.name + ': agrega el indicativo internacional, por ejemplo +52.', true);
             }
           });
           actions.append(copyBtn, waBtn);
+          const confirmBtn = addReminderCounter(actions, b);
           card.appendChild(actions);
         }
         container.appendChild(card);
@@ -2180,15 +2238,29 @@ async function initRaffleApp(USER_SCOPE) {
     if (msg) copyText(msg, 'Mensaje copiado al portapapeles.');
   });
 
+  let pendingReminderBuyer = null;
   $('sendWhatsApp').addEventListener('click', () => {
     const firstAssigned = selectedList.find(n => data[n] && VALID_STATUSES.has(data[n].status));
     const rawPhone = draftMessage ? draftMessage.phone : (firstAssigned && data[firstAssigned].phone || '');
     const msg = buildBuyerMessage();
     if (!msg) return;
+    const isReminder = Boolean(draftMessage && draftMessage.text && msg.includes('Saldo pendiente:'));
     if (!openWhatsAppUrl(rawPhone, msg)) {
-      showToast('Ingresa un celular válido de 10 dígitos para abrir WhatsApp.', true);
-      $('phone').focus();
+      showToast('No se reconoce el número. Si es internacional, incluye su indicativo, por ejemplo +52.', true);
+      $('phone').focus(); return;
     }
+    if (isReminder) {
+      pendingReminderBuyer = groupBuyers().find(b => b.name.toLowerCase() === String($('buyer').value || '').trim().toLowerCase());
+      if (pendingReminderBuyer) $('confirmReminderSend').hidden = false;
+      showToast('Cuando hayas enviado el mensaje en WhatsApp, vuelve y pulsa «Confirmar que lo envié».');
+    }
+  });
+
+  $('confirmReminderSend').addEventListener('click', () => {
+    if (!pendingReminderBuyer) return;
+    confirmBuyerReminder(pendingReminderBuyer);
+    pendingReminderBuyer = null;
+    $('confirmReminderSend').hidden = true;
   });
 
   if ($('saveConfigBtn')) {
@@ -2210,7 +2282,8 @@ async function initRaffleApp(USER_SCOPE) {
         lottery,
         prizes: prizesLines.length ? prizesLines : [...DEFAULT_CONFIG.prizes],
         paymentMethods: Array.isArray(config.paymentMethods) ? config.paymentMethods : [],
-        posterUnavailableNumbers: Array.isArray(config.posterUnavailableNumbers) ? config.posterUnavailableNumbers : []
+        posterUnavailableNumbers: Array.isArray(config.posterUnavailableNumbers) ? config.posterUnavailableNumbers : [],
+        reminderHistory: config.reminderHistory && typeof config.reminderHistory === 'object' ? config.reminderHistory : {}
       };
       try { localStorage.setItem(CFG_KEY, JSON.stringify(config)); } catch (e) {}
       selectedList = [formatNum(0)];
