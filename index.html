@@ -515,6 +515,15 @@ header .wrap{max-width:1600px}
   #appMain>section{transition:border-color .18s ease,box-shadow .18s ease}
 }
 
+
+/* Ajuste puntual: mantener el acceso a Crear afiche por encima de la barra móvil */
+@media (max-width: 700px) {
+  .poster-fab {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    right: 14px;
+    z-index: 7999;
+  }
+}
 </style>
 </head>
 <body>
