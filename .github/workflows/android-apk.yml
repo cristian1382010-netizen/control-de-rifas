@@ -33,10 +33,15 @@ jobs:
           printf '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><p>Abriendo Control de Rifas…</p></body></html>' > android-wrapper/www/index.html
           cd android-wrapper
           npm init -y
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/assets@4.0.0 sharp
+          mkdir -p assets
+          node -e "require('sharp')('../icon512-optimized.png').resize(1024,1024,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).png().toFile('assets/logo.png').then(()=>console.log('Icono PNG preparado en 1024x1024'))"
           npx cap init "Control de Rifas" com.controlderifas.app --web-dir=www
           node -e "const fs=require('fs');fs.writeFileSync('capacitor.config.json',JSON.stringify({appId:'com.controlderifas.app',appName:'Control de Rifas',webDir:'www',server:{url:'https://feat-canva-oauth-isolated.control-de-rifas.pages.dev',cleartext:false,allowNavigation:['control-de-rifas.pages.dev','*.supabase.co']}},null,2))"
           npx cap add android
+          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#0B1B3A'
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          echo "Icono Android generado correctamente."
       - name: Build installable debug APK
         run: |
           cd android-wrapper/android
