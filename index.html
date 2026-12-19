@@ -854,6 +854,7 @@ async function initRaffleApp(USER_SCOPE) {
     };
     try {
       localStorage.setItem(CFG_KEY + '_poster_design_v1', JSON.stringify(design));
+      localStorage.removeItem(posterImageKey);
       localStorage.setItem(posterTextOffsetsKey, JSON.stringify(posterTextOffsets));
       
       localStorage.setItem(posterTypographyKey, JSON.stringify(posterTypography));
@@ -889,6 +890,7 @@ async function initRaffleApp(USER_SCOPE) {
     posterStyleTarget = typeof design.selectedTarget === 'string' ? design.selectedTarget : 'title';
     try {
       localStorage.setItem(CFG_KEY + '_poster_design_v1', JSON.stringify(design));
+      localStorage.removeItem(posterImageKey);
       localStorage.setItem(posterTextOffsetsKey, JSON.stringify(posterTextOffsets));
       
       localStorage.setItem(posterTypographyKey, JSON.stringify(posterTypography));
@@ -1252,7 +1254,7 @@ async function initRaffleApp(USER_SCOPE) {
     const remotePosterMeaningful = hasMeaningfulPosterDesign(remotePosterDesign);
     let chosenPosterDesign = remotePosterDesign;
     let posterDesignNeedsUpload = false;
-    if (localPosterDesign && ((!remotePosterDesign && localPosterMeaningful) || (localPosterMeaningful && !remotePosterMeaningful) || (localPosterTime > remotePosterTime && (localPosterMeaningful || localPosterTime > 0)))) {
+    if (localPosterDesign && localPosterMeaningful && (!remotePosterDesign || !remotePosterTime || !remotePosterMeaningful || localPosterTime > remotePosterTime)) {
       chosenPosterDesign = { ...localPosterDesign, updatedAt: localPosterDesign.updatedAt || new Date().toISOString() };
       posterDesignNeedsUpload = true;
     }
