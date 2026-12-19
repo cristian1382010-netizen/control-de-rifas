@@ -1,4 +1,4 @@
-const CACHE = "control-de-rifas-shell-v39";
+const CACHE = "control-de-rifas-shell-v40";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
