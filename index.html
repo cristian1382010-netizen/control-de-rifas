@@ -3525,7 +3525,7 @@ async function initRaffleApp(USER_SCOPE) {
     const targetId=button.dataset.appTarget;
     const target=document.getElementById(targetId);
     // Cerrar siempre los desplegables superiores al usar la navegación inferior o principal.
-    document.querySelectorAll("#appShell>header .header-dropdown[open], .nav-number-dropdown[open]").forEach(item=>{if(!item.contains(button))item.open=false;});
+    document.querySelectorAll("#appShell>header .header-dropdown[open], .nav-number-dropdown[open]").forEach(item=>item.open=false);
     const menuToggle=document.getElementById("appMenuToggle");
     if(menuToggle && document.body.classList.contains("app-menu-open")){
       document.body.classList.remove("app-menu-open");
