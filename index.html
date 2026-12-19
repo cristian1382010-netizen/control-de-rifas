@@ -967,6 +967,22 @@ header .wrap{max-width:1600px}
   #appMain .num:hover,#appMain .metric:hover,#appMain>section:hover{transform:none}
 }
 
+
+/* Ilustraciones repetidas de rifas: boletos, números, regalos y confeti. */
+#appShell{position:relative;isolation:isolate;overflow:hidden}
+#appShell::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  opacity:.78;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='300' viewBox='0 0 360 300'%3E%3Cg fill='none' stroke='%23ffd98c' stroke-width='2.4' opacity='.65'%3E%3Cpath d='M35 43h62a9 9 0 0 1 9 9v9a9 9 0 0 0 0 18v9a9 9 0 0 1-9 9H35a9 9 0 0 1-9-9v-9a9 9 0 0 0 0-18v-9a9 9 0 0 1 9-9z'/%3E%3Cpath d='M52 54h35M52 64h24M52 77h31' stroke-dasharray='3 4'/%3E%3Ccircle cx='285' cy='53' r='24'/%3E%3Ccircle cx='285' cy='53' r='17' stroke-dasharray='2 4'/%3E%3Cpath d='M278 47h14M285 40v26M278 60h14' stroke-width='1.5'/%3E%3Cpath d='M173 190l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z'/%3E%3Cpath d='M300 208l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z'/%3E%3C/g%3E%3Cg fill='none' stroke='%236ce6d1' stroke-width='2.5' opacity='.62'%3E%3Cpath d='M62 220h50v42H62zM87 220v42M62 234h50M87 220c-20-5-18-23-7-20 7 2 7 12 7 20zm0 0c20-5 18-23 7-20-7 2-7 12-7 20z'/%3E%3Ccircle cx='220' cy='82' r='6'/%3E%3Cpath d='M214 82h12M220 76v12'/%3E%3C/g%3E%3Cg fill='%23ff91b4' opacity='.7'%3E%3Ccircle cx='143' cy='42' r='3'/%3E%3Ccircle cx='328' cy='143' r='4'/%3E%3Ccircle cx='30' cy='161' r='3'/%3E%3Ccircle cx='235' cy='260' r='3'/%3E%3C/g%3E%3Cg stroke='%23ffbd70' stroke-width='3' stroke-linecap='round' opacity='.75'%3E%3Cpath d='M145 115l9 13m-3-18l-4 20M324 26l-5 12m13-7l-16 2M130 270l10-7m-5 14l-2-15'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:repeat;
+  background-size:360px 300px;
+}
+#appShell>header,#appMain{position:relative;z-index:1}
+@media(max-width:700px){
+  #appShell::before{opacity:.58;background-size:290px 245px}
+}
+
 </style>
 </head>
 <body>
