@@ -1784,7 +1784,34 @@ async function initRaffleApp(USER_SCOPE) {
   function posterTextFill(key,fallback='#fff0a0'){return getPosterTextStyle(key).color||fallback;}
   function savePosterTypography(){const st=getPosterTextStyle(posterStyleTarget);st.font=$('posterFont').value;st.scale=Number($('posterFontSize').value);st.color=$('posterTextColor').value;posterTextStyles[posterStyleTarget]=st;try{localStorage.setItem(CFG_KEY+'_poster_text_styles',JSON.stringify(posterTextStyles));}catch(e){}$('posterFontSizeValue').textContent=st.scale+'%';drawPoster();}
   function loadPosterTypographyControls(){const st=getPosterTextStyle(posterStyleTarget);$('posterFont').value=st.font||'Georgia';$('posterFontSize').value=String(st.scale||100);$('posterFontSizeValue').textContent=(st.scale||100)+'%';$('posterTextColor').value=st.color||'#fff0a0';}
-  function updatePosterTextLocation(){const el=$('posterTextLocation');if(!el)return;let boxes=posterTextRects.filter(v=>v.key===posterStyleTarget);if(posterStyleTarget==='payments'&&!boxes.length)boxes=posterTextRects.filter(v=>v.key.startsWith('payment_'));if(!boxes.length){el.textContent='Ubicación en el afiche: este texto no está presente en la plantilla actual.';return;}const x0=Math.min(...boxes.map(v=>v.x)),y0=Math.min(...boxes.map(v=>v.y)),x1=Math.max(...boxes.map(v=>v.x+v.w)),y1=Math.max(...boxes.map(v=>v.y+v.h));el.textContent='Ubicación en el afiche · X: '+Math.round((x0+x1)/2)+' px · Y: '+Math.round((y0+y1)/2)+' px';}
+  function updatePosterTextLocation(){
+    const el=$('posterTextLocation');if(!el)return;
+    const key=$('posterStyleTarget')?.value||posterStyleTarget;
+    let boxes=posterTextRects.filter(v=>v.key===key);
+    if(key==='payments')boxes=posterTextRects.filter(v=>v.key.startsWith('payment_'));
+    let x=null,y=null;
+    if(boxes.length){const x0=Math.min(...boxes.map(v=>v.x)),y0=Math.min(...boxes.map(v=>v.y)),x1=Math.max(...boxes.map(v=>v.x+v.w)),y1=Math.max(...boxes.map(v=>v.y+v.h));x=(x0+x1)/2;y=(y0+y1)/2;}
+    else{
+      const t=posterTemplate(),referenceGold=t.layout==='reference',imageTemplate=!!posterImageObject,total=getTotalNumbers(),rows=Math.ceil(total/10),gh=rows*78,pays=$('posterPayments').value.split(/\\r?\\n/).map(v=>v.trim()).filter(Boolean).slice(0,8),y0=imageTemplate?795:780,ph=imageTemplate?1942:Math.min(32000,y0+gh+Math.max(240,pays.length*38+195)+300),py=y0+gh+35,payY=referenceGold?py+175:py,off=posterTextOffsets[key]||{x:0,y:0};
+      const positions={
+        title:[540,referenceGold?330:260],
+        prizeLabel:[imageTemplate||referenceGold?350:540,imageTemplate?554:referenceGold?522:372],
+        prize:[imageTemplate||referenceGold?665:540,imageTemplate?554:referenceGold?522:418],
+        priceLabel:[540,imageTemplate?645:referenceGold?590:490],
+        price:[540,imageTemplate?680:referenceGold?630:530],
+        drawLabel:[540,imageTemplate?720:referenceGold?650:570],
+        drawInfo:[540,imageTemplate?755:referenceGold?690:605],
+        lotteryResult:[540,imageTemplate?790:referenceGold?740:640],
+        gridTitle:[540,y0-30],
+        paymentsTitle:[540,imageTemplate?1693:payY+49],
+        subtitle:[540,imageTemplate?1845:payY+ph-100]
+      };
+      if(key.startsWith('payment_')){const i=Math.max(0,Number(key.slice(8))||0);positions[key]=imageTemplate?[540,1750+i*34]:[540,payY+94+i*36];}
+      if(positions[key]){[x,y]=positions[key];x+=Number(off.x)||0;y+=Number(off.y)||0;}
+    }
+    if(x===null||y===null){el.textContent='Ubicación en el afiche: no disponible para esta plantilla.';return;}
+    el.textContent='Ubicación en el afiche · X: '+Math.round(x)+' px · Y: '+Math.round(y)+' px';
+  }
 
 
   const posterTextKey=CFG_KEY+'_poster_text';
