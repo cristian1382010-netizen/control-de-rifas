@@ -3825,5 +3825,32 @@ async function initRaffleApp(USER_SCOPE) {
 })();
 </script>
 
+
+<script>
+/* Cerrar menús desplegables al tocar o hacer clic fuera de ellos. */
+(() => {
+  const dropdowns = document.querySelectorAll(
+    "#appShell>header .header-dropdown, .nav-number-dropdown"
+  );
+  document.addEventListener("pointerdown", event => {
+    dropdowns.forEach(menu => {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+    const toggle = document.getElementById("appMenuToggle");
+    const nav = document.getElementById("appPrimaryNav");
+    if (
+      toggle && nav &&
+      document.body.classList.contains("app-menu-open") &&
+      !toggle.contains(event.target) &&
+      !nav.contains(event.target)
+    ) {
+      document.body.classList.remove("app-menu-open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = "☰ Menú";
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
